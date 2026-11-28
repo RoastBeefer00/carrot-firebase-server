@@ -1,0 +1,17 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(templ generate:*)",
+      "Bash(go build:*)",
+      "Bash(tailwindcss:*)",
+      "Bash(rtk grep *)",
+      "Bash(rtk git *)",
+      "Bash(rtk go *)",
+      "Bash(rtk ls *)",
+      "Bash(rtk read *)",
+      "Bash(rtk find *)",
+      "Bash(go generate *)",
+      "Bash(templ --version)"
+    ]
+  }
+}

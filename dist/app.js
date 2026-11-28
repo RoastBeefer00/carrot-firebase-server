@@ -18,6 +18,24 @@
     if (!had && utcDate !== localDate && document.cookie.includes('tz=')) location.reload();
   })();
 
+  // ---------- returning to the tab ----------
+
+  // A phone can keep this page open for hours, so what's on screen may be stale
+  // and the session may have expired. Reloading when the tab comes back fetches
+  // the page fresh; an expired session lands on the login page straight away.
+  // Quick trips to another app are ignored so they don't reload the page.
+  const RELOAD_AFTER_HIDDEN_MS = 30 * 1000;
+  let hiddenAt = null;
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') {
+      hiddenAt = Date.now();
+      return;
+    }
+    const wasAway = hiddenAt !== null && Date.now() - hiddenAt >= RELOAD_AFTER_HIDDEN_MS;
+    hiddenAt = null;
+    if (wasAway) location.reload();
+  });
+
   // ---------- re-render helpers ----------
 
   // Lists that scroll on their own (the recipes sidebar) would jump back to the
