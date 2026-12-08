@@ -1,0 +1,14 @@
+[request]
+method = "GET"
+path = "/"
+
+[request.headers]
+Cookie = "userid=YWJj"
+
+[response]
+status = 307
+optional_headers = []
+
+[response.headers]
+location = "/login"
+vary = "Origin"

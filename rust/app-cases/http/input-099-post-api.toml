@@ -1,0 +1,17 @@
+[request]
+method = "POST"
+path = "/api/recipes/week/seed-black-bean-tacos"
+body = "view=recipes&sel=seed-black-bean-tacos&list=week&week="
+
+[request.headers]
+Content-Type = "application/x-www-form-urlencoded"
+Cookie = "userid=AAAAAAAAAAAAAAAAT_5gvUco6shRNhhbGR4vXbgEO3KwVgLSEw=="
+
+[response]
+status = 200
+optional_headers = []
+
+[response.headers]
+content-type = "text/html"
+hx-replace-url = "/recipes?id=seed-black-bean-tacos"
+vary = "Origin"

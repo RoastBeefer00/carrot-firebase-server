@@ -1,0 +1,14 @@
+[request]
+method = "GET"
+path = "/recipes"
+
+[request.headers]
+Cookie = "userid=AgAAAAAAAAAAAAAAGq6DMv7AJKvkXY_wMXLdYlPTNxUTabzJWGJk"
+
+[response]
+status = 200
+optional_headers = []
+
+[response.headers]
+content-type = "text/html"
+vary = "Origin"

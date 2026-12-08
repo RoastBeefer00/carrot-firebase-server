@@ -1,0 +1,12 @@
+[request]
+method = "GET"
+path = "/dist/missing.js"
+
+[response]
+status = 404
+optional_headers = []
+
+[response.headers]
+cache-control = "no-cache"
+content-type = "application/json; charset=UTF-8"
+vary = "Origin"

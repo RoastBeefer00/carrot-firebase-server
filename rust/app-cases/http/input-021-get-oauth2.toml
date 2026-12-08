@@ -1,0 +1,14 @@
+[request]
+method = "GET"
+path = "/oauth2/callback?state=abc"
+
+[request.headers]
+Cookie = "oauthstate=other"
+
+[response]
+status = 401
+optional_headers = []
+
+[response.headers]
+content-type = "application/json; charset=UTF-8"
+vary = "Origin"

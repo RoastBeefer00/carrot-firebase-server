@@ -1,0 +1,14 @@
+[request]
+method = "GET"
+path = "/dist/app.js"
+
+[response]
+status = 200
+optional_headers = []
+
+[response.headers]
+accept-ranges = "bytes"
+cache-control = "no-cache"
+content-type = "text/javascript; charset=utf-8"
+last-modified = "[..]"
+vary = "Origin"

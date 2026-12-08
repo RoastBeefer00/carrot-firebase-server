@@ -1,0 +1,177 @@
+//! Port of `services/days.go`.
+
+use jiff::{Timestamp, ToSpan, civil::Date, tz::TimeZone};
+
+use crate::state::{Recipe, State};
+
+/// A stored day, `2006-01-02`.
+pub fn parse_day(day: &str) -> Option<Date> {
+    let (year, month, dom) = services_rs::port::shared::parse_day(day)?;
+    Date::new(
+        i16::try_from(year).ok()?,
+        i8::try_from(month).ok()?,
+        i8::try_from(dom).ok()?,
+    )
+    .ok()
+}
+
+/// Whether `day` is a date, or empty for no day.
+pub fn valid_day(day: &str) -> bool {
+    day.is_empty() || parse_day(day).is_some()
+}
+
+/// The date now in the named zone, or in UTC when it is empty or unknown.
+pub fn today(zone: &str) -> Date {
+    // Recorded tests pin the date. Only a demo- project, which holds no real
+    // data, can do that.
+    let demo = std::env::var("FIRESTORE_PROJECT_ID").is_ok_and(|p| p.starts_with("demo-"));
+    if demo
+        && let Ok(fake) = std::env::var("FAKE_TODAY")
+        && let Some(day) = parse_day(&fake)
+    {
+        return day;
+    }
+    today_at(Timestamp::now(), zone)
+}
+
+fn today_at(now: Timestamp, zone: &str) -> Date {
+    // "Local" is Go's name for the server's own zone.
+    let zone = match zone {
+        "" => TimeZone::UTC,
+        "Local" => TimeZone::system(),
+        // jiff ignores case where Go does not.
+        name => TimeZone::get(name)
+            .ok()
+            .filter(|z| z.iana_name() == Some(name))
+            .unwrap_or(TimeZone::UTC),
+    };
+    now.to_zoned(zone).date()
+}
+
+/// `date` moved by `days`, stopping at the first or last date there is.
+pub fn add_days(date: Date, days: i64) -> Date {
+    date.saturating_add(days.days())
+}
+
+/// The Monday of the week containing `day`.
+pub fn week_start(day: Date) -> Date {
+    add_days(day, -i64::from(day.weekday().to_monday_zero_offset()))
+}
+
+/// The seven dates of the week starting on `monday`.
+pub fn week_days(monday: Date) -> [Date; 7] {
+    std::array::from_fn(|i| add_days(monday, i as i64))
+}
+
+impl State {
+    /// Turns days saved as weekday names into dates in the week starting on
+    /// `monday`, and reports whether anything changed.
+    pub fn migrate_legacy_days(&mut self, monday: Date) -> bool {
+        let mut changed = false;
+        for r in &mut self.recipes {
+            let offset = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+                .iter()
+                .position(|name| *name == r.day);
+            if let Some(offset) = offset {
+                r.day = add_days(monday, offset as i64).to_string();
+                changed = true;
+            } else if !valid_day(&r.day) {
+                r.day.clear();
+                changed = true;
+            }
+        }
+        changed
+    }
+}
+
+/// Recipes in date order, unplanned last, keeping the order added within a day.
+pub fn by_day(recipes: &[Recipe]) -> Vec<Recipe> {
+    let mut sorted = recipes.to_vec();
+    // Dates in the stored form sort as strings.
+    sorted.sort_by(|a, b| (a.day.is_empty(), &a.day).cmp(&(b.day.is_empty(), &b.day)));
+    sorted
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn day(s: &str) -> Date {
+        parse_day(s).expect("a date")
+    }
+
+    fn planned(days: &[&str]) -> State {
+        State {
+            recipes: days
+                .iter()
+                .map(|d| Recipe {
+                    day: (*d).into(),
+                    ..Recipe::default()
+                })
+                .collect(),
+            ..State::default()
+        }
+    }
+
+    fn days(recipes: &[Recipe]) -> Vec<&str> {
+        recipes.iter().map(|r| r.day.as_str()).collect()
+    }
+
+    #[test]
+    fn weeks_start_on_monday() {
+        for (given, monday) in [
+            ("2026-11-07", "2026-11-02"),
+            ("2026-11-08", "2026-11-02"),
+            ("2026-11-09", "2026-11-09"),
+            ("2026-12-31", "2026-12-28"),
+        ] {
+            assert_eq!(week_start(day(given)), day(monday));
+        }
+        let week = week_days(day("2026-11-09"));
+        assert_eq!((week[0], week[6]), (day("2026-11-09"), day("2026-11-15")));
+    }
+
+    #[test]
+    fn today_follows_the_zone_and_falls_back_to_utc() {
+        let now: Timestamp = "2026-12-09T03:00:00Z".parse().expect("a time");
+        assert_eq!(today_at(now, "America/Chicago"), day("2026-12-08"));
+        for unknown in [
+            "",
+            "UTC",
+            "not/a-zone",
+            "america/chicago",
+            "America%2FChicago",
+        ] {
+            assert_eq!(today_at(now, unknown), day("2026-12-09"), "{unknown}");
+        }
+    }
+
+    #[test]
+    fn only_dates_and_empty_are_valid() {
+        for (value, ok) in [
+            ("", true),
+            ("2026-11-09", true),
+            ("Mon", false),
+            ("2026-13-01", false),
+        ] {
+            assert_eq!(valid_day(value), ok, "{value}");
+        }
+    }
+
+    #[test]
+    fn legacy_days_move_onto_the_week_once() {
+        let mut s = planned(&["Mon", "Sun", "2026-11-20", "", "junk"]);
+        assert!(s.migrate_legacy_days(day("2026-11-02")));
+        assert_eq!(
+            days(&s.recipes),
+            ["2026-11-02", "2026-11-08", "2026-11-20", "", ""]
+        );
+        assert!(!s.migrate_legacy_days(day("2026-11-02")));
+    }
+
+    #[test]
+    fn by_day_puts_unplanned_last() {
+        let s = planned(&["", "2026-11-16", "2026-11-09"]);
+        assert_eq!(days(&by_day(&s.recipes)), ["2026-11-09", "2026-11-16", ""]);
+    }
+}

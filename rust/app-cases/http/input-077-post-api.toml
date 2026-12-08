@@ -1,0 +1,15 @@
+[request]
+method = "POST"
+path = "/api/plan/day/seed-lemon-chicken"
+body = "view=plan&sel=&list=week&week=&day=tomorrow"
+
+[request.headers]
+Content-Type = "application/x-www-form-urlencoded"
+Cookie = "userid=AAAAAAAAAAAAAAAAT_5gvUco6shRNhhbGR4vXbgEO3KwVgLSEw=="
+
+[response]
+status = 400
+optional_headers = []
+
+[response.headers]
+vary = "Origin"

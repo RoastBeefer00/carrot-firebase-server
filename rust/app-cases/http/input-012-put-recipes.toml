@@ -1,0 +1,14 @@
+[request]
+method = "PUT"
+path = "/recipes"
+
+[request.headers]
+Cookie = "userid=AAAAAAAAAAAAAAAAT_5gvUco6shRNhhbGR4vXbgEO3KwVgLSEw=="
+
+[response]
+status = 404
+optional_headers = []
+
+[response.headers]
+content-type = "application/json; charset=UTF-8"
+vary = "Origin"

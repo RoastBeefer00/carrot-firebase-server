@@ -1,0 +1,15 @@
+{
+  "unit": "services/",
+  "files": 11,
+  "fingerprint": "4ba449b60967e4e9",
+  "loosened": {
+    "float_tolerance": null,
+    "ignore_key_order": false,
+    "messages": false
+  },
+  "cases": 3372,
+  "cases_hash": "7698618e2f723ec1",
+  "generated": 3372,
+  "dropped": 0,
+  "inapplicable": 0
+}

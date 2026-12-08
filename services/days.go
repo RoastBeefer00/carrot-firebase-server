@@ -1,7 +1,9 @@
 package services
 
 import (
+	"os"
 	"slices"
+	"strings"
 	"time"
 )
 
@@ -15,7 +17,15 @@ func Today(zone string) time.Time {
 	if zone == "" || err != nil {
 		loc = time.UTC
 	}
-	y, m, d := time.Now().In(loc).Date()
+	now := time.Now()
+	// Recorded tests pin the date. Only a demo- project, which holds no real
+	// data, can do that.
+	if strings.HasPrefix(os.Getenv("FIRESTORE_PROJECT_ID"), "demo-") {
+		if t, err := time.Parse(DateLayout, os.Getenv("FAKE_TODAY")); err == nil {
+			now, loc = t, time.UTC
+		}
+	}
+	y, m, d := now.In(loc).Date()
 	return time.Date(y, m, d, 0, 0, 0, 0, time.UTC)
 }
 

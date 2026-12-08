@@ -1,0 +1,266 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "../..",
+  "unit": "services/",
+  "language": "go",
+  "kind": "ffi",
+  "crate_name": "services-rs",
+  "exports": [
+    {
+      "name": "ValidDay",
+      "file": "services/days.go",
+      "line": 54,
+      "params": [
+        {
+          "name": "day",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false,
+          "native_type": "string"
+        }
+      ],
+      "returns": "boolean",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "(bool)",
+      "prototype": "func ValidDay(day string) bool"
+    },
+    {
+      "name": "StepParts",
+      "file": "services/mentions.go",
+      "line": 48,
+      "params": [
+        {
+          "name": "ingredients",
+          "ts_type": "string[]",
+          "optional": false,
+          "rest": false,
+          "native_type": "[]string"
+        },
+        {
+          "name": "step",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false,
+          "native_type": "string"
+        }
+      ],
+      "returns": "({ Text: string; Ingredient: int })[]",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "([]StepPart)",
+      "prototype": "func StepParts(ingredients []string, step string) []StepPart"
+    },
+    {
+      "name": "CombinedLines",
+      "file": "services/portprobe.go",
+      "line": 7,
+      "params": [
+        {
+          "name": "lines",
+          "ts_type": "string[]",
+          "optional": false,
+          "rest": false,
+          "native_type": "[]string"
+        },
+        {
+          "name": "multiplier",
+          "ts_type": "number",
+          "optional": false,
+          "rest": false,
+          "native_type": "float64"
+        }
+      ],
+      "returns": "string[]",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "([]string)",
+      "prototype": "func CombinedLines(lines []string, multiplier float64) []string"
+    },
+    {
+      "name": "FuzzyRank",
+      "file": "services/portprobe.go",
+      "line": 18,
+      "params": [
+        {
+          "name": "query",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false,
+          "native_type": "string"
+        },
+        {
+          "name": "lines",
+          "ts_type": "string[]",
+          "optional": false,
+          "rest": false,
+          "native_type": "[]string"
+        }
+      ],
+      "returns": "int[]",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "([]int)",
+      "prototype": "func FuzzyRank(query string, lines []string) []int"
+    },
+    {
+      "name": "ParseQuantity",
+      "file": "services/quantity.go",
+      "line": 30,
+      "params": [
+        {
+          "name": "s",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false,
+          "native_type": "string"
+        }
+      ],
+      "returns": "number",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "(float64)",
+      "prototype": "func ParseQuantity(s string) float64"
+    },
+    {
+      "name": "NormalizeIngredient",
+      "file": "services/quantity.go",
+      "line": 67,
+      "params": [
+        {
+          "name": "s",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false,
+          "native_type": "string"
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "(string)",
+      "prototype": "func NormalizeIngredient(s string) string"
+    },
+    {
+      "name": "FormatDecimal",
+      "file": "services/quantity.go",
+      "line": 91,
+      "params": [
+        {
+          "name": "d",
+          "ts_type": "number",
+          "optional": false,
+          "rest": false,
+          "native_type": "float64"
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "(string)",
+      "prototype": "func FormatDecimal(d float64) string"
+    },
+    {
+      "name": "FormatFraction",
+      "file": "services/quantity.go",
+      "line": 100,
+      "params": [
+        {
+          "name": "d",
+          "ts_type": "number",
+          "optional": false,
+          "rest": false,
+          "native_type": "float64"
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "(string)",
+      "prototype": "func FormatFraction(d float64) string"
+    },
+    {
+      "name": "FormatIngredient",
+      "file": "services/quantity.go",
+      "line": 135,
+      "params": [
+        {
+          "name": "s",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false,
+          "native_type": "string"
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "(string)",
+      "prototype": "func FormatIngredient(s string) string"
+    }
+  ],
+  "classes": [],
+  "js_only": [
+    {
+      "name": "NewRecipeCache",
+      "file": "services/cache.go",
+      "line": 21,
+      "reason": "takes or returns a pointer (`*RecipeCache`)"
+    },
+    {
+      "name": "Today",
+      "file": "services/days.go",
+      "line": 15,
+      "reason": "uses `time.Time` from another package"
+    },
+    {
+      "name": "WeekStart",
+      "file": "services/days.go",
+      "line": 33,
+      "reason": "uses `time.Time` from another package"
+    },
+    {
+      "name": "WeekDays",
+      "file": "services/days.go",
+      "line": 39,
+      "reason": "uses `time.Time` from another package"
+    },
+    {
+      "name": "ParseDay",
+      "file": "services/days.go",
+      "line": 48,
+      "reason": "uses `time.Time` from another package"
+    },
+    {
+      "name": "ByDay",
+      "file": "services/days.go",
+      "line": 80,
+      "reason": "uses the type `Recipe`, which is not a struct of plain fields declared in this file"
+    },
+    {
+      "name": "CombineIngredients",
+      "file": "services/groceries.go",
+      "line": 516,
+      "reason": "returns private fields; compared through CombinedLines"
+    }
+  ],
+  "end_state": "scaffold"
+}

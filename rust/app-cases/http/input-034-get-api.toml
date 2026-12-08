@@ -1,0 +1,14 @@
+[request]
+method = "GET"
+path = "/api/recipes/all"
+
+[request.headers]
+Cookie = "userid=AAAAAAAAAAAAAAAAT_5gvUco6shRNhhbGR4vXbgEO3KwVgLSEw=="
+
+[response]
+status = 200
+optional_headers = []
+
+[response.headers]
+content-type = "application/json; charset=UTF-8"
+vary = "Origin"

@@ -204,6 +204,10 @@ func main() {
 
 	apis.GET("/groceries", handlers.CombineIngredients)
 
-	e.Logger.Info("Starting server at localhost:8080...")
-	e.Logger.Fatal(e.Start(":8080"))
+	port := os.Getenv("PORT")
+	if port == "" {
+		port = "8080"
+	}
+	e.Logger.Info("Starting server at localhost:" + port + "...")
+	e.Logger.Fatal(e.Start(":" + port))
 }

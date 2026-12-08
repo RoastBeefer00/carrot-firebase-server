@@ -15,6 +15,7 @@ let
 in
 {
   languages.go.enable = true;
+  languages.rust.enable = true;
   packages = with pkgs; [
     air
     go

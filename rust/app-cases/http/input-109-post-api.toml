@@ -1,0 +1,22 @@
+[request]
+method = "POST"
+path = "/api/recipes/file"
+body = """
+--XX\r
+Content-Disposition: form-data; name="file"; filename="a.pdf"\r
+Content-Type: application/pdf\r
+\r
+fake bytes\r
+--XX--\r
+"""
+
+[request.headers]
+Content-Type = "multipart/form-data; boundary=XX"
+Cookie = "userid=AAAAAAAAAAAAAAAAT_5gvUco6shRNhhbGR4vXbgEO3KwVgLSEw=="
+
+[response]
+status = 403
+optional_headers = []
+
+[response.headers]
+vary = "Origin"
