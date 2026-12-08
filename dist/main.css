@@ -35,6 +35,14 @@
   display: none !important;
 }
 
+/* Tailwind v4 leaves the arrow cursor on buttons. */
+@layer base {
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
 @layer components {
   * {
     font-family: 'Outfit', system-ui, -apple-system, sans-serif;
