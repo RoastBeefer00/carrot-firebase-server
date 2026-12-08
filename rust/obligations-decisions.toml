@@ -1,0 +1,95 @@
+[[waive]]
+adr = "ADR-014"
+date = "2026-12-08"
+reason = "Dead code: nothing calls GetToken, so it was not ported."
+items = ['error:db/db.go#GetToken:return "", err', "export:db/db.go#GetToken"]
+
+[[waive]]
+adr = "ADR-015"
+date = "2026-12-08"
+reason = "Reached only through real Google sign-in or the dev-only login. Rust is covered by a stand-in Google test (rust/web/src/auth.rs) and rust/port/signin-test.sh."
+items = ["error:db/db.go#GetStateFromId:return dbuser, err", "error:db/db.go#GetStateFromId:return state, err", "error:db/db.go#GetStateFromId:return state, err~2", "error:handlers/auth.go#HandleDevLogin:return err", "error:handlers/auth.go#HandleDevLogin:return err~2", "error:handlers/auth.go#HandleOAuth2Callback:return err", "error:handlers/auth.go#HandleOAuth2Callback:return err~2", "export:db/db.go#GetStateFromId", "export:handlers/auth.go#HandleDevLogin"]
+
+[[waive]]
+adr = "ADR-016"
+date = "2026-12-08"
+reason = "Failing database calls cannot be recorded. In Rust, refused saves, reads, queries and creates are tested to answer 500 without damaging data (rust/web/tests/db_failures.rs); undecodable ids or recipe documents and form parse errors are not simulated."
+items = ["error:db/db.go#UpdateState:return err", "error:handlers/recipe.go#AddRecipeToDatabase:return err", "error:handlers/recipe.go#AddRecipeToDatabase:return err~2", "error:handlers/recipe.go#AddRecipeToDatabase:return err~3", "error:handlers/recipe.go#AddRecipeToDatabase:return err~4", "error:handlers/recipe.go#AddRecipeToDatabase:return err~5", "error:handlers/recipe.go#AddRecipeToDatabase:return err~6", "error:handlers/recipe.go#AddRecipeToDatabase:return err~7", "error:handlers/recipe.go#GetRandomRecipes:return err", "error:handlers/recipe.go#ReplaceRecipe:return err", "error:handlers/recipe.go#ReplaceRecipe:return err~2", "error:handlers/recipe.go#ReplaceRecipe:return err~3"]
+
+[[waive]]
+adr = "ADR-017"
+date = "2026-12-08"
+reason = "Runs only while the server starts. Rust exits with an error there; the sandbox check is unit tested and replay checks the hashed asset links."
+items = ["error:db/db.go#GetClient:return nil, ctx, err", "error:db/db.go#GetClient:return nil, ctx, fmt.Errorf(", "error:views/assets.go#LoadAssetVersions:return err", "error:views/assets.go#LoadAssetVersions:return err~2", "error:views/assets.go#LoadAssetVersions:return filepath.WalkDir(dir, func(path string, d fs.DirEntry", "export:db/db.go#DevSandbox", "export:services/cache.go#NewRecipeCache", "export:views/assets.go#LoadAssetVersions"]
+
+[[waive]]
+adr = "ADR-018"
+date = "2026-12-08"
+reason = "The comparison probe added for the port; it is not part of the app."
+items = ['error:views/portprobe.go#RenderView:return "", errors.New("bad input")', 'error:views/portprobe.go#RenderView:return "", fmt.Errorf("unknown view %q", p.View)', "error:views/portprobe.go#RenderView:return b.String(), err"]
+
+[[waive]]
+adr = "ADR-019"
+date = "2026-12-08"
+reason = "An uploaded file that cannot be opened cannot be produced by a request."
+items = ["error:handlers/admin.go#ProcessRecipeFile:return err~2"]
+
+[[attest]]
+adr = "ADR-020"
+date = "2026-12-08"
+family = "command"
+reason = "The original has two commands, the server (main.go) and cmd/seed, and both are ported."
+state = "unknown"
+obligations = 0
+unlisted = 1
+fingerprint = "ecd8d1d47d15d12e"
+
+[[attest]]
+adr = "ADR-021"
+date = "2026-12-08"
+family = "flag"
+reason = "The Go code defines no command line flags."
+state = "unknown"
+obligations = 0
+unlisted = 1
+fingerprint = "ecd8d1d47d15d12e"
+
+[[attest]]
+adr = "ADR-022"
+date = "2026-12-08"
+family = "route"
+reason = "Every route registered in main.go is run by at least one recorded request."
+state = "unknown"
+obligations = 0
+unlisted = 1
+fingerprint = "ecd8d1d47d15d12e"
+
+[[attest]]
+adr = "ADR-023"
+date = "2026-12-08"
+family = "env"
+reason = "Rust reads every variable the Go code reads, and ANTHROPIC_BASE_URL, which the Go SDK read itself."
+state = "unknown"
+obligations = 0
+unlisted = 1
+fingerprint = "ecd8d1d47d15d12e"
+
+[[attest]]
+adr = "ADR-024"
+date = "2026-12-08"
+family = "export"
+reason = "The unscanned file is the browser script dist/app.js, kept unchanged. Methods and types are covered through the functions and requests that use them."
+state = "partial"
+obligations = 58
+unlisted = 1
+fingerprint = "651efcd3f3dcdc28"
+
+[[attest]]
+adr = "ADR-025"
+date = "2026-12-08"
+family = "error-path"
+reason = "The unscanned file is the browser script dist/app.js, kept unchanged."
+state = "partial"
+obligations = 55
+unlisted = 1
+fingerprint = "da1fa2b3d94f6c39"

@@ -56,6 +56,7 @@ verify:
     rust/port/replay.sh
     rust/port/db-test.sh
     rust/port/signin-test.sh rust/web/target/release/carrot
+    rust/port/failure-test.sh
 
 # Never let a local command reach the real database.
 _emulator-only:

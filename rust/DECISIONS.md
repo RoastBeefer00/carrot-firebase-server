@@ -77,3 +77,75 @@ Status: accepted (2026-12-08)
 Context: The templates were first written with `maud!`; the user wants `rsx!`.
 Decision: All hypertext templates use `rsx!`.
 Consequences: Same output and type checks (1685/1685 comparisons unchanged).
+
+## ADR-014: Waive 2 obligations
+Status: accepted (2026-12-08)
+Context: no recorded case exercises 2 obligations: `error:db/db.go#GetToken:return "", err`, `export:db/db.go#GetToken`
+Decision: waived, because Dead code: nothing calls GetToken, so it was not ported.
+Consequences: `app lift` no longer stops on them, and nothing proves the lifted program reproduces them; delete the entry from the decisions file to make them block again
+
+## ADR-015: Waive 9 obligations
+Status: accepted (2026-12-08)
+Context: no recorded case exercises 9 obligations: `error:db/db.go#GetStateFromId:return dbuser, err`, `error:db/db.go#GetStateFromId:return state, err`, `error:db/db.go#GetStateFromId:return state, err~2`, `error:handlers/auth.go#HandleDevLogin:return err`, `error:handlers/auth.go#HandleDevLogin:return err~2`, `error:handlers/auth.go#HandleOAuth2Callback:return err`, `error:handlers/auth.go#HandleOAuth2Callback:return err~2`, `export:db/db.go#GetStateFromId`, `export:handlers/auth.go#HandleDevLogin`
+Decision: waived, because Reached only through real Google sign-in or the dev-only login. Rust is covered by a stand-in Google test (rust/web/src/auth.rs) and rust/port/signin-test.sh.
+Consequences: `app lift` no longer stops on them, and nothing proves the lifted program reproduces them; delete the entry from the decisions file to make them block again
+
+## ADR-016: Waive 12 obligations
+Status: accepted (2026-12-08)
+Context: no recorded case exercises 12 obligations: `error:db/db.go#UpdateState:return err`, `error:handlers/recipe.go#AddRecipeToDatabase:return err`, `error:handlers/recipe.go#AddRecipeToDatabase:return err~2`, `error:handlers/recipe.go#AddRecipeToDatabase:return err~3`, `error:handlers/recipe.go#AddRecipeToDatabase:return err~4`, `error:handlers/recipe.go#AddRecipeToDatabase:return err~5`, `error:handlers/recipe.go#AddRecipeToDatabase:return err~6`, `error:handlers/recipe.go#AddRecipeToDatabase:return err~7`, `error:handlers/recipe.go#GetRandomRecipes:return err`, `error:handlers/recipe.go#ReplaceRecipe:return err` and 2 more, listed in rust/obligations-decisions.toml
+Decision: waived, because Failing database calls cannot be recorded. In Rust, refused saves, reads, queries and creates are tested to answer 500 without damaging data (rust/web/tests/db_failures.rs); undecodable ids or recipe documents and form parse errors are not simulated.
+Consequences: `app lift` no longer stops on them, and nothing proves the lifted program reproduces them; delete the entry from the decisions file to make them block again
+
+## ADR-017: Waive 8 obligations
+Status: accepted (2026-12-08)
+Context: no recorded case exercises 8 obligations: `error:db/db.go#GetClient:return nil, ctx, err`, `error:db/db.go#GetClient:return nil, ctx, fmt.Errorf(`, `error:views/assets.go#LoadAssetVersions:return err`, `error:views/assets.go#LoadAssetVersions:return err~2`, `error:views/assets.go#LoadAssetVersions:return filepath.WalkDir(dir, func(path string, d fs.DirEntry`, `export:db/db.go#DevSandbox`, `export:services/cache.go#NewRecipeCache`, `export:views/assets.go#LoadAssetVersions`
+Decision: waived, because Runs only while the server starts. Rust exits with an error there; the sandbox check is unit tested and replay checks the hashed asset links.
+Consequences: `app lift` no longer stops on them, and nothing proves the lifted program reproduces them; delete the entry from the decisions file to make them block again
+
+## ADR-018: Waive 3 obligations
+Status: accepted (2026-12-08)
+Context: no recorded case exercises 3 obligations: `error:views/portprobe.go#RenderView:return "", errors.New("bad input")`, `error:views/portprobe.go#RenderView:return "", fmt.Errorf("unknown view %q", p.View)`, `error:views/portprobe.go#RenderView:return b.String(), err`
+Decision: waived, because The comparison probe added for the port; it is not part of the app.
+Consequences: `app lift` no longer stops on them, and nothing proves the lifted program reproduces them; delete the entry from the decisions file to make them block again
+
+## ADR-019: Waive 1 obligation
+Status: accepted (2026-12-08)
+Context: no recorded case exercises 1 obligation: `error:handlers/admin.go#ProcessRecipeFile:return err~2`
+Decision: waived, because An uploaded file that cannot be opened cannot be produced by a request.
+Consequences: `app lift` no longer stops on it, and nothing proves the lifted program reproduces it; delete the entry from the decisions file to make it block again
+
+## ADR-020: Attest 1 family: command
+Status: accepted (2026-12-08)
+Context: the ledger cannot prove this family complete (`command`: unknown, 0 listed, 1 not listed)
+Decision: attested by a person, because The original has two commands, the server (main.go) and cmd/seed, and both are ported.
+Consequences: `app lift` accepts the family as it is listed today; the attestation stops holding as soon as the ledger of the family changes, and a new one is then needed
+
+## ADR-021: Attest 1 family: flag
+Status: accepted (2026-12-08)
+Context: the ledger cannot prove this family complete (`flag`: unknown, 0 listed, 1 not listed)
+Decision: attested by a person, because The Go code defines no command line flags.
+Consequences: `app lift` accepts the family as it is listed today; the attestation stops holding as soon as the ledger of the family changes, and a new one is then needed
+
+## ADR-022: Attest 1 family: route
+Status: accepted (2026-12-08)
+Context: the ledger cannot prove this family complete (`route`: unknown, 0 listed, 1 not listed)
+Decision: attested by a person, because Every route registered in main.go is run by at least one recorded request.
+Consequences: `app lift` accepts the family as it is listed today; the attestation stops holding as soon as the ledger of the family changes, and a new one is then needed
+
+## ADR-023: Attest 1 family: env
+Status: accepted (2026-12-08)
+Context: the ledger cannot prove this family complete (`env`: unknown, 0 listed, 1 not listed)
+Decision: attested by a person, because Rust reads every variable the Go code reads, and ANTHROPIC_BASE_URL, which the Go SDK read itself.
+Consequences: `app lift` accepts the family as it is listed today; the attestation stops holding as soon as the ledger of the family changes, and a new one is then needed
+
+## ADR-024: Attest 1 family: export
+Status: accepted (2026-12-08)
+Context: the ledger cannot prove this family complete (`export`: partial, 58 listed, 1 not listed)
+Decision: attested by a person, because The unscanned file is the browser script dist/app.js, kept unchanged. Methods and types are covered through the functions and requests that use them.
+Consequences: `app lift` accepts the family as it is listed today; the attestation stops holding as soon as the ledger of the family changes, and a new one is then needed
+
+## ADR-025: Attest 1 family: error-path
+Status: accepted (2026-12-08)
+Context: the ledger cannot prove this family complete (`error-path`: partial, 55 listed, 1 not listed)
+Decision: attested by a person, because The unscanned file is the browser script dist/app.js, kept unchanged.
+Consequences: `app lift` accepts the family as it is listed today; the attestation stops holding as soon as the ledger of the family changes, and a new one is then needed

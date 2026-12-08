@@ -1,0 +1,1 @@
+{"fields": {"User": {"mapValue": {"fields": {"Email": {"stringValue": "broken@example.com"}, "Uid": {"stringValue": "test-broken"}, "DisplayName": {"stringValue": "Broken"}}}}, "Recipes": {"stringValue": "not a list"}, "Favorites": {"arrayValue": {"values": []}}}}

@@ -12,12 +12,12 @@ Load the `rust-anything` skill, then read [MAP.md](MAP.md), [DECISIONS.md](DECIS
 - `services-rs/`, `views-rs/`: comparisons with Go. `app/`: front door, emulator only.
 
 ## Running checks
-`just lint`, `just test`, `just verify` (reload and commands: `bacon.toml`, `justfile`). In detail:
+`just lint`, `just test`, `just verify` (needs the committed `dist/tailwind.css`; `EMULATOR_PORT=8201` uses a second emulator beside `just dev`). Reload and commands: `bacon.toml`, `justfile`. In detail:
 Start `port/emulator.sh`, then in `devenv shell`: `rust/port/replay.sh`, `rust-anything app replay .` (Go), `rust-anything gate rust/services-rs`, `rust-anything gate rust/views-rs`, `rust/port/db-test.sh`, `rust/port/signin-test.sh rust/web/target/release/carrot`, `cargo test -- --ignored https_works` in `web/` (network). Container: `docker build -t carrot:port .`, then `rust-anything app replay . --build rust/port/docker-server.sh` with `port/env.sh` sourced.
 
 ## Next
 1. The user's browser test.
-2. `obligations --check`: 106 blockers (45 Go exports and 55 error paths without a bound case, 6 families to attest). Record cases where possible; bindings, waivers and attestations are the user's decisions.
+2. Done 2026-12-08: `obligations --check` is clear. 65 bindings and 35 waivers (ADR-014 to 019), 6 families attested, all approved by the user. Database failures are tested by `port/failure-test.sh`. A re-recording that renumbers cases breaks the bindings: append new requests at the end.
 3. `app lift`. Decide the final layout: the production binary is `web`'s `carrot`, while the lift builds `app/` (binary `original`, with an emulator guard in its glue) which must not ship as it is.
 4. Before traffic: deploy a Cloud Run revision with no traffic and check Firestore credentials and TLS, Google sign-in and recipe upload.
 5. Then MAP.md's list: idiomatic pass, Cloud Trace, smoothness.

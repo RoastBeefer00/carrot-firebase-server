@@ -6,6 +6,12 @@ set -euo pipefail
 root=$(cd "$(dirname "$0")/../.." && pwd)
 cd "$root"
 . rust/port/env.sh
+# Recorded pages link to the stylesheet by its hash, and `just dev` rebuilds it.
+if ! git diff --quiet HEAD -- dist/tailwind.css; then
+  echo "dist/tailwind.css differs from the committed file, so asset links won't match." >&2
+  echo "Stop \`just dev\`, run: git checkout dist/tailwind.css" >&2
+  exit 1
+fi
 cargo build --release --manifest-path rust/web/Cargo.toml
 cargo build --release --manifest-path rust/app/Cargo.toml
 echo "server:"

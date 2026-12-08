@@ -165,5 +165,10 @@ req("POST", "/api/recipes/search", headers={"Content-Type": "multipart/form-data
 req("POST", "/api/recipes/search", headers={"Content-Type": "application/x-www-form-urlencoded"}, body="search=%zz&view=recipes")
 req("POST", "/api/recipes/file", who="admin", **upload("", "noext"))
 
+# Appended last, so earlier cases keep their numbers: a document that can't be
+# decoded must not sign anyone in.
+user("test-broken", "broken@example.com", "Broken", "not a list", [])
+req("GET", "/", who="broken")
+
 (here / "inputs.jsonl").write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in out))
 print(len(out), "requests")

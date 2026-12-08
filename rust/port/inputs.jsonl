@@ -159,3 +159,4 @@
 {"method": "POST", "path": "/api/recipes/search", "headers": {"Content-Type": "multipart/form-data; boundary=XX", "Cookie": "userid=AAAAAAAAAAAAAAAAT_5gvUco6shRNhhbGR4vXbgEO3KwVgLSEw=="}, "body": "--XX\r\nContent-Disposition: form-data; name=\"search\"\r\n\r\nzzz\r\n--XX--\r\n"}
 {"method": "POST", "path": "/api/recipes/search", "headers": {"Content-Type": "application/x-www-form-urlencoded", "Cookie": "userid=AAAAAAAAAAAAAAAAT_5gvUco6shRNhhbGR4vXbgEO3KwVgLSEw=="}, "body": "search=%zz&view=recipes"}
 {"method": "POST", "path": "/api/recipes/file", "headers": {"Content-Type": "multipart/form-data; boundary=XX", "Cookie": "userid=AQAAAAAAAAAAAAAASUQyUS1UgeXZ49sO-XRZJotO8s2uIxT8K7E="}, "body": "--XX\r\nContent-Disposition: form-data; name=\"file\"; filename=\"noext\"\r\nContent-Type: \r\n\r\nfake bytes\r\n--XX--\r\n"}
+{"method": "GET", "path": "/", "headers": {"Cookie": "userid=BAAAAAAAAAAAAAAAgQyMaFmIgRKEhFM1B5KY_2yLzSH2swDQxSPb"}}

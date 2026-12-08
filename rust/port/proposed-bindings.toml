@@ -1,0 +1,390 @@
+# PROPOSED, not in force. rust-anything reads rust/obligations-bindings.toml,
+# which is written only on the user's approval.
+# Evidence: Go coverage taken after each recorded request (2026-12-08).
+
+# --- Group 1: coverage shows the function or the exact line runs (45)
+
+[[bind]]
+obligation = "export:db/db.go#GetClient"
+cases = ["http:input-117-get-api"]
+reason = "Go coverage shows these requests run the function: GET /api/recipes/add -> 200"
+
+[[bind]]
+obligation = "export:db/db.go#GetState"
+cases = ["http:input-013-get-recipes", "http:input-023-get-root", "http:input-024-get-recipes"]
+reason = "Go coverage shows these requests run the function: GET /recipes/ -> 200; GET / -> 200; GET /recipes -> 200"
+
+[[bind]]
+obligation = "export:db/db.go#UpdateState"
+cases = ["http:input-064-post-api", "http:input-066-post-api", "http:input-069-post-api"]
+reason = "Go coverage shows these requests run the function: POST /api/recipes/search -> 200; POST /api/recipes/pick/seed-short-ribs -> 200; POST /api/recipes/pick/seed-lemon-chicken -> 200"
+
+[[bind]]
+obligation = "export:handlers/admin.go#AdminHandler"
+cases = ["http:input-112-get-admin"]
+reason = "Go coverage shows these requests run the function: GET /admin -> 200"
+
+[[bind]]
+obligation = "export:handlers/admin.go#ProcessRecipeFile"
+cases = ["http:input-115-post-api"]
+reason = "Go coverage shows these requests run the function: POST /api/recipes/file -> 200"
+
+[[bind]]
+obligation = "export:handlers/auth.go#HandleLogin"
+cases = ["http:input-018-get-login", "http:input-129-get-login"]
+reason = "Go coverage shows these requests run the function: GET /login -> 307; GET /login/ -> 307"
+
+[[bind]]
+obligation = "export:handlers/auth.go#HandleOAuth2Callback"
+cases = ["http:input-019-get-oauth2"]
+reason = "Go coverage shows these requests run the function: GET /oauth2/callback -> 400"
+
+[[bind]]
+obligation = "export:handlers/favorites.go#Favorites"
+cases = ["http:input-088-get-api"]
+reason = "Go coverage shows these requests run the function: GET /api/recipes/favorites -> 302"
+
+[[bind]]
+obligation = "export:handlers/favorites.go#ToggleFavorite"
+cases = ["http:input-085-post-api", "http:input-086-post-api", "http:input-087-post-api"]
+reason = "Go coverage shows these requests run the function: POST /api/recipes/favorites/seed-tomato-soup -> 200; POST /api/recipes/favorites/seed-banana-pancakes -> 200; POST /api/recipes/favorites/missing -> 200"
+
+[[bind]]
+obligation = "export:handlers/groceries.go#CombineIngredients"
+cases = ["http:input-026-get-api"]
+reason = "Go coverage shows these requests run the function: GET /api/groceries -> 200"
+
+[[bind]]
+obligation = "export:handlers/helpers.go#GetDbClient"
+cases = ["http:input-071-post-api", "http:input-074-post-api"]
+reason = "Go coverage shows these requests run the function: POST /api/recipes/random -> 200; POST /api/recipes/replace/seed-short-ribs -> 200"
+
+[[bind]]
+obligation = "export:handlers/helpers.go#GetStateFromContext"
+cases = ["http:input-013-get-recipes", "http:input-023-get-root", "http:input-024-get-recipes"]
+reason = "Go coverage shows these requests run the function: GET /recipes/ -> 200; GET / -> 200; GET /recipes -> 200"
+
+[[bind]]
+obligation = "export:handlers/pages.go#HandleGroceriesPage"
+cases = ["http:input-025-get-groceries"]
+reason = "Go coverage shows these requests run the function: GET /groceries -> 200"
+
+[[bind]]
+obligation = "export:handlers/pages.go#HandleIndex"
+cases = ["http:input-023-get-root"]
+reason = "Go coverage shows these requests run the function: GET / -> 200"
+
+[[bind]]
+obligation = "export:handlers/pages.go#HandleRecipesPage"
+cases = ["http:input-013-get-recipes", "http:input-024-get-recipes"]
+reason = "Go coverage shows these requests run the function: GET /recipes/ -> 200; GET /recipes -> 200"
+
+[[bind]]
+obligation = "export:handlers/pages.go#HandleView"
+cases = ["http:input-033-get-api"]
+reason = "Go coverage shows these requests run the function: GET /api/view -> 200"
+
+[[bind]]
+obligation = "export:handlers/pages.go#SetRecipeDay"
+cases = ["http:input-075-post-api", "http:input-076-post-api", "http:input-077-post-api"]
+reason = "Go coverage shows these requests run the function: POST /api/plan/day/seed-tomato-soup -> 200; POST /api/plan/day/seed-short-ribs -> 200; POST /api/plan/day/seed-lemon-chicken -> 200"
+
+[[bind]]
+obligation = "export:handlers/pages.go#SwapRecipeDays"
+cases = ["http:input-081-post-api"]
+reason = "Go coverage shows these requests run the function: POST /api/plan/swap/seed-tomato-soup -> 200"
+
+[[bind]]
+obligation = "export:handlers/recipe.go#AddRecipeToDatabase"
+cases = ["http:input-111-get-api"]
+reason = "Go coverage shows these requests run the function: GET /api/recipes/add -> 200"
+
+[[bind]]
+obligation = "export:handlers/recipe.go#DeleteAllRecipes"
+cases = ["http:input-104-delete-api"]
+reason = "Go coverage shows these requests run the function: DELETE /api/recipes/all -> 200"
+
+[[bind]]
+obligation = "export:handlers/recipe.go#DeleteRecipe"
+cases = ["http:input-102-delete-api", "http:input-103-delete-api"]
+reason = "Go coverage shows these requests run the function: DELETE /api/recipes/seed-short-ribs -> 200; DELETE /api/recipes/missing -> 200"
+
+[[bind]]
+obligation = "export:handlers/recipe.go#GetAllRecipes"
+cases = ["http:input-034-get-api"]
+reason = "Go coverage shows these requests run the function: GET /api/recipes/all -> 200"
+
+[[bind]]
+obligation = "export:handlers/recipe.go#GetRandomRecipes"
+cases = ["http:input-071-post-api"]
+reason = "Go coverage shows these requests run the function: POST /api/recipes/random -> 200"
+
+[[bind]]
+obligation = "export:handlers/recipe.go#PickRecipe"
+cases = ["http:input-066-post-api", "http:input-069-post-api", "http:input-068-post-api"]
+reason = "Go coverage shows these requests run the function: POST /api/recipes/pick/seed-short-ribs -> 200; POST /api/recipes/pick/seed-lemon-chicken -> 200; POST /api/recipes/pick/missing -> 404"
+
+[[bind]]
+obligation = "export:handlers/recipe.go#Render"
+cases = ["http:input-013-get-recipes", "http:input-023-get-root", "http:input-024-get-recipes"]
+reason = "Go coverage shows these requests run the function: GET /recipes/ -> 200; GET / -> 200; GET /recipes -> 200"
+
+[[bind]]
+obligation = "export:handlers/recipe.go#ReplaceRecipe"
+cases = ["http:input-074-post-api"]
+reason = "Go coverage shows these requests run the function: POST /api/recipes/replace/seed-short-ribs -> 200"
+
+[[bind]]
+obligation = "export:handlers/recipe.go#SearchRecipes"
+cases = ["http:input-061-post-api"]
+reason = "Go coverage shows these requests run the function: POST /api/recipes/search -> 200"
+
+[[bind]]
+obligation = "export:handlers/recipe.go#ToggleRecipeGroceries"
+cases = ["http:input-091-post-api", "http:input-092-post-api"]
+reason = "Go coverage shows these requests run the function: POST /api/recipes/groceries/seed-short-ribs -> 200; POST /api/recipes/groceries/missing -> 404"
+
+[[bind]]
+obligation = "export:handlers/recipe.go#ToggleRecipeInWeek"
+cases = ["http:input-070-post-api", "http:input-101-post-api"]
+reason = "Go coverage shows these requests run the function: POST /api/recipes/week/seed-black-bean-tacos -> 200; POST /api/recipes/week/missing -> 404"
+
+[[bind]]
+obligation = "export:handlers/recipe.go#TypeaheadRecipes"
+cases = ["http:input-035-get-api"]
+reason = "Go coverage shows these requests run the function: GET /api/recipes/typeahead -> 200"
+
+[[bind]]
+obligation = "export:middlewares/clients.go#DatabaseMiddleware"
+cases = ["http:input-013-get-recipes", "http:input-023-get-root", "http:input-024-get-recipes"]
+reason = "Go coverage shows these requests run the function: GET /recipes/ -> 200; GET / -> 200; GET /recipes -> 200"
+
+[[bind]]
+obligation = "export:middlewares/state.go#StateMiddleware"
+cases = ["http:input-013-get-recipes", "http:input-023-get-root", "http:input-024-get-recipes"]
+reason = "Go coverage shows these requests run the function: GET /recipes/ -> 200; GET / -> 200; GET /recipes -> 200"
+
+[[bind]]
+obligation = "export:services/days.go#ByDay"
+cases = ["http:input-013-get-recipes", "http:input-023-get-root", "http:input-024-get-recipes"]
+reason = "Go coverage shows these requests run the function: GET /recipes/ -> 200; GET / -> 200; GET /recipes -> 200"
+
+[[bind]]
+obligation = "export:services/days.go#ParseDay"
+cases = ["http:input-013-get-recipes", "http:input-023-get-root", "http:input-024-get-recipes"]
+reason = "Go coverage shows these requests run the function: GET /recipes/ -> 200; GET / -> 200; GET /recipes -> 200"
+
+[[bind]]
+obligation = "export:services/days.go#Today"
+cases = ["http:input-013-get-recipes", "http:input-023-get-root", "http:input-024-get-recipes"]
+reason = "Go coverage shows these requests run the function: GET /recipes/ -> 200; GET / -> 200; GET /recipes -> 200"
+
+[[bind]]
+obligation = "export:services/days.go#WeekDays"
+cases = ["http:input-023-get-root", "http:input-033-get-api", "http:input-061-post-api"]
+reason = "Go coverage shows these requests run the function: GET / -> 200; GET /api/view -> 200; POST /api/recipes/search -> 200"
+
+[[bind]]
+obligation = "export:services/days.go#WeekStart"
+cases = ["http:input-013-get-recipes", "http:input-023-get-root", "http:input-024-get-recipes"]
+reason = "Go coverage shows these requests run the function: GET /recipes/ -> 200; GET / -> 200; GET /recipes -> 200"
+
+[[bind]]
+obligation = "export:services/groceries.go#CombineIngredients"
+cases = ["http:input-013-get-recipes", "http:input-023-get-root", "http:input-024-get-recipes"]
+reason = "Go coverage shows these requests run the function: GET /recipes/ -> 200; GET / -> 200; GET /recipes -> 200"
+
+[[bind]]
+obligation = "export:views/assets.go#Asset"
+cases = ["http:input-013-get-recipes", "http:input-023-get-root", "http:input-024-get-recipes"]
+reason = "Go coverage shows these requests run the function: GET /recipes/ -> 200; GET / -> 200; GET /recipes -> 200"
+
+[[bind]]
+obligation = "error:db/db.go#GetClient:return client, ctx, err"
+cases = ["http:input-117-get-api"]
+reason = "Go coverage shows these requests run that line: GET /api/recipes/add -> 200"
+
+[[bind]]
+obligation = "error:db/db.go#GetState:return state, err"
+cases = ["http:input-001-get-root", "http:input-002-get-recipes", "http:input-003-get-groceries"]
+reason = "Go coverage shows these requests run that line: GET / -> 307; GET /recipes -> 307; GET /groceries -> 307"
+
+[[bind]]
+obligation = "error:db/db.go#GetState:return state, err~2"
+cases = ["http:input-010-get-root"]
+reason = "Go coverage shows these requests run that line: GET / -> 307"
+
+[[bind]]
+obligation = "error:db/db.go#GetState:return state, err~3"
+cases = ["http:input-162-get-root"]
+reason = "Go coverage shows these requests run that line: GET / -> 307"
+
+[[bind]]
+obligation = "error:db/db.go#UpdateState:return err~2"
+cases = ["http:input-064-post-api", "http:input-066-post-api", "http:input-069-post-api"]
+reason = "Go coverage shows these requests run that line: POST /api/recipes/search -> 200; POST /api/recipes/pick/seed-short-ribs -> 200; POST /api/recipes/pick/seed-lemon-chicken -> 200"
+
+[[bind]]
+obligation = "error:handlers/admin.go#ProcessRecipeFile:return err"
+cases = ["http:input-114-post-api"]
+reason = "Go coverage shows these requests run that line: POST /api/recipes/file -> 500"
+
+# --- Group 2: the tool lists the signature as an error path; there is no error line,
+# only evidence that the function runs (20)
+
+[[bind]]
+obligation = "error:handlers/admin.go#AdminHandler:func AdminHandler(c echo.Context) error {"
+cases = ["http:input-112-get-admin"]
+reason = "Go coverage shows these requests run the function: GET /admin -> 200"
+
+[[bind]]
+obligation = "error:handlers/auth.go#HandleLogin:func HandleLogin(c echo.Context) error {"
+cases = ["http:input-018-get-login", "http:input-129-get-login"]
+reason = "Go coverage shows these requests run the function: GET /login -> 307; GET /login/ -> 307"
+
+[[bind]]
+obligation = "error:handlers/favorites.go#Favorites:func Favorites(c echo.Context) error {"
+cases = ["http:input-088-get-api"]
+reason = "Go coverage shows these requests run the function: GET /api/recipes/favorites -> 302"
+
+[[bind]]
+obligation = "error:handlers/favorites.go#ToggleFavorite:func ToggleFavorite(c echo.Context) error {"
+cases = ["http:input-085-post-api", "http:input-086-post-api", "http:input-087-post-api"]
+reason = "Go coverage shows these requests run the function: POST /api/recipes/favorites/seed-tomato-soup -> 200; POST /api/recipes/favorites/seed-banana-pancakes -> 200; POST /api/recipes/favorites/missing -> 200"
+
+[[bind]]
+obligation = "error:handlers/groceries.go#CombineIngredients:func CombineIngredients(c echo.Context) error {"
+cases = ["http:input-026-get-api"]
+reason = "Go coverage shows these requests run the function: GET /api/groceries -> 200"
+
+[[bind]]
+obligation = "error:handlers/pages.go#HandleGroceriesPage:func HandleGroceriesPage(c echo.Context) error {"
+cases = ["http:input-025-get-groceries"]
+reason = "Go coverage shows these requests run the function: GET /groceries -> 200"
+
+[[bind]]
+obligation = "error:handlers/pages.go#HandleIndex:func HandleIndex(c echo.Context) error {"
+cases = ["http:input-023-get-root"]
+reason = "Go coverage shows these requests run the function: GET / -> 200"
+
+[[bind]]
+obligation = "error:handlers/pages.go#HandleRecipesPage:func HandleRecipesPage(c echo.Context) error {"
+cases = ["http:input-013-get-recipes", "http:input-024-get-recipes"]
+reason = "Go coverage shows these requests run the function: GET /recipes/ -> 200; GET /recipes -> 200"
+
+[[bind]]
+obligation = "error:handlers/pages.go#HandleView:func HandleView(c echo.Context) error {"
+cases = ["http:input-033-get-api"]
+reason = "Go coverage shows these requests run the function: GET /api/view -> 200"
+
+[[bind]]
+obligation = "error:handlers/pages.go#SetRecipeDay:func SetRecipeDay(c echo.Context) error {"
+cases = ["http:input-075-post-api", "http:input-076-post-api", "http:input-077-post-api"]
+reason = "Go coverage shows these requests run the function: POST /api/plan/day/seed-tomato-soup -> 200; POST /api/plan/day/seed-short-ribs -> 200; POST /api/plan/day/seed-lemon-chicken -> 200"
+
+[[bind]]
+obligation = "error:handlers/pages.go#SwapRecipeDays:func SwapRecipeDays(c echo.Context) error {"
+cases = ["http:input-081-post-api"]
+reason = "Go coverage shows these requests run the function: POST /api/plan/swap/seed-tomato-soup -> 200"
+
+[[bind]]
+obligation = "error:handlers/recipe.go#DeleteAllRecipes:func DeleteAllRecipes(c echo.Context) error {"
+cases = ["http:input-104-delete-api"]
+reason = "Go coverage shows these requests run the function: DELETE /api/recipes/all -> 200"
+
+[[bind]]
+obligation = "error:handlers/recipe.go#DeleteRecipe:func DeleteRecipe(c echo.Context) error {"
+cases = ["http:input-102-delete-api", "http:input-103-delete-api"]
+reason = "Go coverage shows these requests run the function: DELETE /api/recipes/seed-short-ribs -> 200; DELETE /api/recipes/missing -> 200"
+
+[[bind]]
+obligation = "error:handlers/recipe.go#GetAllRecipes:func GetAllRecipes(c echo.Context) error {"
+cases = ["http:input-034-get-api"]
+reason = "Go coverage shows these requests run the function: GET /api/recipes/all -> 200"
+
+[[bind]]
+obligation = "error:handlers/recipe.go#PickRecipe:func PickRecipe(c echo.Context) error {"
+cases = ["http:input-066-post-api", "http:input-069-post-api", "http:input-068-post-api"]
+reason = "Go coverage shows these requests run the function: POST /api/recipes/pick/seed-short-ribs -> 200; POST /api/recipes/pick/seed-lemon-chicken -> 200; POST /api/recipes/pick/missing -> 404"
+
+[[bind]]
+obligation = "error:handlers/recipe.go#Render:func Render(ctx echo.Context, statusCode int, t templ.Compon"
+cases = ["http:input-013-get-recipes", "http:input-023-get-root", "http:input-024-get-recipes"]
+reason = "Go coverage shows these requests run the function: GET /recipes/ -> 200; GET / -> 200; GET /recipes -> 200"
+
+[[bind]]
+obligation = "error:handlers/recipe.go#SearchRecipes:func SearchRecipes(c echo.Context) error {"
+cases = ["http:input-061-post-api"]
+reason = "Go coverage shows these requests run the function: POST /api/recipes/search -> 200"
+
+[[bind]]
+obligation = "error:handlers/recipe.go#ToggleRecipeGroceries:func ToggleRecipeGroceries(c echo.Context) error {"
+cases = ["http:input-091-post-api", "http:input-092-post-api"]
+reason = "Go coverage shows these requests run the function: POST /api/recipes/groceries/seed-short-ribs -> 200; POST /api/recipes/groceries/missing -> 404"
+
+[[bind]]
+obligation = "error:handlers/recipe.go#ToggleRecipeInWeek:func ToggleRecipeInWeek(c echo.Context) error {"
+cases = ["http:input-070-post-api", "http:input-101-post-api"]
+reason = "Go coverage shows these requests run the function: POST /api/recipes/week/seed-black-bean-tacos -> 200; POST /api/recipes/week/missing -> 404"
+
+[[bind]]
+obligation = "error:handlers/recipe.go#TypeaheadRecipes:func TypeaheadRecipes(c echo.Context) error {"
+cases = ["http:input-035-get-api"]
+reason = "Go coverage shows these requests run the function: GET /api/recipes/typeahead -> 200"
+
+# --- Waiver candidates: no recorded request runs these. Nothing is waived yet.
+
+# W1 Dead code: nothing calls GetToken; not ported. (2)
+#   export:db/db.go#GetToken
+#   error:db/db.go#GetToken:return "", err
+
+# W2 Sign-in: needs real Google or the dev-only login. Rust: a stand-in Google test, and rust/port/signin-test.sh (unreadable and new users). (9)
+#   export:db/db.go#GetStateFromId
+#   export:handlers/auth.go#HandleDevLogin
+#   error:db/db.go#GetStateFromId:return dbuser, err
+#   error:db/db.go#GetStateFromId:return state, err
+#   error:db/db.go#GetStateFromId:return state, err~2
+#   error:handlers/auth.go#HandleDevLogin:return err
+#   error:handlers/auth.go#HandleDevLogin:return err~2
+#   error:handlers/auth.go#HandleOAuth2Callback:return err
+#   error:handlers/auth.go#HandleOAuth2Callback:return err~2
+
+# W3 The database failing mid-request. Rust answers 500 for each, by reading the code; not tested. (12)
+#   error:db/db.go#UpdateState:return err
+#   error:handlers/recipe.go#AddRecipeToDatabase:return err
+#   error:handlers/recipe.go#AddRecipeToDatabase:return err~2
+#   error:handlers/recipe.go#AddRecipeToDatabase:return err~3
+#   error:handlers/recipe.go#AddRecipeToDatabase:return err~4
+#   error:handlers/recipe.go#AddRecipeToDatabase:return err~5
+#   error:handlers/recipe.go#AddRecipeToDatabase:return err~6
+#   error:handlers/recipe.go#AddRecipeToDatabase:return err~7
+#   error:handlers/recipe.go#GetRandomRecipes:return err
+#   error:handlers/recipe.go#ReplaceRecipe:return err
+#   error:handlers/recipe.go#ReplaceRecipe:return err~2
+#   error:handlers/recipe.go#ReplaceRecipe:return err~3
+
+# W4 Startup only: connecting, hashing static files, the cache and the sandbox check. Rust: unit test for the sandbox check; replay covers hashed asset links. (8)
+#   export:db/db.go#DevSandbox
+#   export:services/cache.go#NewRecipeCache
+#   export:views/assets.go#LoadAssetVersions
+#   error:db/db.go#GetClient:return nil, ctx, err
+#   error:db/db.go#GetClient:return nil, ctx, fmt.Errorf(
+#   error:views/assets.go#LoadAssetVersions:return err
+#   error:views/assets.go#LoadAssetVersions:return err~2
+#   error:views/assets.go#LoadAssetVersions:return filepath.WalkDir(dir, func(path string, d fs.DirEntry
+
+# W5 The comparison probe added for the port, not part of the app. (3)
+#   error:views/portprobe.go#RenderView:return "", errors.New("bad input")
+#   error:views/portprobe.go#RenderView:return "", fmt.Errorf("unknown view %q", p.View)
+#   error:views/portprobe.go#RenderView:return b.String(), err
+
+# W6 An uploaded file that cannot be opened. (1)
+#   error:handlers/admin.go#ProcessRecipeFile:return err~2
+
+# --- Families to attest (the tool cannot prove these lists complete)
+#   command     main.go (the server) and cmd/seed: both ported.
+#   flag        the Go code defines no flags.
+#   route       every route registered in main.go is run by at least one recorded request.
+#   env         Rust reads every variable Go reads. It also names ANTHROPIC_BASE_URL, which the Go SDK read itself.
+#   export      the scan cannot read dist/app.js (browser script, kept unchanged) and does not list methods or types.
+#   error-path  same dist/app.js note.
