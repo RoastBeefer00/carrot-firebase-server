@@ -33,8 +33,8 @@ templ SearchBox() {
 				hx-trigger="input changed delay:150ms, focus"
 			/>
 			<div class="seg" role="group" aria-label="Search by">
-				<button type="button" x-on:click="filter = 'name'" x-bind:class="filter === 'name' && 'is-on'" class="is-on">Name</button>
-				<button type="button" x-on:click="filter = 'ingredients'" x-bind:class="filter === 'ingredients' && 'is-on'">Ingr.</button>
+				<button type="button" x-on:click="filter = 'name'" x-bind:class="{ 'is-on': filter === 'name' }" class="is-on">Name</button>
+				<button type="button" x-on:click="filter = 'ingredients'" x-bind:class="{ 'is-on': filter === 'ingredients' }">Ingr.</button>
 			</div>
 		</form>
 		@TypeaheadList(nil)
