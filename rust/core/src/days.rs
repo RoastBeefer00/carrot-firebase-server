@@ -6,7 +6,7 @@ use crate::state::{Recipe, State};
 
 /// A stored day, `2006-01-02`.
 pub fn parse_day(day: &str) -> Option<Date> {
-    let (year, month, dom) = services_rs::port::shared::parse_day(day)?;
+    let (year, month, dom) = crate::text::shared::parse_day(day)?;
     Date::new(
         i16::try_from(year).ok()?,
         i8::try_from(month).ok()?,

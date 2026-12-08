@@ -1,0 +1,19 @@
+[package]
+name = "carrot-db"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+aes-gcm = "0.10"
+base64 = "0.22"
+carrot-core = { path = "../core" }
+firestore = { version = "0.67", default-features = false, features = ["tls-webpki-roots", "auth-default-crypto"] }
+futures = "0.3"
+serde = { version = "1", features = ["derive"] }
+thiserror = "2"
+tokio = { version = "1", features = ["sync", "time", "rt"] }
+tracing = "0.1"
+
+[dev-dependencies]
+tokio = { version = "1", features = ["macros", "rt-multi-thread"] }

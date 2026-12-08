@@ -1,0 +1,124 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "../..",
+  "unit": "views/",
+  "language": "go",
+  "kind": "ffi",
+  "crate_name": "views-rs",
+  "exports": [
+    {
+      "name": "PlanURL",
+      "file": "views/data.go",
+      "line": 127,
+      "params": [
+        {
+          "name": "week",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false,
+          "native_type": "string"
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "(string)",
+      "prototype": "func PlanURL(week string) string"
+    },
+    {
+      "name": "RecipesURL",
+      "file": "views/data.go",
+      "line": 136,
+      "params": [
+        {
+          "name": "list",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false,
+          "native_type": "string"
+        },
+        {
+          "name": "id",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false,
+          "native_type": "string"
+        },
+        {
+          "name": "week",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false,
+          "native_type": "string"
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "(string)",
+      "prototype": "func RecipesURL(list, id, week string) string"
+    },
+    {
+      "name": "DayLong",
+      "file": "views/data.go",
+      "line": 188,
+      "params": [
+        {
+          "name": "day",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false,
+          "native_type": "string"
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "(string)",
+      "prototype": "func DayLong(day string) string"
+    },
+    {
+      "name": "RenderView",
+      "file": "views/portprobe.go",
+      "line": 31,
+      "params": [
+        {
+          "name": "input",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false,
+          "native_type": "string"
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "(string, error)",
+      "prototype": "func RenderView(input string) (string, error)"
+    }
+  ],
+  "classes": [],
+  "js_only": [
+    {
+      "name": "LoadAssetVersions",
+      "file": "views/assets.go",
+      "line": 17,
+      "reason": "reads files into package state"
+    },
+    {
+      "name": "Asset",
+      "file": "views/assets.go",
+      "line": 34,
+      "reason": "reads package state"
+    }
+  ],
+  "end_state": "scaffold"
+}

@@ -12,6 +12,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "carrot-text"
+version = "0.1.0"
+dependencies = [
+ "regex",
+ "serde_json",
+]
+
+[[package]]
 name = "itoa"
 version = "1.0.19"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -117,7 +125,7 @@ dependencies = [
 name = "services-rs"
 version = "0.1.0"
 dependencies = [
- "regex",
+ "carrot-text",
  "serde",
  "serde_json",
 ]

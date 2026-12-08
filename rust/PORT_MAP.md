@@ -1,12 +1,13 @@
 # Port map: carrot-firebase-server
 
-1 of 7 units have a Rust port; no original changed since it was recorded.
+2 of 7 units have a Rust port; no original changed since it was recorded.
 
 ## Ports
 
 | Unit | Crate | In Rust | Kept in the original | Cases | Last diff | Original | Last change |
 | --- | --- | --- | --- | ---: | ---: | --- | --- |
 | `services/` | `rust/services-rs` | `ValidDay`, `StepParts`, `CombinedLines`, `FuzzyRank`, `ParseQuantity`, `NormalizeIngredient`, `FormatDecimal`, `FormatFraction`, `FormatIngredient` | `NewRecipeCache`, `Today`, `WeekStart`, `WeekDays`, `ParseDay`, `ByDay`, `CombineIngredients` | 3372 | 3372/3372 | unchanged | none |
+| `views/` | `rust/views-rs` | `PlanURL`, `RecipesURL`, `DayLong`, `RenderView` | `LoadAssetVersions`, `Asset` | 1685 | 1685/1685 | unchanged | none |
 
 ## Not ported yet
 
@@ -14,9 +15,8 @@ In the order `analyze` suggests.
 
 | Unit | Status | Lines | Exports | Readiness |
 | --- | --- | ---: | ---: | ---: |
-| `views/` | ready | 215 | 5 | 73 |
 | `cmd/seed/` | ready | 106 | 0 | 94 |
-| `middlewares/` | caution | 43 | 2 | 85 |
+| `middlewares/` | caution | 51 | 2 | 84 |
 | `db/` | caution | 138 | 6 | 49 |
 | `main.go` | ready | 173 | 0 | 56 |
 | `handlers/` | caution | 896 | 28 | 6 |

@@ -2,8 +2,8 @@
 
 ## hypertext 0.12.1 (https://docs.rs/hypertext/latest/hypertext/)
 - Text escapes `& < >`; attributes also escape `"`. templ escapes quotes too (check its runtime): expect `'` and `"` differences in text, which ADR-004 says to raise with the user.
-- Quoted attribute names bypass type checks (`"@click"=...`). `Raw::dangerously_create` for raw HTML.
-- Verify: boolean/optional attributes, axum integration.
+- Enable features `htmx`, `alpine`, `axum`: htmx and Alpine attributes are in the prelude and type-checked. Quote only `x-transition.opacity`. SVG needs `define_elements!` (`path d=".." {}`).
+- `name` alone renders a boolean attribute; `name[cond]` and `name=[option]` are conditional.
 
 ## OAuth: `oauth2` 5.0.0 (https://docs.rs/oauth2/latest/oauth2/)
 - Disable redirects on the HTTP client. The Go app uses no PKCE and no offline access: keep the same authorization URL.

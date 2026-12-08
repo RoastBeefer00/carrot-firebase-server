@@ -1,28 +1,32 @@
 # Handoff (2026-12-08)
 
-Load the `rust-anything` skill, then read [MAP.md](MAP.md), [DECISIONS.md](DECISIONS.md) and [research/](research/).
+Load the `rust-anything` skill, then read [MAP.md](MAP.md), [DECISIONS.md](DECISIONS.md), [RULES.md](RULES.md) and [research/](research/).
 
 ## Where it stands
-- Wave 0 (`services/`) done. Waiting for the user's go-ahead for wave 1 (ADR-007).
+- Waves 0 and 1 done. Waiting for the user's go-ahead for wave 2 (ADR-007).
 - `app replay`: 117/117 through the front door. Fallback rate 100%: Go still answers every request.
-- `obligations --check`: 106 block `app lift`.
-- Nothing committed on `rust-rewrite`.
+- Wave 1 is not committed.
 
 ## Layout
-- `services-rs/`: text handling and fuzzy search, compared with Go. App code calls `port::shared`.
-- `core/`: saved state and dates (`carrot-core`), covered by translated Go tests only.
-- `app/`: front door. `port/`: recording harness.
+- `text/`: quantities, groceries, mentions, fuzzy search. `services-rs/` compares it with Go.
+- `core/`: saved state and dates; re-exports `text`.
+- `views/`: hypertext templates. `views-rs/` compares them byte for byte through `views/portprobe.go`.
+- `db/`: Firestore documents, recipe cache, session cookie.
+- `app/`: front door. `port/`: recording harness and `db-test.sh`.
+- Bridged crates can't depend on each other (same C symbols): shared code goes in a plain crate. `gate` rejects `#[path]` modules from outside a crate.
 
 ## Running checks
-Start `port/emulator.sh`, then in `devenv shell`: `rust-anything app replay .` and `rust-anything gate rust/services-rs`.
+Start `port/emulator.sh`, then in `devenv shell`: `rust-anything app replay .`, `rust-anything gate rust/services-rs`, `rust-anything gate rust/views-rs`, `rust/port/db-test.sh`.
 
-## Next: wave 1 (`db/`, `views/`)
-- Firestore round-trip tests first (research/firestore.md): field names, omitted fields, null against empty arrays (`Favorites`, `Ingredients`, `Steps`), full overwrite.
-- `RecipeCache` and its listener.
-- hypertext templates; check how templ escapes quotes before writing them.
-- These exports take request contexts and can't be bridged; they are proved by `app replay` once routes are wired.
+## Next: wave 2 (`handlers/`, `middlewares/`, `cmd/seed/`)
+- Decode the `tz` cookie before `days::today` (Go's `zoneName`, `middlewares/state.go`).
+- `Context`: dedupe recipes, set `favorite`, migrate legacy days after loading a state.
+- `/api/recipes/all` is JSON with Go field names; an empty list inside it is `null` or `[]` as stored.
+- Anthropic call: copy the request in `app-cases/http/input-114*.effects`; honor `ANTHROPIC_BASE_URL`.
+- Echo's behaviors to reproduce are in the recorded cases: trailing slash removal, CORS, 404/405 bodies, error JSON, rate limit (20/s).
 
 ## Notes for later
 - The front door's binary is named `original`; rename before the lift.
-- `Dockerfile` copies the whole repo; update it at cutover.
-- `services/portprobe.go` and the `FAKE_TODAY` / `PORT` hooks exist for the port.
+- `Dockerfile` copies the whole repo; update it at cutover. Check Firestore credentials on Cloud Run.
+- Go's `portprobe.go` files and the `FAKE_TODAY` / `PORT` hooks exist for the port.
+- An empty ingredient or step list is saved as null.
