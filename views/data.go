@@ -78,9 +78,8 @@ func (w Week) isToday(day time.Time) bool {
 
 // PlanData is what the plan page shows.
 type PlanData struct {
-	Recipes  []services.Recipe
-	ShowWife bool
-	Week     Week
+	Recipes []services.Recipe
+	Week    Week
 }
 
 // elsewhere returns the planned recipes that aren't in the week shown.

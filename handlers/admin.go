@@ -18,10 +18,6 @@ import (
 func AdminHandler(c echo.Context) error {
 	state := GetStateFromContext(c)
 
-	header := c.Request().Header
-	log.Println(header)
-	log.Println(header["Hx-Request"] == nil)
-
 	if slices.Contains(services.Admins, state.User.Email) {
 		return Render(c, http.StatusOK, views.Index(views.AdminPage(shellData(state, "", ""))))
 	} else {
@@ -30,6 +26,11 @@ func AdminHandler(c echo.Context) error {
 }
 
 func ProcessRecipeFile(c echo.Context) error {
+	// Reading a file calls the Anthropic API, which costs money.
+	if !slices.Contains(services.Admins, GetStateFromContext(c).User.Email) {
+		return c.NoContent(http.StatusForbidden)
+	}
+
 	file, err := c.FormFile("file")
 	if err != nil {
 		return err

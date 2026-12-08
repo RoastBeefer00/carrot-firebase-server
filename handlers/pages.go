@@ -13,9 +13,6 @@ import (
 	"github.com/labstack/echo/v4"
 )
 
-// husbandEmail is the user who gets the button that copies their wife's plan.
-const husbandEmail = "roastbeefer000@gmail.com"
-
 // viewCtx says which page is showing. Every request from inside #page sends it
 // (see views.viewCtx), so an action can answer with that page re-rendered.
 type viewCtx struct {
@@ -124,9 +121,8 @@ func pageContent(c echo.Context, state services.State, v viewCtx, toast string) 
 		return views.GroceriesPage(shell, groceryItems(state), groceryMeals(state))
 	default:
 		return views.PlanPage(shell, views.PlanData{
-			Recipes:  state.Recipes,
-			ShowWife: state.User.Email == husbandEmail,
-			Week:     week(c, v),
+			Recipes: state.Recipes,
+			Week:    week(c, v),
 		})
 	}
 }

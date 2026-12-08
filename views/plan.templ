@@ -24,12 +24,6 @@ templ PlanPage(s ShellData, d PlanData) {
 				<div class="flex flex-wrap gap-2 flex-1 basis-[300px] min-w-0 max-w-[640px]">
 					@SearchBox()
 					@RandomButton()
-					if d.ShowWife {
-						<button type="button" hx-post="/api/recipes/wife" class="inline-flex items-center gap-2 h-11 px-4 rounded-xl bg-pink text-crust font-semibold hover:opacity-90 shrink-0">
-							@icon("pink", 18)
-							Wife
-						</button>
-					}
 				</div>
 			</div>
 			<div class="plan-board">

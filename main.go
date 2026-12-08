@@ -195,7 +195,6 @@ func main() {
 	recipes.POST("/favorites/:id", handlers.ToggleFavorite)
 	recipes.GET("/typeahead", handlers.TypeaheadRecipes)
 	recipes.POST("/pick/:id", handlers.PickRecipe)
-	recipes.POST("/wife", handlers.GetWifeRecipes)
 	recipes.POST("/groceries/:id", handlers.ToggleRecipeGroceries)
 	recipes.POST("/week/:id", handlers.ToggleRecipeInWeek)
 

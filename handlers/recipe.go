@@ -295,40 +295,6 @@ func DeleteAllRecipes(c echo.Context) error {
 	return saveAndRespond(c, state, v, "Cleared this week")
 }
 
-func GetWifeRecipes(c echo.Context) error {
-	state := GetStateFromContext(c)
-
-	if state.User.Email != husbandEmail {
-		return c.NoContent(http.StatusForbidden)
-	}
-
-	client := GetDbClient(c)
-	ctx := c.Request().Context()
-
-	docs, err := client.Collection("users").
-		Where("User.Email", "==", "rjudes123@gmail.com").
-		Limit(1).Documents(ctx).GetAll()
-	if err != nil {
-		return err
-	}
-	if len(docs) == 0 {
-		return respond(c, state, viewFrom(c), "Couldn't find your wife's plan")
-	}
-
-	var wife services.State
-	if err := docs[0].DataTo(&wife); err != nil {
-		return err
-	}
-
-	for i, r := range wife.Recipes {
-		wife.Recipes[i].Favorite = state.IsFavorite(r.Id)
-		wife.Recipes[i].SkipGroceries = false
-	}
-
-	log.Printf("Serving %d recipes for wife (%s) to user %s", len(wife.Recipes), wife.User.Email, state.User.Email)
-	return addAndRespond(c, state, wife.Recipes, "You already have all of her recipes")
-}
-
 func AddRecipeToDatabase(c echo.Context) error {
 	recipe := services.Recipe{}
 	state := GetStateFromContext(c)
