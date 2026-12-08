@@ -14,8 +14,8 @@ templ GroceryList(items []services.GroceryItem, meals int) {
 				</p>
 			</div>
 			<div class="seg" role="group" aria-label="Batch size">
-				<button type="button" x-on:click="doubled = false" x-bind:class="!doubled && 'is-on'" class="is-on">2×</button>
-				<button type="button" x-on:click="doubled = true" x-bind:class="doubled && 'is-on'">4×</button>
+				<button type="button" x-on:click="doubled = false" x-bind:class="{ 'is-on': !doubled }" class="is-on">2×</button>
+				<button type="button" x-on:click="doubled = true" x-bind:class="{ 'is-on': doubled }">4×</button>
 			</div>
 		</div>
 		if len(items) == 0 {
