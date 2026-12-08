@@ -1,7 +1,7 @@
 [request]
 method = "POST"
-path = "/api/recipes/favorites/missing"
-body = "view=recipes&sel=missing&list=week&week="
+path = "/api/recipes/favorites/seed-banana-pancakes"
+body = "view=recipes&sel=seed-banana-pancakes&list=week&week="
 
 [request.headers]
 Content-Type = "application/x-www-form-urlencoded"
@@ -13,5 +13,5 @@ optional_headers = []
 
 [response.headers]
 content-type = "text/html"
-hx-replace-url = "/recipes?id=missing"
+hx-replace-url = "/recipes?id=seed-banana-pancakes"
 vary = "Origin"

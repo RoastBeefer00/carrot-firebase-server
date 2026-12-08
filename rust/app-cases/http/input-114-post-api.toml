@@ -1,23 +1,16 @@
 [request]
 method = "POST"
 path = "/api/recipes/file"
-body = """
---XX\r
-Content-Disposition: form-data; name="file"; filename="a.pdf"\r
-Content-Type: application/pdf\r
-\r
-fake bytes\r
---XX--\r
-"""
+body = ""
 
 [request.headers]
-Content-Type = "multipart/form-data; boundary=XX"
+Content-Type = "application/x-www-form-urlencoded"
 Cookie = "userid=AQAAAAAAAAAAAAAASUQyUS1UgeXZ49sO-XRZJotO8s2uIxT8K7E="
 
 [response]
-status = 200
+status = 500
 optional_headers = []
 
 [response.headers]
-content-type = "text/html"
+content-type = "application/json; charset=UTF-8"
 vary = "Origin"

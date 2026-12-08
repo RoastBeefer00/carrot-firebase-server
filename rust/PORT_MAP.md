@@ -6,8 +6,14 @@
 
 | Unit | Crate | In Rust | Kept in the original | Cases | Last diff | Original | Last change |
 | --- | --- | --- | --- | ---: | ---: | --- | --- |
-| `services/` | `rust/services-rs` | `ValidDay`, `StepParts`, `CombinedLines`, `FuzzyRank`, `ParseQuantity`, `NormalizeIngredient`, `FormatDecimal`, `FormatFraction`, `FormatIngredient` | `NewRecipeCache`, `Today`, `WeekStart`, `WeekDays`, `ParseDay`, `ByDay`, `CombineIngredients` | 3372 | 3372/3372 | unchanged | none |
+| `services/` | `rust/services-rs` | `ValidDay`, `StepParts`, `CombinedLines`, `FuzzyRank`, `ParseQuantity`, `NormalizeIngredient`, `FormatDecimal`, `FormatFraction`, `FormatIngredient` | `NewRecipeCache`, `Today`, `WeekStart`, `WeekDays`, `ParseDay`, `ByDay`, `CombineIngredients` | 3522 | 3522/3522 | unchanged | 2026-12-08: wired to * |
 | `views/` | `rust/views-rs` | `PlanURL`, `RecipesURL`, `DayLong`, `RenderView` | `LoadAssetVersions`, `Asset` | 1685 | 1685/1685 | unchanged | none |
+
+## Whole app
+
+| Glue | Runs |
+| --- | --- |
+| `rust/app/src/units/services.rs` | Rust only |
 
 ## Not ported yet
 

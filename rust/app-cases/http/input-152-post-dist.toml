@@ -1,0 +1,13 @@
+[request]
+method = "POST"
+path = "/dist/app.js"
+
+[response]
+status = 405
+optional_headers = []
+
+[response.headers]
+allow = "OPTIONS, GET"
+cache-control = "no-cache"
+content-type = "application/json; charset=UTF-8"
+vary = "Origin"

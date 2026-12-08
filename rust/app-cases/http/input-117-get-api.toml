@@ -1,9 +1,9 @@
 [request]
 method = "GET"
-path = "/api/recipes/typeahead?search=zesty"
+path = "/api/recipes/add?name=Zesty+%3CTest%3E+%26+Cr%C3%A8me&time=5+min&ingredient%5B%5D=++&ingredient%5B%5D=1%2F2+c+sugar&ingredient%5B%5D=2+tablespoons+butter&step%5B%5D=&step%5B%5D=Stir+the+sugar+into+the+butter."
 
 [request.headers]
-Cookie = "userid=AAAAAAAAAAAAAAAAT_5gvUco6shRNhhbGR4vXbgEO3KwVgLSEw=="
+Cookie = "userid=AQAAAAAAAAAAAAAASUQyUS1UgeXZ49sO-XRZJotO8s2uIxT8K7E="
 
 [response]
 status = 200

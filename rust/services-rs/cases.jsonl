@@ -3370,3 +3370,153 @@
 {"args":["_Aas",["e- -cée","ed_k","ss./b-/.a","_ék/.._cASS","","c Kaé cAsAB","b","Ée","","--kÉ_bSaB","kbS bke-as","SkS/S.-Be"]],"fn":"FuzzyRank","ok":[],"post":true}
 {"args":["/sÉ",["_d._bbkaB","bK/e_/a-cs",".SdSSb-AécSk","-.KkkcS","kKb.-","a/AS","","écSKs","aéSSK","céSSAéd","dcSSeSé.b","S_ecbkk "]],"fn":"FuzzyRank","ok":[],"post":true}
 {"args":["a Ab",[".","SaKd","KsbéÉS b ",". .AA"," é BsBÉb Kbé","SeédÉcKdécée","sd","/aB_.-BB","Sde-SKs.","","ÉBe  bé","AedssSa_Ée"]],"fn":"FuzzyRank","ok":[],"post":true}
+{"args":[["1/4 cup + 2 tbsp flour","1 cup flour"],2],"fn":"CombinedLines","ok":["2¾ cups flour"],"post":true}
+{"args":[["1/4 cup plus 1 tsp flour","1 cup flour"],2],"fn":"CombinedLines","ok":["2⅝ cups flour"],"post":true}
+{"args":[["1/4 cup PLUS 1 1/2 tsp flour","1 cup flour"],2],"fn":"CombinedLines","ok":["2⅝ cups flour"],"post":true}
+{"args":[["1/4 cup +2 oz flour","1 cup flour"],2],"fn":"CombinedLines","ok":["4 oz + 2½ cups flour"],"post":true}
+{"args":[["1/4 cup + 3 cups flour","1 cup flour"],2],"fn":"CombinedLines","ok":["8½ cups flour"],"post":true}
+{"args":[["1/4 cup + 1 can flour","1 cup flour"],2],"fn":"CombinedLines","ok":["½ cup + 1 can flour","2 cups flour"],"post":true}
+{"args":[["1/4 cup + .5 flour","1 cup flour"],2],"fn":"CombinedLines","ok":["½ cup + .5 flour","2 cups flour"],"post":true}
+{"args":[["1/4 cup plus more flour","1 cup flour"],2],"fn":"CombinedLines","ok":["½ cup 1/4 cup plus more flour","2 cups flour"],"post":true}
+{"args":[["1/4 cup and 1 tbsp flour","1 cup flour"],2],"fn":"CombinedLines","ok":["½ cup and 1 tbsp flour","2 cups flour"],"post":true}
+{"args":[["1/4 cup + 1 tsp + 2 tsp flour","1 cup flour"],2],"fn":"CombinedLines","ok":["2⅝ cups flour"],"post":true}
+{"args":[["1/4 cup + 100 g flour","1 cup flour"],2],"fn":"CombinedLines","ok":["200 g + 2½ cups flour"],"post":true}
+{"args":[["1 tbsp + 2 tbsp flour","1 cup flour"],2],"fn":"CombinedLines","ok":["2⅜ cups flour"],"post":true}
+{"args":[["1 tbsp plus 1 tsp flour","1 cup flour"],2],"fn":"CombinedLines","ok":["2¼ cups flour"],"post":true}
+{"args":[["1 tbsp PLUS 1 1/2 tsp flour","1 cup flour"],2],"fn":"CombinedLines","ok":["2¼ cups flour"],"post":true}
+{"args":[["1 tbsp +2 oz flour","1 cup flour"],2],"fn":"CombinedLines","ok":["4 oz + 2⅛ cups flour"],"post":true}
+{"args":[["1 tbsp + 3 cups flour","1 cup flour"],2],"fn":"CombinedLines","ok":["8⅛ cups flour"],"post":true}
+{"args":[["1 tbsp + 1 can flour","1 cup flour"],2],"fn":"CombinedLines","ok":["2 tbsp + 1 can flour","2 cups flour"],"post":true}
+{"args":[["1 tbsp + .5 flour","1 cup flour"],2],"fn":"CombinedLines","ok":["2 tbsp + .5 flour","2 cups flour"],"post":true}
+{"args":[["1 tbsp plus more flour","1 cup flour"],2],"fn":"CombinedLines","ok":["2 tbsp 1 tbsp plus more flour","2 cups flour"],"post":true}
+{"args":[["1 tbsp and 1 tbsp flour","1 cup flour"],2],"fn":"CombinedLines","ok":["2 tbsp and 1 tbsp flour","2 cups flour"],"post":true}
+{"args":[["1 tbsp + 1 tsp + 2 tsp flour","1 cup flour"],2],"fn":"CombinedLines","ok":["2¼ cups flour"],"post":true}
+{"args":[["1 tbsp + 100 g flour","1 cup flour"],2],"fn":"CombinedLines","ok":["200 g + 2⅛ cups flour"],"post":true}
+{"args":[[".5 cup + 2 tbsp flour","1 cup flour"],2],"fn":"CombinedLines","ok":["3¼ cups flour"],"post":true}
+{"args":[[".5 cup plus 1 tsp flour","1 cup flour"],2],"fn":"CombinedLines","ok":["3⅛ cups flour"],"post":true}
+{"args":[[".5 cup PLUS 1 1/2 tsp flour","1 cup flour"],2],"fn":"CombinedLines","ok":["3⅛ cups flour"],"post":true}
+{"args":[[".5 cup +2 oz flour","1 cup flour"],2],"fn":"CombinedLines","ok":["4 oz + 3 cups flour"],"post":true}
+{"args":[[".5 cup + 3 cups flour","1 cup flour"],2],"fn":"CombinedLines","ok":["9 cups flour"],"post":true}
+{"args":[[".5 cup + 1 can flour","1 cup flour"],2],"fn":"CombinedLines","ok":["1 cup + 1 can flour","2 cups flour"],"post":true}
+{"args":[[".5 cup + .5 flour","1 cup flour"],2],"fn":"CombinedLines","ok":["1 cup + .5 flour","2 cups flour"],"post":true}
+{"args":[[".5 cup plus more flour","1 cup flour"],2],"fn":"CombinedLines","ok":["1 cup .5 cup plus more flour","2 cups flour"],"post":true}
+{"args":[[".5 cup and 1 tbsp flour","1 cup flour"],2],"fn":"CombinedLines","ok":["1 cup and 1 tbsp flour","2 cups flour"],"post":true}
+{"args":[[".5 cup + 1 tsp + 2 tsp flour","1 cup flour"],2],"fn":"CombinedLines","ok":["3⅛ cups flour"],"post":true}
+{"args":[[".5 cup + 100 g flour","1 cup flour"],2],"fn":"CombinedLines","ok":["200 g + 3 cups flour"],"post":true}
+{"args":[["2 lb + 2 tbsp flour","1 cup flour"],2],"fn":"CombinedLines","ok":["4 lb + 2¼ cups flour"],"post":true}
+{"args":[["2 lb plus 1 tsp flour","1 cup flour"],2],"fn":"CombinedLines","ok":["4 lb + 2⅛ cups flour"],"post":true}
+{"args":[["2 lb PLUS 1 1/2 tsp flour","1 cup flour"],2],"fn":"CombinedLines","ok":["4 lb + 2⅛ cups flour"],"post":true}
+{"args":[["2 lb +2 oz flour","1 cup flour"],2],"fn":"CombinedLines","ok":["4¼ lb + 2 cups flour"],"post":true}
+{"args":[["2 lb + 3 cups flour","1 cup flour"],2],"fn":"CombinedLines","ok":["4 lb + 8 cups flour"],"post":true}
+{"args":[["2 lb + 1 can flour","1 cup flour"],2],"fn":"CombinedLines","ok":["4 lb + 1 can flour","2 cups flour"],"post":true}
+{"args":[["2 lb + .5 flour","1 cup flour"],2],"fn":"CombinedLines","ok":["4 lb + .5 flour","2 cups flour"],"post":true}
+{"args":[["2 lb plus more flour","1 cup flour"],2],"fn":"CombinedLines","ok":["4 lb 2 lb plus more flour","2 cups flour"],"post":true}
+{"args":[["2 lb and 1 tbsp flour","1 cup flour"],2],"fn":"CombinedLines","ok":["4 lb and 1 tbsp flour","2 cups flour"],"post":true}
+{"args":[["2 lb + 1 tsp + 2 tsp flour","1 cup flour"],2],"fn":"CombinedLines","ok":["4 lb + 2⅛ cups flour"],"post":true}
+{"args":[["2 lb + 100 g flour","1 cup flour"],2],"fn":"CombinedLines","ok":["4½ lb + 2 cups flour"],"post":true}
+{"args":[["1 can + 2 tbsp flour","1 cup flour"],2],"fn":"CombinedLines","ok":["2 cans + 2 tbsp flour","2 cups flour"],"post":true}
+{"args":[["1 can plus 1 tsp flour","1 cup flour"],2],"fn":"CombinedLines","ok":["2 cups flour","2 cans plus 1 tsp flour"],"post":true}
+{"args":[["1 can PLUS 1 1/2 tsp flour","1 cup flour"],2],"fn":"CombinedLines","ok":["2 cups flour","2 cans PLUS 1 1/2 tsp flour"],"post":true}
+{"args":[["1 can +2 oz flour","1 cup flour"],2],"fn":"CombinedLines","ok":["2 cans +2 oz flour","2 cups flour"],"post":true}
+{"args":[["1 can + 3 cups flour","1 cup flour"],2],"fn":"CombinedLines","ok":["2 cans + 3 cups flour","2 cups flour"],"post":true}
+{"args":[["1 can + 1 can flour","1 cup flour"],2],"fn":"CombinedLines","ok":["2 cans + 1 can flour","2 cups flour"],"post":true}
+{"args":[["1 can + .5 flour","1 cup flour"],2],"fn":"CombinedLines","ok":["2 cans + .5 flour","2 cups flour"],"post":true}
+{"args":[["1 can plus more flour","1 cup flour"],2],"fn":"CombinedLines","ok":["2 cans 1 can plus more flour","2 cups flour"],"post":true}
+{"args":[["1 can and 1 tbsp flour","1 cup flour"],2],"fn":"CombinedLines","ok":["2 cans and 1 tbsp flour","2 cups flour"],"post":true}
+{"args":[["1 can + 1 tsp + 2 tsp flour","1 cup flour"],2],"fn":"CombinedLines","ok":["2 cans + 1 tsp + 2 tsp flour","2 cups flour"],"post":true}
+{"args":[["1 can + 100 g flour","1 cup flour"],2],"fn":"CombinedLines","ok":["2 cans + 100 g flour","2 cups flour"],"post":true}
+{"args":[["2 + 2 tbsp flour","1 cup flour"],2],"fn":"CombinedLines","ok":["4 + 2 tbsp flours","2 cups flour"],"post":true}
+{"args":[["2 plus 1 tsp flour","1 cup flour"],2],"fn":"CombinedLines","ok":["2 cups flour","4 plus 1 tsp flours"],"post":true}
+{"args":[["2 PLUS 1 1/2 tsp flour","1 cup flour"],2],"fn":"CombinedLines","ok":["2 cups flour","4 PLUS 1 1/2 tsp flours"],"post":true}
+{"args":[["2 +2 oz flour","1 cup flour"],2],"fn":"CombinedLines","ok":["4 +2 oz flours","2 cups flour"],"post":true}
+{"args":[["2 + 3 cups flour","1 cup flour"],2],"fn":"CombinedLines","ok":["4 + 3 cups flours","2 cups flour"],"post":true}
+{"args":[["2 + 1 can flour","1 cup flour"],2],"fn":"CombinedLines","ok":["4 + 1 can flours","2 cups flour"],"post":true}
+{"args":[["2 + .5 flour","1 cup flour"],2],"fn":"CombinedLines","ok":["4 + .5 flours","2 cups flour"],"post":true}
+{"args":[["2 plus more flour","1 cup flour"],2],"fn":"CombinedLines","ok":["4 2 plus more flours","2 cups flour"],"post":true}
+{"args":[["2 and 1 tbsp flour","1 cup flour"],2],"fn":"CombinedLines","ok":["4 and 1 tbsp flours","2 cups flour"],"post":true}
+{"args":[["2 + 1 tsp + 2 tsp flour","1 cup flour"],2],"fn":"CombinedLines","ok":["4 + 1 tsp + 2 tsp flours","2 cups flour"],"post":true}
+{"args":[["2 + 100 g flour","1 cup flour"],2],"fn":"CombinedLines","ok":["4 + 100 g flours","2 cups flour"],"post":true}
+{"args":[["8 oz + 2 tbsp flour","1 cup flour"],2],"fn":"CombinedLines","ok":["1 lb + 2¼ cups flour"],"post":true}
+{"args":[["8 oz plus 1 tsp flour","1 cup flour"],2],"fn":"CombinedLines","ok":["1 lb + 2⅛ cups flour"],"post":true}
+{"args":[["8 oz PLUS 1 1/2 tsp flour","1 cup flour"],2],"fn":"CombinedLines","ok":["1 lb + 2⅛ cups flour"],"post":true}
+{"args":[["8 oz +2 oz flour","1 cup flour"],2],"fn":"CombinedLines","ok":["1¼ lb + 2 cups flour"],"post":true}
+{"args":[["8 oz + 3 cups flour","1 cup flour"],2],"fn":"CombinedLines","ok":["1 lb + 8 cups flour"],"post":true}
+{"args":[["8 oz + 1 can flour","1 cup flour"],2],"fn":"CombinedLines","ok":["1 lb + 1 can flour","2 cups flour"],"post":true}
+{"args":[["8 oz + .5 flour","1 cup flour"],2],"fn":"CombinedLines","ok":["1 lb + .5 flour","2 cups flour"],"post":true}
+{"args":[["8 oz plus more flour","1 cup flour"],2],"fn":"CombinedLines","ok":["1 lb 8 oz plus more flour","2 cups flour"],"post":true}
+{"args":[["8 oz and 1 tbsp flour","1 cup flour"],2],"fn":"CombinedLines","ok":["1 lb and 1 tbsp flour","2 cups flour"],"post":true}
+{"args":[["8 oz + 1 tsp + 2 tsp flour","1 cup flour"],2],"fn":"CombinedLines","ok":["1 lb + 2⅛ cups flour"],"post":true}
+{"args":[["8 oz + 100 g flour","1 cup flour"],2],"fn":"CombinedLines","ok":["1½ lb + 2 cups flour"],"post":true}
+{"args":[["1 cup + 2 tbsp flour","1 cup flour"],2],"fn":"CombinedLines","ok":["4¼ cups flour"],"post":true}
+{"args":[["1 cup plus 1 tsp flour","1 cup flour"],2],"fn":"CombinedLines","ok":["4⅛ cups flour"],"post":true}
+{"args":[["1 cup PLUS 1 1/2 tsp flour","1 cup flour"],2],"fn":"CombinedLines","ok":["4⅛ cups flour"],"post":true}
+{"args":[["1 cup +2 oz flour","1 cup flour"],2],"fn":"CombinedLines","ok":["4 oz + 4 cups flour"],"post":true}
+{"args":[["1 cup + 3 cups flour","1 cup flour"],2],"fn":"CombinedLines","ok":["10 cups flour"],"post":true}
+{"args":[["1 cup + 1 can flour","1 cup flour"],2],"fn":"CombinedLines","ok":["2 cups + 1 can flour","2 cups flour"],"post":true}
+{"args":[["1 cup + .5 flour","1 cup flour"],2],"fn":"CombinedLines","ok":["2 cups + .5 flour","2 cups flour"],"post":true}
+{"args":[["1 cup plus more flour","1 cup flour"],2],"fn":"CombinedLines","ok":["2 cups 1 cup plus more flour","2 cups flour"],"post":true}
+{"args":[["1 cup and 1 tbsp flour","1 cup flour"],2],"fn":"CombinedLines","ok":["2 cups and 1 tbsp flour","2 cups flour"],"post":true}
+{"args":[["1 cup + 1 tsp + 2 tsp flour","1 cup flour"],2],"fn":"CombinedLines","ok":["4⅛ cups flour"],"post":true}
+{"args":[["1 cup + 100 g flour","1 cup flour"],2],"fn":"CombinedLines","ok":["200 g + 4 cups flour"],"post":true}
+{"args":[["500 g + 2 tbsp flour","1 cup flour"],2],"fn":"CombinedLines","ok":["1 kg + 2¼ cups flour"],"post":true}
+{"args":[["500 g plus 1 tsp flour","1 cup flour"],2],"fn":"CombinedLines","ok":["1 kg + 2⅛ cups flour"],"post":true}
+{"args":[["500 g PLUS 1 1/2 tsp flour","1 cup flour"],2],"fn":"CombinedLines","ok":["1 kg + 2⅛ cups flour"],"post":true}
+{"args":[["500 g +2 oz flour","1 cup flour"],2],"fn":"CombinedLines","ok":["2½ lb + 2 cups flour"],"post":true}
+{"args":[["500 g + 3 cups flour","1 cup flour"],2],"fn":"CombinedLines","ok":["1 kg + 8 cups flour"],"post":true}
+{"args":[["500 g + 1 can flour","1 cup flour"],2],"fn":"CombinedLines","ok":["1 kg + 1 can flour","2 cups flour"],"post":true}
+{"args":[["500 g + .5 flour","1 cup flour"],2],"fn":"CombinedLines","ok":["1 kg + .5 flour","2 cups flour"],"post":true}
+{"args":[["500 g plus more flour","1 cup flour"],2],"fn":"CombinedLines","ok":["1 kg 500 g plus more flour","2 cups flour"],"post":true}
+{"args":[["500 g and 1 tbsp flour","1 cup flour"],2],"fn":"CombinedLines","ok":["1 kg and 1 tbsp flour","2 cups flour"],"post":true}
+{"args":[["500 g + 1 tsp + 2 tsp flour","1 cup flour"],2],"fn":"CombinedLines","ok":["1 kg + 2⅛ cups flour"],"post":true}
+{"args":[["500 g + 100 g flour","1 cup flour"],2],"fn":"CombinedLines","ok":["1¼ kg + 2 cups flour"],"post":true}
+{"args":[["0.5 tsp or more salt"],1],"fn":"CombinedLines","ok":["½ tsp salt"],"post":true}
+{"args":[["0.5 tsp or more salt"],2],"fn":"CombinedLines","ok":["1 tsp salt"],"post":true}
+{"args":[["0.5 tsp or more salt"],"Add the salt, rice, corn, eggs, flour, oil and chipotle peppers."],"fn":"StepParts","ok":[{"Text":"Add the ","Ingredient":-1},{"Text":"salt","Ingredient":0},{"Text":", rice, corn, eggs, flour, oil and chipotle peppers.","Ingredient":-1}],"post":true}
+{"args":[["1 cup or so rice"],1],"fn":"CombinedLines","ok":["1 cup rice"],"post":true}
+{"args":[["1 cup or so rice"],2],"fn":"CombinedLines","ok":["2 cups rice"],"post":true}
+{"args":[["1 cup or so rice"],"Add the salt, rice, corn, eggs, flour, oil and chipotle peppers."],"fn":"StepParts","ok":[{"Text":"Add the salt, ","Ingredient":-1},{"Text":"rice","Ingredient":0},{"Text":", corn, eggs, flour, oil and chipotle peppers.","Ingredient":-1}],"post":true}
+{"args":[["or more salt"],1],"fn":"CombinedLines","ok":["salt"],"post":true}
+{"args":[["or more salt"],2],"fn":"CombinedLines","ok":["salt"],"post":true}
+{"args":[["or more salt"],"Add the salt, rice, corn, eggs, flour, oil and chipotle peppers."],"fn":"StepParts","ok":[{"Text":"Add the ","Ingredient":-1},{"Text":"salt","Ingredient":0},{"Text":", rice, corn, eggs, flour, oil and chipotle peppers.","Ingredient":-1}],"post":true}
+{"args":[["2 or more eggs"],1],"fn":"CombinedLines","ok":["2 eggs"],"post":true}
+{"args":[["2 or more eggs"],2],"fn":"CombinedLines","ok":["4 eggs"],"post":true}
+{"args":[["2 or more eggs"],"Add the salt, rice, corn, eggs, flour, oil and chipotle peppers."],"fn":"StepParts","ok":[{"Text":"Add the salt, rice, corn, ","Ingredient":-1},{"Text":"eggs","Ingredient":0},{"Text":", flour, oil and chipotle peppers.","Ingredient":-1}],"post":true}
+{"args":[["1 .5olive oil"],1],"fn":"CombinedLines","ok":["1½ olive oils"],"post":true}
+{"args":[["1 .5olive oil"],2],"fn":"CombinedLines","ok":["3 olive oils"],"post":true}
+{"args":[["1 .5olive oil"],"Add the salt, rice, corn, eggs, flour, oil and chipotle peppers."],"fn":"StepParts","ok":[{"Text":"Add the salt, rice, corn, eggs, flour, ","Ingredient":-1},{"Text":"oil","Ingredient":0},{"Text":" and chipotle peppers.","Ingredient":-1}],"post":true}
+{"args":[["1ear corn"],1],"fn":"CombinedLines","ok":["1 ear corn"],"post":true}
+{"args":[["1ear corn"],2],"fn":"CombinedLines","ok":["2 ears corn"],"post":true}
+{"args":[["1ear corn"],"Add the salt, rice, corn, eggs, flour, oil and chipotle peppers."],"fn":"StepParts","ok":[{"Text":"Add the salt, rice, ","Ingredient":-1},{"Text":"corn","Ingredient":0},{"Text":", eggs, flour, oil and chipotle peppers.","Ingredient":-1}],"post":true}
+{"args":[[".25 1cup walnuts"],1],"fn":"CombinedLines","ok":["¼ 1 cup walnut"],"post":true}
+{"args":[[".25 1cup walnuts"],2],"fn":"CombinedLines","ok":["½ 1 cup walnut"],"post":true}
+{"args":[[".25 1cup walnuts"],"Add the salt, rice, corn, eggs, flour, oil and chipotle peppers."],"fn":"StepParts","ok":[{"Text":"Add the salt, rice, corn, eggs, flour, oil and chipotle peppers.","Ingredient":-1}],"post":true}
+{"args":[["1st press oil"],1],"fn":"CombinedLines","ok":["1st press oil"],"post":true}
+{"args":[["1st press oil"],2],"fn":"CombinedLines","ok":["1st press oil"],"post":true}
+{"args":[["1st press oil"],"Add the salt, rice, corn, eggs, flour, oil and chipotle peppers."],"fn":"StepParts","ok":[{"Text":"Add the salt, rice, corn, eggs, flour, ","Ingredient":-1},{"Text":"oil","Ingredient":0},{"Text":" and chipotle peppers.","Ingredient":-1}],"post":true}
+{"args":[["2x large eggs"],1],"fn":"CombinedLines","ok":["2x large eggs"],"post":true}
+{"args":[["2x large eggs"],2],"fn":"CombinedLines","ok":["2x large eggs"],"post":true}
+{"args":[["2x large eggs"],"Add the salt, rice, corn, eggs, flour, oil and chipotle peppers."],"fn":"StepParts","ok":[{"Text":"Add the salt, rice, corn, ","Ingredient":-1},{"Text":"eggs","Ingredient":0},{"Text":", flour, oil and chipotle peppers.","Ingredient":-1}],"post":true}
+{"args":[["7up soda"],1],"fn":"CombinedLines","ok":["7up soda"],"post":true}
+{"args":[["7up soda"],2],"fn":"CombinedLines","ok":["7up soda"],"post":true}
+{"args":[["7up soda"],"Add the salt, rice, corn, eggs, flour, oil and chipotle peppers."],"fn":"StepParts","ok":[{"Text":"Add the salt, rice, corn, eggs, flour, oil and chipotle peppers.","Ingredient":-1}],"post":true}
+{"args":[["2 chipotle peppers in adobo"],1],"fn":"CombinedLines","ok":["2 chipotle peppers in adobo"],"post":true}
+{"args":[["2 chipotle peppers in adobo"],2],"fn":"CombinedLines","ok":["4 chipotle peppers in adobo"],"post":true}
+{"args":[["2 chipotle peppers in adobo"],"Add the salt, rice, corn, eggs, flour, oil and chipotle peppers."],"fn":"StepParts","ok":[{"Text":"Add the salt, rice, corn, eggs, flour, oil and ","Ingredient":-1},{"Text":"chipotle","Ingredient":0},{"Text":" peppers.","Ingredient":-1}],"post":true}
+{"args":[["1 chipotle pepper in adobo"],1],"fn":"CombinedLines","ok":["1 chipotle pepper in adobo"],"post":true}
+{"args":[["1 chipotle pepper in adobo"],2],"fn":"CombinedLines","ok":["2 chipotle pepper in adobo"],"post":true}
+{"args":[["1 chipotle pepper in adobo"],"Add the salt, rice, corn, eggs, flour, oil and chipotle peppers."],"fn":"StepParts","ok":[{"Text":"Add the salt, rice, corn, eggs, flour, oil and ","Ingredient":-1},{"Text":"chipotle","Ingredient":0},{"Text":" peppers.","Ingredient":-1}],"post":true}
+{"args":[["6 tins jackfruit in water"],1],"fn":"CombinedLines","ok":["6 tins jackfruit in water"],"post":true}
+{"args":[["6 tins jackfruit in water"],2],"fn":"CombinedLines","ok":["12 tins jackfruit in water"],"post":true}
+{"args":[["6 tins jackfruit in water"],"Add the salt, rice, corn, eggs, flour, oil and chipotle peppers."],"fn":"StepParts","ok":[{"Text":"Add the salt, rice, corn, eggs, flour, oil and chipotle peppers.","Ingredient":-1}],"post":true}
+{"args":[["3 eggs in shells"],1],"fn":"CombinedLines","ok":["3 eggs in shells"],"post":true}
+{"args":[["3 eggs in shells"],2],"fn":"CombinedLines","ok":["6 eggs in shells"],"post":true}
+{"args":[["3 eggs in shells"],"Add the salt, rice, corn, eggs, flour, oil and chipotle peppers."],"fn":"StepParts","ok":[{"Text":"Add the salt, rice, corn, ","Ingredient":-1},{"Text":"eggs","Ingredient":0},{"Text":", flour, oil and chipotle peppers.","Ingredient":-1}],"post":true}
+{"args":[["1 tbsp + .5olive oil*"],1],"fn":"CombinedLines","ok":["1 tbsp + .5 olive oil"],"post":true}
+{"args":[["1 tbsp + .5olive oil*"],2],"fn":"CombinedLines","ok":["2 tbsp + .5 olive oil"],"post":true}
+{"args":[["1 tbsp + .5olive oil*"],"Add the salt, rice, corn, eggs, flour, oil and chipotle peppers."],"fn":"StepParts","ok":[{"Text":"Add the salt, rice, corn, eggs, flour, ","Ingredient":-1},{"Text":"oil","Ingredient":0},{"Text":" and chipotle peppers.","Ingredient":-1}],"post":true}
+{"args":[["1 cup + 2 tbsp"],1],"fn":"CombinedLines","ok":["1 cup + 2 tbsp"],"post":true}
+{"args":[["1 cup + 2 tbsp"],2],"fn":"CombinedLines","ok":["2 cups + 2 tbsp"],"post":true}
+{"args":[["1 cup + 2 tbsp"],"Add the salt, rice, corn, eggs, flour, oil and chipotle peppers."],"fn":"StepParts","ok":[{"Text":"Add the salt, rice, corn, eggs, flour, oil and chipotle peppers.","Ingredient":-1}],"post":true}
+{"args":[["+ 2 tbsp flour"],1],"fn":"CombinedLines","ok":["+ 2 tbsp flour"],"post":true}
+{"args":[["+ 2 tbsp flour"],2],"fn":"CombinedLines","ok":["+ 2 tbsp flour"],"post":true}
+{"args":[["+ 2 tbsp flour"],"Add the salt, rice, corn, eggs, flour, oil and chipotle peppers."],"fn":"StepParts","ok":[{"Text":"Add the salt, rice, corn, eggs, ","Ingredient":-1},{"Text":"flour","Ingredient":0},{"Text":", oil and chipotle peppers.","Ingredient":-1}],"post":true}

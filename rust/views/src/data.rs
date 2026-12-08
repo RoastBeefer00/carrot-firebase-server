@@ -262,22 +262,26 @@ pub fn recipes_url(list: &str, id: &str, week: &str) -> String {
 static ASSET_VERSIONS: LazyLock<RwLock<HashMap<String, String>>> = LazyLock::new(Default::default);
 
 /// Hashes every file under `dir`, so pages can link to each by a URL that
-/// changes whenever the file does.
-pub fn load_asset_versions(dir: &str) -> std::io::Result<()> {
+/// changes whenever the file does. Files are linked under the folder's name.
+pub fn load_asset_versions(dir: &Path) -> std::io::Result<()> {
+    let name = dir.file_name().unwrap_or_default().to_string_lossy();
+    hash_files(dir, &format!("/{name}"))
+}
+
+fn hash_files(dir: &Path, url: &str) -> std::io::Result<()> {
     for entry in std::fs::read_dir(dir)? {
         let entry = entry?;
-        let path = Path::new(dir).join(entry.file_name());
-        let path = path.to_string_lossy();
+        let url = format!("{url}/{}", entry.file_name().to_string_lossy());
         if entry.file_type()?.is_dir() {
-            load_asset_versions(&path)?;
+            hash_files(&entry.path(), &url)?;
             continue;
         }
-        let sum = Sha256::digest(std::fs::read(path.as_ref())?);
+        let sum = Sha256::digest(std::fs::read(entry.path())?);
         let hash: String = sum.iter().take(6).map(|b| format!("{b:02x}")).collect();
         ASSET_VERSIONS
             .write()
             .unwrap_or_else(PoisonError::into_inner)
-            .insert(format!("/{path}"), hash);
+            .insert(url, hash);
     }
     Ok(())
 }

@@ -1,0 +1,30 @@
+[package]
+name = "carrot-web"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+axum = "0.8"
+base64 = "0.22"
+carrot-core = { path = "../core" }
+carrot-db = { path = "../db" }
+carrot-views = { path = "../views" }
+futures = "0.3"
+hypertext = { version = "0.12", features = ["htmx", "alpine", "axum"] }
+jiff = "0.2"
+multer = "3"
+percent-encoding = "2"
+rand = "0.9"
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+thiserror = "2"
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "time"] }
+tower = { version = "0.5", features = ["util"] }
+tower-http = { version = "0.6", features = ["catch-panic", "fs"] }
+tracing = "0.1"
+tracing-subscriber = "0.3"
+
+[dev-dependencies]
+tokio = { version = "1", features = ["net"] }

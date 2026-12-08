@@ -536,6 +536,18 @@ static TRAILER: LazyLock<Regex> = LazyLock::new(|| {
         r"(?i){SPACE}*(?:(?-u:\b)to taste(?-u:\b)|(?-u:\b)for (?:garnish|serving)(?-u:\b)|(?-u:\b)optional(?-u:\b)|(?-u:\b)divided(?-u:\b)|(?-u:\b)as needed(?-u:\b)|(?-u:\b)if needed(?-u:\b)|(?-u:\b)see notes?(?-u:\b).*|(?-u:\b)for frying(?-u:\b)|(?-u:\b)(?:plus|or) more(?-u:\b).*){SPACE}*$"
     ))
 });
+/// A number typed against the word after it, as in ".5olive oil" or "1ear corn".
+static GLUED_NUMBER: LazyLock<Regex> =
+    LazyLock::new(|| re(&format!(r"(^|{SPACE})([0-9]*\.?[0-9]+)([A-Za-z]{{3,}})")));
+/// "or more" right after an amount, as in "1/2 tsp or more salt".
+static OR_MORE: LazyLock<Regex> = LazyLock::new(|| re(&format!(r"(?i)^or (?:more|so){SPACE}+")));
+/// A second amount of the same thing, as in the "+ 2 tbsp" of "1/4 cup + 2 tbsp".
+static EXTRA_AMOUNT: LazyLock<Regex> = LazyLock::new(|| {
+    let part = format!(r"(?:{SPACE}+(?:[0-9]+/[0-9]+|\.[0-9]+))?");
+    re(&format!(
+        r"(?i)^(?:\+|plus){SPACE}*({NUMBER}{part}){SPACE}+([^\t\n\x0C\r ]+){SPACE}+"
+    ))
+});
 static LISTED_DESCRIPTOR: LazyLock<Regex> = LazyLock::new(|| {
     re(&format!(
         r"(?i)(?-u:\b)(boneless|skinless|bone-in|skin-on|unsalted|salted|low-sodium|lean),{SPACE}*"
@@ -586,6 +598,24 @@ fn take_amount(text: &str) -> (f64, String) {
     (0.0, text.to_string())
 }
 
+/// Units that convert into each other, so amounts of them can be added.
+fn measured(u: Unit) -> bool {
+    matches!(u.measure, Measure::Volume | Measure::Weight)
+}
+
+/// Takes the further amounts off the front, as in "+ 2 tbsp flour".
+fn take_extra_amounts(first: Unit, text: &mut String) -> Vec<(f64, Unit)> {
+    let mut extras = Vec::new();
+    while measured(first)
+        && let Some(m) = EXTRA_AMOUNT.captures(text)
+        && let Some(u) = lookup_unit(&m[2]).filter(|&u| measured(u))
+    {
+        extras.push((quantity(&m[1]), u));
+        *text = text[m[0].len()..].to_string();
+    }
+    extras
+}
+
 fn parse_ingredient(line: &str) -> Vec<Parsed> {
     let mut spaced = line.to_string();
     for (from, to) in [
@@ -610,7 +640,8 @@ fn parse_ingredient(line: &str) -> Vec<Parsed> {
     let trimmed = joined
         .trim_start_matches(['-', '*', '•', ' '])
         .trim_end_matches(['*', ' ']);
-    let (amount, mut text) = take_amount(&ATTACHED_UNIT.replace_all(trimmed, "${1} ${2}"));
+    let spaced_units = ATTACHED_UNIT.replace_all(trimmed, "${1} ${2}");
+    let (amount, mut text) = take_amount(&GLUED_NUMBER.replace_all(&spaced_units, "${1}${2} ${3}"));
     let mut p = Parsed {
         amount,
         unit: COUNT,
@@ -655,6 +686,10 @@ fn parse_ingredient(line: &str) -> Vec<Parsed> {
         text = text[3..].to_string();
     }
 
+    text = OR_MORE.replace(&text, "").into_owned();
+    // "1/4 cup + 2 tbsp flour" is two amounts of one thing, which add up.
+    let extras = take_extra_amounts(p.unit, &mut text);
+
     let mut name = clean_name(&text);
     if p.size.is_empty() && p.unit.measure == Measure::Counted {
         // "2 garlic cloves" means "2 cloves garlic". Other cloves are a spice.
@@ -690,7 +725,16 @@ fn parse_ingredient(line: &str) -> Vec<Parsed> {
             })
             .into();
     }
-    vec![p]
+    let extras: Vec<Parsed> = extras
+        .into_iter()
+        .map(|(amount, unit)| Parsed {
+            amount,
+            unit,
+            size: String::new(),
+            name: p.name.clone(),
+        })
+        .collect();
+    std::iter::once(p).chain(extras).collect()
 }
 
 // ---- the grocery list ----------------------------------------------------
@@ -772,7 +816,8 @@ impl GroceryItem {
                 Measure::Counted => {
                     parts.push(format_amount(total));
                     // Only a bare count reads as a number of these: "3 eggs".
-                    if self.amounts.len() == 1 {
+                    // "peppers in adobo" ends with what they are in, not what's counted.
+                    if self.amounts.len() == 1 && !self.name.contains(" in ") {
                         name = with_last_word(&self.name, singular);
                         if total > 1.0 {
                             name = with_last_word(&name, pluralize);

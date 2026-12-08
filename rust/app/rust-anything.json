@@ -2,7 +2,18 @@
   "schema": "rust-anything/front-door@1",
   "name": "original",
   "commands": [],
-  "units": [],
+  "units": [
+    {
+      "name": "services",
+      "crate": "services-rs",
+      "path": "../services-rs",
+      "commands": [],
+      "routes": [
+        "*"
+      ],
+      "switch": "RUST_ANYTHING_UNIT_SERVICES"
+    }
+  ],
   "kind": "http",
   "routes": [
     "GET /",

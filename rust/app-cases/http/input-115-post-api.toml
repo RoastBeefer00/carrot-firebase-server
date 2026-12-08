@@ -3,8 +3,8 @@ method = "POST"
 path = "/api/recipes/file"
 body = """
 --XX\r
-Content-Disposition: form-data; name="file"; filename="a.png"\r
-Content-Type: image/png\r
+Content-Disposition: form-data; name="file"; filename="a.pdf"\r
+Content-Type: application/pdf\r
 \r
 fake bytes\r
 --XX--\r

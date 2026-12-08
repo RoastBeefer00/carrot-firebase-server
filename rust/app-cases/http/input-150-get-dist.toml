@@ -1,0 +1,15 @@
+[request]
+method = "GET"
+path = "/dist/favicon.ico?v="
+
+[response]
+status = 200
+binary = true
+optional_headers = []
+
+[response.headers]
+accept-ranges = "bytes"
+cache-control = "no-cache"
+content-type = "image/vnd.microsoft.icon"
+last-modified = "[..]"
+vary = "Origin"

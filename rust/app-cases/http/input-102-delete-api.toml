@@ -1,6 +1,6 @@
 [request]
 method = "DELETE"
-path = "/api/recipes/missing"
+path = "/api/recipes/seed-short-ribs?view=recipes&sel=seed-short-ribs&list=week&week="
 
 [request.headers]
 Cookie = "userid=AAAAAAAAAAAAAAAAT_5gvUco6shRNhhbGR4vXbgEO3KwVgLSEw=="
@@ -11,4 +11,5 @@ optional_headers = []
 
 [response.headers]
 content-type = "text/html"
+hx-replace-url = "/recipes"
 vary = "Origin"

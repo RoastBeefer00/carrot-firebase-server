@@ -1,6 +1,6 @@
 [request]
 method = "DELETE"
-path = "/api/recipes/all?view=plan&sel=&list=week&week="
+path = "/api/recipes/missing"
 
 [request.headers]
 Cookie = "userid=AAAAAAAAAAAAAAAAT_5gvUco6shRNhhbGR4vXbgEO3KwVgLSEw=="

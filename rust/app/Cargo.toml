@@ -12,6 +12,9 @@ path = "src/main.rs"
 [dependencies]
 axum = "0.8"
 reqwest = { version = "0.12.4", default-features = false }
-tokio = { version = "1", features = ["macros", "net", "rt-multi-thread", "signal", "time"] }
+carrot-web = { path = "../web" }
+tokio = { version = "1", features = ["macros", "net", "rt-multi-thread", "signal", "sync", "time"] }
+tower = { version = "0.5", features = ["util"] }
+services-rs = { path = "../services-rs" }
 
 [workspace]

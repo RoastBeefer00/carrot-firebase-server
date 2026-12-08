@@ -1,0 +1,15 @@
+[request]
+method = "GET"
+path = "/dist/app.js"
+
+[request.headers]
+If-Modified-Since = "Fri, 01 Jan 2100 00:00:00 GMT"
+
+[response]
+status = 304
+optional_headers = []
+
+[response.headers]
+cache-control = "no-cache"
+last-modified = "[..]"
+vary = "Origin"

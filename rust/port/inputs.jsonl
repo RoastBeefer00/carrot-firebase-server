@@ -70,6 +70,7 @@
 {"method": "POST", "path": "/api/recipes/week/seed-black-bean-tacos", "headers": {"Cookie": "userid=AAAAAAAAAAAAAAAAT_5gvUco6shRNhhbGR4vXbgEO3KwVgLSEw==", "Content-Type": "application/x-www-form-urlencoded"}, "body": "view=plan&sel=&list=week&week="}
 {"method": "POST", "path": "/api/recipes/random", "headers": {"Cookie": "userid=AAAAAAAAAAAAAAAAT_5gvUco6shRNhhbGR4vXbgEO3KwVgLSEw==", "Content-Type": "application/x-www-form-urlencoded"}, "body": "view=plan&sel=&list=week&week=&amount=abc"}
 {"method": "POST", "path": "/api/recipes/random", "headers": {"Cookie": "userid=AAAAAAAAAAAAAAAAT_5gvUco6shRNhhbGR4vXbgEO3KwVgLSEw==", "Content-Type": "application/x-www-form-urlencoded"}, "body": "view=plan&sel=&list=week&week=&amount=3"}
+{"method": "POST", "path": "/api/recipes/random?amount=2", "headers": {"Cookie": "userid=AAAAAAAAAAAAAAAAT_5gvUco6shRNhhbGR4vXbgEO3KwVgLSEw==", "Content-Type": "application/x-www-form-urlencoded"}, "body": "view=plan&sel=&list=week&week=&amount=-4"}
 {"method": "POST", "path": "/api/recipes/replace/seed-short-ribs", "headers": {"Cookie": "userid=AAAAAAAAAAAAAAAAT_5gvUco6shRNhhbGR4vXbgEO3KwVgLSEw==", "Content-Type": "application/x-www-form-urlencoded"}, "body": "view=plan&sel=&list=week&week="}
 {"method": "POST", "path": "/api/plan/day/seed-tomato-soup", "headers": {"Cookie": "userid=AAAAAAAAAAAAAAAAT_5gvUco6shRNhhbGR4vXbgEO3KwVgLSEw==", "Content-Type": "application/x-www-form-urlencoded"}, "body": "view=plan&sel=&list=week&week=&day=2026-12-07"}
 {"method": "POST", "path": "/api/plan/day/seed-short-ribs", "headers": {"Cookie": "userid=AAAAAAAAAAAAAAAAT_5gvUco6shRNhhbGR4vXbgEO3KwVgLSEw==", "Content-Type": "application/x-www-form-urlencoded"}, "body": "view=plan&sel=&list=week&week=&day=2026-12-09"}
@@ -115,3 +116,46 @@
 {"method": "POST", "path": "/api/recipes/file", "headers": {"Content-Type": "multipart/form-data; boundary=XX", "Cookie": "userid=AQAAAAAAAAAAAAAASUQyUS1UgeXZ49sO-XRZJotO8s2uIxT8K7E="}, "body": "--XX\r\nContent-Disposition: form-data; name=\"file\"; filename=\"a.png\"\r\nContent-Type: image/png\r\n\r\nfake bytes\r\n--XX--\r\n"}
 {"method": "GET", "path": "/api/recipes/add?name=Zesty+%3CTest%3E+%26+Cr%C3%A8me&time=5+min&ingredient%5B%5D=++&ingredient%5B%5D=1%2F2+c+sugar&ingredient%5B%5D=2+tablespoons+butter&step%5B%5D=&step%5B%5D=Stir+the+sugar+into+the+butter.", "headers": {"Cookie": "userid=AQAAAAAAAAAAAAAASUQyUS1UgeXZ49sO-XRZJotO8s2uIxT8K7E="}}
 {"method": "GET", "path": "/api/recipes/typeahead?search=zesty", "headers": {"Cookie": "userid=AAAAAAAAAAAAAAAAT_5gvUco6shRNhhbGR4vXbgEO3KwVgLSEw=="}}
+{"method": "GET", "path": "/nope", "headers": {}}
+{"method": "GET", "path": "/api/nope", "headers": {}}
+{"method": "GET", "path": "/api", "headers": {}}
+{"method": "POST", "path": "/", "headers": {}}
+{"method": "GET", "path": "/api/recipes", "headers": {}}
+{"method": "GET", "path": "/api/recipes/file", "headers": {}}
+{"method": "PUT", "path": "/api/view", "headers": {}}
+{"method": "POST", "path": "/login", "headers": {}}
+{"method": "GET", "path": "/oauth2/nope", "headers": {}}
+{"method": "GET", "path": "/api/recipes/pick/x", "headers": {}}
+{"method": "GET", "path": "/login/", "headers": {}}
+{"method": "GET", "path": "//recipes", "headers": {}}
+{"method": "HEAD", "path": "/", "headers": {}}
+{"method": "GET", "path": "/nope", "headers": {"Cookie": "userid=AAAAAAAAAAAAAAAAT_5gvUco6shRNhhbGR4vXbgEO3KwVgLSEw=="}}
+{"method": "GET", "path": "/api/nope", "headers": {"Cookie": "userid=AAAAAAAAAAAAAAAAT_5gvUco6shRNhhbGR4vXbgEO3KwVgLSEw=="}}
+{"method": "GET", "path": "/api", "headers": {"Cookie": "userid=AAAAAAAAAAAAAAAAT_5gvUco6shRNhhbGR4vXbgEO3KwVgLSEw=="}}
+{"method": "POST", "path": "/", "headers": {"Cookie": "userid=AAAAAAAAAAAAAAAAT_5gvUco6shRNhhbGR4vXbgEO3KwVgLSEw=="}}
+{"method": "GET", "path": "/api/recipes", "headers": {"Cookie": "userid=AAAAAAAAAAAAAAAAT_5gvUco6shRNhhbGR4vXbgEO3KwVgLSEw=="}}
+{"method": "GET", "path": "/api/recipes/file", "headers": {"Cookie": "userid=AAAAAAAAAAAAAAAAT_5gvUco6shRNhhbGR4vXbgEO3KwVgLSEw=="}}
+{"method": "PUT", "path": "/api/view", "headers": {"Cookie": "userid=AAAAAAAAAAAAAAAAT_5gvUco6shRNhhbGR4vXbgEO3KwVgLSEw=="}}
+{"method": "POST", "path": "/login", "headers": {"Cookie": "userid=AAAAAAAAAAAAAAAAT_5gvUco6shRNhhbGR4vXbgEO3KwVgLSEw=="}}
+{"method": "GET", "path": "/oauth2/nope", "headers": {"Cookie": "userid=AAAAAAAAAAAAAAAAT_5gvUco6shRNhhbGR4vXbgEO3KwVgLSEw=="}}
+{"method": "GET", "path": "/api/recipes/pick/x", "headers": {"Cookie": "userid=AAAAAAAAAAAAAAAAT_5gvUco6shRNhhbGR4vXbgEO3KwVgLSEw=="}}
+{"method": "GET", "path": "/login/", "headers": {"Cookie": "userid=AAAAAAAAAAAAAAAAT_5gvUco6shRNhhbGR4vXbgEO3KwVgLSEw=="}}
+{"method": "GET", "path": "//recipes", "headers": {"Cookie": "userid=AAAAAAAAAAAAAAAAT_5gvUco6shRNhhbGR4vXbgEO3KwVgLSEw=="}}
+{"method": "HEAD", "path": "/", "headers": {"Cookie": "userid=AAAAAAAAAAAAAAAAT_5gvUco6shRNhhbGR4vXbgEO3KwVgLSEw=="}}
+{"method": "GET", "path": "/dist", "headers": {}}
+{"method": "GET", "path": "/dist/", "headers": {}}
+{"method": "GET", "path": "/dist/..%2Fgo.mod", "headers": {}}
+{"method": "GET", "path": "/dist/%2e%2e/go.mod", "headers": {}}
+{"method": "GET", "path": "/dist/nope/", "headers": {}}
+{"method": "GET", "path": "/dist/favicon.ico?v=", "headers": {}}
+{"method": "GET", "path": "/distx", "headers": {}}
+{"method": "POST", "path": "/dist/app.js", "headers": {}}
+{"method": "GET", "path": "/dist/app.js", "headers": {"If-Modified-Since": "Fri, 01 Jan 2100 00:00:00 GMT"}}
+{"method": "GET", "path": "/", "headers": {"Origin": "http://example.com", "Cookie": "userid=AAAAAAAAAAAAAAAAT_5gvUco6shRNhhbGR4vXbgEO3KwVgLSEw=="}}
+{"method": "OPTIONS", "path": "/", "headers": {}}
+{"method": "OPTIONS", "path": "/api/recipes/all", "headers": {"Origin": "http://example.com", "Access-Control-Request-Method": "DELETE", "Access-Control-Request-Headers": "hx-request"}}
+{"method": "DELETE", "path": "/api/recipes/all", "headers": {"Cookie": "userid=AAAAAAAAAAAAAAAAT_5gvUco6shRNhhbGR4vXbgEO3KwVgLSEw==", "Content-Type": "application/x-www-form-urlencoded"}, "body": "view=recipes&sel=&list=week&week="}
+{"method": "POST", "path": "/api/plan/day/seed-tomato-soup?day=2026-12-08", "headers": {"Cookie": "userid=AAAAAAAAAAAAAAAAT_5gvUco6shRNhhbGR4vXbgEO3KwVgLSEw=="}}
+{"method": "POST", "path": "/api/recipes/search", "headers": {"Content-Type": "multipart/form-data; boundary=XX", "Cookie": "userid=AAAAAAAAAAAAAAAAT_5gvUco6shRNhhbGR4vXbgEO3KwVgLSEw=="}, "body": "--XX\r\nContent-Disposition: form-data; name=\"search\"\r\n\r\nzzz\r\n--XX--\r\n"}
+{"method": "POST", "path": "/api/recipes/search", "headers": {"Content-Type": "application/x-www-form-urlencoded", "Cookie": "userid=AAAAAAAAAAAAAAAAT_5gvUco6shRNhhbGR4vXbgEO3KwVgLSEw=="}, "body": "search=%zz&view=recipes"}
+{"method": "POST", "path": "/api/recipes/file", "headers": {"Content-Type": "multipart/form-data; boundary=XX", "Cookie": "userid=AQAAAAAAAAAAAAAASUQyUS1UgeXZ49sO-XRZJotO8s2uIxT8K7E="}, "body": "--XX\r\nContent-Disposition: form-data; name=\"file\"; filename=\"noext\"\r\nContent-Type: \r\n\r\nfake bytes\r\n--XX--\r\n"}

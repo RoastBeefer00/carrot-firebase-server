@@ -1,7 +1,7 @@
 [request]
 method = "POST"
-path = "/api/recipes/replace/seed-short-ribs"
-body = "view=plan&sel=&list=week&week="
+path = "/api/recipes/random?amount=2"
+body = "view=plan&sel=&list=week&week=&amount=-4"
 
 [request.headers]
 Content-Type = "application/x-www-form-urlencoded"

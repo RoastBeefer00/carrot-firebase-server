@@ -91,6 +91,8 @@ req("POST", "/api/recipes/pick/seed-lemon-chicken", form=ctx())
 req("POST", "/api/recipes/week/seed-black-bean-tacos", form=ctx())
 req("POST", "/api/recipes/random", form=ctx() + [("amount", "abc")])
 req("POST", "/api/recipes/random", form=ctx() + [("amount", "3")])
+# A body value wins over the query. Nothing is left to pick.
+req("POST", "/api/recipes/random?amount=2", form=ctx() + [("amount", "-4")])
 req("POST", "/api/recipes/replace/seed-short-ribs", form=ctx())
 
 # Days.
@@ -142,6 +144,26 @@ req("GET", "/api/recipes/add?" + urllib.parse.urlencode([
     ("name", "Zesty <Test> & Crème"), ("time", "5 min"), ("ingredient[]", "  "), ("ingredient[]", "1/2 c sugar"),
     ("ingredient[]", "2 tablespoons butter"), ("step[]", ""), ("step[]", "Stir the sugar into the butter.")]), who="admin")
 req("GET", "/api/recipes/typeahead?search=zesty")
+
+# How Echo answers around the edges of its routes.
+for who in [None, "user"]:
+    for method, path in [("GET", "/nope"), ("GET", "/api/nope"), ("GET", "/api"), ("POST", "/"), ("GET", "/api/recipes"),
+                         ("GET", "/api/recipes/file"), ("PUT", "/api/view"), ("POST", "/login"), ("GET", "/oauth2/nope"),
+                         ("GET", "/api/recipes/pick/x"), ("GET", "/login/"), ("GET", "//recipes"), ("HEAD", "/")]:
+        req(method, path, who=who)
+for path in ["/dist", "/dist/", "/dist/..%2Fgo.mod", "/dist/%2e%2e/go.mod", "/dist/nope/", "/dist/favicon.ico?v=", "/distx"]:
+    req("GET", path, who=None)
+req("POST", "/dist/app.js", who=None)
+req("GET", "/dist/app.js", who=None, headers={"If-Modified-Since": "Fri, 01 Jan 2100 00:00:00 GMT"})
+req("GET", "/", headers={"Origin": "http://example.com"})
+req("OPTIONS", "/", who=None)
+req("OPTIONS", "/api/recipes/all", who=None, headers={"Origin": "http://example.com", "Access-Control-Request-Method": "DELETE", "Access-Control-Request-Headers": "hx-request"})
+req("DELETE", "/api/recipes/all", form=ctx("recipes"))
+req("POST", "/api/plan/day/seed-tomato-soup?day=2026-12-08")
+req("POST", "/api/recipes/search", headers={"Content-Type": "multipart/form-data; boundary=XX"},
+    body='--XX\r\nContent-Disposition: form-data; name="search"\r\n\r\nzzz\r\n--XX--\r\n')
+req("POST", "/api/recipes/search", headers={"Content-Type": "application/x-www-form-urlencoded"}, body="search=%zz&view=recipes")
+req("POST", "/api/recipes/file", who="admin", **upload("", "noext"))
 
 (here / "inputs.jsonl").write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in out))
 print(len(out), "requests")

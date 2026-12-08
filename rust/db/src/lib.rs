@@ -109,6 +109,37 @@ impl Db {
             .ok_or_else(|| Error::NotFound(format!("recipes/{id}")))
     }
 
+    /// Loads sample data under fixed ids. Refuses anywhere but the sandbox.
+    pub async fn seed(&self, recipes: &[Recipe]) -> Result<()> {
+        if !dev_sandbox() {
+            return Err(Error::NotSandboxed);
+        }
+        for recipe in recipes {
+            let _: RecipeDoc = self
+                .0
+                .fluent()
+                .update()
+                .in_col("recipes")
+                .document_id(&recipe.id)
+                .object(&RecipeDoc::from(recipe))
+                .execute()
+                .await?;
+        }
+        let ids = IdsDoc {
+            ids: Some(recipes.iter().map(|r| r.id.clone()).collect()),
+        };
+        let _: IdsDoc = self
+            .0
+            .fluent()
+            .update()
+            .in_col("ids")
+            .document_id(IDS_DOC)
+            .object(&ids)
+            .execute()
+            .await?;
+        Ok(())
+    }
+
     /// The ids of every recipe, from the first document of `ids`.
     pub async fn recipe_ids(&self) -> Result<Vec<String>> {
         let docs: Vec<IdsDoc> = self.0.fluent().select().from("ids").obj().query().await?;

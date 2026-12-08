@@ -1,0 +1,11 @@
+[request]
+method = "POST"
+path = "/"
+
+[response]
+status = 307
+optional_headers = []
+
+[response.headers]
+location = "/login"
+vary = "Origin"

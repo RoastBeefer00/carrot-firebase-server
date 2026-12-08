@@ -2,8 +2,8 @@
 
 Build: `rust/app/target/release/original`
 
-Passed: 117/117
+Passed: 161/161
 
-Fallback rate: 100.0% (117/117 cases answered by the original)
+Fallback rate: 0.0% (0/161 cases answered by the original)
 
 Every case matches.

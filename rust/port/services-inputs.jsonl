@@ -1818,3 +1818,153 @@
 {"fn": "FuzzyRank", "args": ["_Aas", ["e- -cée", "ed_k", "ss./b-/.a", "_ék/.._cASS", "", "c Kaé cAsAB", "b", "Ée", "", "--kÉ_bSaB", "kbS bke-as", "SkS/S.-Be"]]}
 {"fn": "FuzzyRank", "args": ["/sÉ", ["_d._bbkaB", "bK/e_/a-cs", ".SdSSb-AécSk", "-.KkkcS", "kKb.-", "a/AS", "", "écSKs", "aéSSK", "céSSAéd", "dcSSeSé.b", "S_ecbkk "]]}
 {"fn": "FuzzyRank", "args": ["a Ab", [".", "SaKd", "KsbéÉS b ", ". .AA", " é BsBÉb Kbé", "SeédÉcKdécée", "sd", "/aB_.-BB", "Sde-SKs.", "", "ÉBe  bé", "AedssSa_Ée"]]}
+{"fn": "CombinedLines", "args": [["1/4 cup + 2 tbsp flour", "1 cup flour"], 2]}
+{"fn": "CombinedLines", "args": [["1/4 cup plus 1 tsp flour", "1 cup flour"], 2]}
+{"fn": "CombinedLines", "args": [["1/4 cup PLUS 1 1/2 tsp flour", "1 cup flour"], 2]}
+{"fn": "CombinedLines", "args": [["1/4 cup +2 oz flour", "1 cup flour"], 2]}
+{"fn": "CombinedLines", "args": [["1/4 cup + 3 cups flour", "1 cup flour"], 2]}
+{"fn": "CombinedLines", "args": [["1/4 cup + 1 can flour", "1 cup flour"], 2]}
+{"fn": "CombinedLines", "args": [["1/4 cup + .5 flour", "1 cup flour"], 2]}
+{"fn": "CombinedLines", "args": [["1/4 cup plus more flour", "1 cup flour"], 2]}
+{"fn": "CombinedLines", "args": [["1/4 cup and 1 tbsp flour", "1 cup flour"], 2]}
+{"fn": "CombinedLines", "args": [["1/4 cup + 1 tsp + 2 tsp flour", "1 cup flour"], 2]}
+{"fn": "CombinedLines", "args": [["1/4 cup + 100 g flour", "1 cup flour"], 2]}
+{"fn": "CombinedLines", "args": [["1 tbsp + 2 tbsp flour", "1 cup flour"], 2]}
+{"fn": "CombinedLines", "args": [["1 tbsp plus 1 tsp flour", "1 cup flour"], 2]}
+{"fn": "CombinedLines", "args": [["1 tbsp PLUS 1 1/2 tsp flour", "1 cup flour"], 2]}
+{"fn": "CombinedLines", "args": [["1 tbsp +2 oz flour", "1 cup flour"], 2]}
+{"fn": "CombinedLines", "args": [["1 tbsp + 3 cups flour", "1 cup flour"], 2]}
+{"fn": "CombinedLines", "args": [["1 tbsp + 1 can flour", "1 cup flour"], 2]}
+{"fn": "CombinedLines", "args": [["1 tbsp + .5 flour", "1 cup flour"], 2]}
+{"fn": "CombinedLines", "args": [["1 tbsp plus more flour", "1 cup flour"], 2]}
+{"fn": "CombinedLines", "args": [["1 tbsp and 1 tbsp flour", "1 cup flour"], 2]}
+{"fn": "CombinedLines", "args": [["1 tbsp + 1 tsp + 2 tsp flour", "1 cup flour"], 2]}
+{"fn": "CombinedLines", "args": [["1 tbsp + 100 g flour", "1 cup flour"], 2]}
+{"fn": "CombinedLines", "args": [[".5 cup + 2 tbsp flour", "1 cup flour"], 2]}
+{"fn": "CombinedLines", "args": [[".5 cup plus 1 tsp flour", "1 cup flour"], 2]}
+{"fn": "CombinedLines", "args": [[".5 cup PLUS 1 1/2 tsp flour", "1 cup flour"], 2]}
+{"fn": "CombinedLines", "args": [[".5 cup +2 oz flour", "1 cup flour"], 2]}
+{"fn": "CombinedLines", "args": [[".5 cup + 3 cups flour", "1 cup flour"], 2]}
+{"fn": "CombinedLines", "args": [[".5 cup + 1 can flour", "1 cup flour"], 2]}
+{"fn": "CombinedLines", "args": [[".5 cup + .5 flour", "1 cup flour"], 2]}
+{"fn": "CombinedLines", "args": [[".5 cup plus more flour", "1 cup flour"], 2]}
+{"fn": "CombinedLines", "args": [[".5 cup and 1 tbsp flour", "1 cup flour"], 2]}
+{"fn": "CombinedLines", "args": [[".5 cup + 1 tsp + 2 tsp flour", "1 cup flour"], 2]}
+{"fn": "CombinedLines", "args": [[".5 cup + 100 g flour", "1 cup flour"], 2]}
+{"fn": "CombinedLines", "args": [["2 lb + 2 tbsp flour", "1 cup flour"], 2]}
+{"fn": "CombinedLines", "args": [["2 lb plus 1 tsp flour", "1 cup flour"], 2]}
+{"fn": "CombinedLines", "args": [["2 lb PLUS 1 1/2 tsp flour", "1 cup flour"], 2]}
+{"fn": "CombinedLines", "args": [["2 lb +2 oz flour", "1 cup flour"], 2]}
+{"fn": "CombinedLines", "args": [["2 lb + 3 cups flour", "1 cup flour"], 2]}
+{"fn": "CombinedLines", "args": [["2 lb + 1 can flour", "1 cup flour"], 2]}
+{"fn": "CombinedLines", "args": [["2 lb + .5 flour", "1 cup flour"], 2]}
+{"fn": "CombinedLines", "args": [["2 lb plus more flour", "1 cup flour"], 2]}
+{"fn": "CombinedLines", "args": [["2 lb and 1 tbsp flour", "1 cup flour"], 2]}
+{"fn": "CombinedLines", "args": [["2 lb + 1 tsp + 2 tsp flour", "1 cup flour"], 2]}
+{"fn": "CombinedLines", "args": [["2 lb + 100 g flour", "1 cup flour"], 2]}
+{"fn": "CombinedLines", "args": [["1 can + 2 tbsp flour", "1 cup flour"], 2]}
+{"fn": "CombinedLines", "args": [["1 can plus 1 tsp flour", "1 cup flour"], 2]}
+{"fn": "CombinedLines", "args": [["1 can PLUS 1 1/2 tsp flour", "1 cup flour"], 2]}
+{"fn": "CombinedLines", "args": [["1 can +2 oz flour", "1 cup flour"], 2]}
+{"fn": "CombinedLines", "args": [["1 can + 3 cups flour", "1 cup flour"], 2]}
+{"fn": "CombinedLines", "args": [["1 can + 1 can flour", "1 cup flour"], 2]}
+{"fn": "CombinedLines", "args": [["1 can + .5 flour", "1 cup flour"], 2]}
+{"fn": "CombinedLines", "args": [["1 can plus more flour", "1 cup flour"], 2]}
+{"fn": "CombinedLines", "args": [["1 can and 1 tbsp flour", "1 cup flour"], 2]}
+{"fn": "CombinedLines", "args": [["1 can + 1 tsp + 2 tsp flour", "1 cup flour"], 2]}
+{"fn": "CombinedLines", "args": [["1 can + 100 g flour", "1 cup flour"], 2]}
+{"fn": "CombinedLines", "args": [["2 + 2 tbsp flour", "1 cup flour"], 2]}
+{"fn": "CombinedLines", "args": [["2 plus 1 tsp flour", "1 cup flour"], 2]}
+{"fn": "CombinedLines", "args": [["2 PLUS 1 1/2 tsp flour", "1 cup flour"], 2]}
+{"fn": "CombinedLines", "args": [["2 +2 oz flour", "1 cup flour"], 2]}
+{"fn": "CombinedLines", "args": [["2 + 3 cups flour", "1 cup flour"], 2]}
+{"fn": "CombinedLines", "args": [["2 + 1 can flour", "1 cup flour"], 2]}
+{"fn": "CombinedLines", "args": [["2 + .5 flour", "1 cup flour"], 2]}
+{"fn": "CombinedLines", "args": [["2 plus more flour", "1 cup flour"], 2]}
+{"fn": "CombinedLines", "args": [["2 and 1 tbsp flour", "1 cup flour"], 2]}
+{"fn": "CombinedLines", "args": [["2 + 1 tsp + 2 tsp flour", "1 cup flour"], 2]}
+{"fn": "CombinedLines", "args": [["2 + 100 g flour", "1 cup flour"], 2]}
+{"fn": "CombinedLines", "args": [["8 oz + 2 tbsp flour", "1 cup flour"], 2]}
+{"fn": "CombinedLines", "args": [["8 oz plus 1 tsp flour", "1 cup flour"], 2]}
+{"fn": "CombinedLines", "args": [["8 oz PLUS 1 1/2 tsp flour", "1 cup flour"], 2]}
+{"fn": "CombinedLines", "args": [["8 oz +2 oz flour", "1 cup flour"], 2]}
+{"fn": "CombinedLines", "args": [["8 oz + 3 cups flour", "1 cup flour"], 2]}
+{"fn": "CombinedLines", "args": [["8 oz + 1 can flour", "1 cup flour"], 2]}
+{"fn": "CombinedLines", "args": [["8 oz + .5 flour", "1 cup flour"], 2]}
+{"fn": "CombinedLines", "args": [["8 oz plus more flour", "1 cup flour"], 2]}
+{"fn": "CombinedLines", "args": [["8 oz and 1 tbsp flour", "1 cup flour"], 2]}
+{"fn": "CombinedLines", "args": [["8 oz + 1 tsp + 2 tsp flour", "1 cup flour"], 2]}
+{"fn": "CombinedLines", "args": [["8 oz + 100 g flour", "1 cup flour"], 2]}
+{"fn": "CombinedLines", "args": [["1 cup + 2 tbsp flour", "1 cup flour"], 2]}
+{"fn": "CombinedLines", "args": [["1 cup plus 1 tsp flour", "1 cup flour"], 2]}
+{"fn": "CombinedLines", "args": [["1 cup PLUS 1 1/2 tsp flour", "1 cup flour"], 2]}
+{"fn": "CombinedLines", "args": [["1 cup +2 oz flour", "1 cup flour"], 2]}
+{"fn": "CombinedLines", "args": [["1 cup + 3 cups flour", "1 cup flour"], 2]}
+{"fn": "CombinedLines", "args": [["1 cup + 1 can flour", "1 cup flour"], 2]}
+{"fn": "CombinedLines", "args": [["1 cup + .5 flour", "1 cup flour"], 2]}
+{"fn": "CombinedLines", "args": [["1 cup plus more flour", "1 cup flour"], 2]}
+{"fn": "CombinedLines", "args": [["1 cup and 1 tbsp flour", "1 cup flour"], 2]}
+{"fn": "CombinedLines", "args": [["1 cup + 1 tsp + 2 tsp flour", "1 cup flour"], 2]}
+{"fn": "CombinedLines", "args": [["1 cup + 100 g flour", "1 cup flour"], 2]}
+{"fn": "CombinedLines", "args": [["500 g + 2 tbsp flour", "1 cup flour"], 2]}
+{"fn": "CombinedLines", "args": [["500 g plus 1 tsp flour", "1 cup flour"], 2]}
+{"fn": "CombinedLines", "args": [["500 g PLUS 1 1/2 tsp flour", "1 cup flour"], 2]}
+{"fn": "CombinedLines", "args": [["500 g +2 oz flour", "1 cup flour"], 2]}
+{"fn": "CombinedLines", "args": [["500 g + 3 cups flour", "1 cup flour"], 2]}
+{"fn": "CombinedLines", "args": [["500 g + 1 can flour", "1 cup flour"], 2]}
+{"fn": "CombinedLines", "args": [["500 g + .5 flour", "1 cup flour"], 2]}
+{"fn": "CombinedLines", "args": [["500 g plus more flour", "1 cup flour"], 2]}
+{"fn": "CombinedLines", "args": [["500 g and 1 tbsp flour", "1 cup flour"], 2]}
+{"fn": "CombinedLines", "args": [["500 g + 1 tsp + 2 tsp flour", "1 cup flour"], 2]}
+{"fn": "CombinedLines", "args": [["500 g + 100 g flour", "1 cup flour"], 2]}
+{"fn": "CombinedLines", "args": [["0.5 tsp or more salt"], 1]}
+{"fn": "CombinedLines", "args": [["0.5 tsp or more salt"], 2]}
+{"fn": "StepParts", "args": [["0.5 tsp or more salt"], "Add the salt, rice, corn, eggs, flour, oil and chipotle peppers."]}
+{"fn": "CombinedLines", "args": [["1 cup or so rice"], 1]}
+{"fn": "CombinedLines", "args": [["1 cup or so rice"], 2]}
+{"fn": "StepParts", "args": [["1 cup or so rice"], "Add the salt, rice, corn, eggs, flour, oil and chipotle peppers."]}
+{"fn": "CombinedLines", "args": [["or more salt"], 1]}
+{"fn": "CombinedLines", "args": [["or more salt"], 2]}
+{"fn": "StepParts", "args": [["or more salt"], "Add the salt, rice, corn, eggs, flour, oil and chipotle peppers."]}
+{"fn": "CombinedLines", "args": [["2 or more eggs"], 1]}
+{"fn": "CombinedLines", "args": [["2 or more eggs"], 2]}
+{"fn": "StepParts", "args": [["2 or more eggs"], "Add the salt, rice, corn, eggs, flour, oil and chipotle peppers."]}
+{"fn": "CombinedLines", "args": [["1 .5olive oil"], 1]}
+{"fn": "CombinedLines", "args": [["1 .5olive oil"], 2]}
+{"fn": "StepParts", "args": [["1 .5olive oil"], "Add the salt, rice, corn, eggs, flour, oil and chipotle peppers."]}
+{"fn": "CombinedLines", "args": [["1ear corn"], 1]}
+{"fn": "CombinedLines", "args": [["1ear corn"], 2]}
+{"fn": "StepParts", "args": [["1ear corn"], "Add the salt, rice, corn, eggs, flour, oil and chipotle peppers."]}
+{"fn": "CombinedLines", "args": [[".25 1cup walnuts"], 1]}
+{"fn": "CombinedLines", "args": [[".25 1cup walnuts"], 2]}
+{"fn": "StepParts", "args": [[".25 1cup walnuts"], "Add the salt, rice, corn, eggs, flour, oil and chipotle peppers."]}
+{"fn": "CombinedLines", "args": [["1st press oil"], 1]}
+{"fn": "CombinedLines", "args": [["1st press oil"], 2]}
+{"fn": "StepParts", "args": [["1st press oil"], "Add the salt, rice, corn, eggs, flour, oil and chipotle peppers."]}
+{"fn": "CombinedLines", "args": [["2x large eggs"], 1]}
+{"fn": "CombinedLines", "args": [["2x large eggs"], 2]}
+{"fn": "StepParts", "args": [["2x large eggs"], "Add the salt, rice, corn, eggs, flour, oil and chipotle peppers."]}
+{"fn": "CombinedLines", "args": [["7up soda"], 1]}
+{"fn": "CombinedLines", "args": [["7up soda"], 2]}
+{"fn": "StepParts", "args": [["7up soda"], "Add the salt, rice, corn, eggs, flour, oil and chipotle peppers."]}
+{"fn": "CombinedLines", "args": [["2 chipotle peppers in adobo"], 1]}
+{"fn": "CombinedLines", "args": [["2 chipotle peppers in adobo"], 2]}
+{"fn": "StepParts", "args": [["2 chipotle peppers in adobo"], "Add the salt, rice, corn, eggs, flour, oil and chipotle peppers."]}
+{"fn": "CombinedLines", "args": [["1 chipotle pepper in adobo"], 1]}
+{"fn": "CombinedLines", "args": [["1 chipotle pepper in adobo"], 2]}
+{"fn": "StepParts", "args": [["1 chipotle pepper in adobo"], "Add the salt, rice, corn, eggs, flour, oil and chipotle peppers."]}
+{"fn": "CombinedLines", "args": [["6 tins jackfruit in water"], 1]}
+{"fn": "CombinedLines", "args": [["6 tins jackfruit in water"], 2]}
+{"fn": "StepParts", "args": [["6 tins jackfruit in water"], "Add the salt, rice, corn, eggs, flour, oil and chipotle peppers."]}
+{"fn": "CombinedLines", "args": [["3 eggs in shells"], 1]}
+{"fn": "CombinedLines", "args": [["3 eggs in shells"], 2]}
+{"fn": "StepParts", "args": [["3 eggs in shells"], "Add the salt, rice, corn, eggs, flour, oil and chipotle peppers."]}
+{"fn": "CombinedLines", "args": [["1 tbsp + .5olive oil*"], 1]}
+{"fn": "CombinedLines", "args": [["1 tbsp + .5olive oil*"], 2]}
+{"fn": "StepParts", "args": [["1 tbsp + .5olive oil*"], "Add the salt, rice, corn, eggs, flour, oil and chipotle peppers."]}
+{"fn": "CombinedLines", "args": [["1 cup + 2 tbsp"], 1]}
+{"fn": "CombinedLines", "args": [["1 cup + 2 tbsp"], 2]}
+{"fn": "StepParts", "args": [["1 cup + 2 tbsp"], "Add the salt, rice, corn, eggs, flour, oil and chipotle peppers."]}
+{"fn": "CombinedLines", "args": [["+ 2 tbsp flour"], 1]}
+{"fn": "CombinedLines", "args": [["+ 2 tbsp flour"], 2]}
+{"fn": "StepParts", "args": [["+ 2 tbsp flour"], "Add the salt, rice, corn, eggs, flour, oil and chipotle peppers."]}

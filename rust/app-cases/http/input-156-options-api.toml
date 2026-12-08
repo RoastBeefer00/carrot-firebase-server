@@ -1,0 +1,18 @@
+[request]
+method = "OPTIONS"
+path = "/api/recipes/all"
+
+[request.headers]
+Access-Control-Request-Headers = "hx-request"
+Access-Control-Request-Method = "DELETE"
+Origin = "http://example.com"
+
+[response]
+status = 204
+optional_headers = []
+
+[response.headers]
+access-control-allow-headers = "hx-request"
+access-control-allow-methods = "GET,HEAD,PUT,PATCH,POST,DELETE"
+access-control-allow-origin = "*"
+vary = "Origin, Access-Control-Request-Method, Access-Control-Request-Headers"

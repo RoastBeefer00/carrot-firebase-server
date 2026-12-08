@@ -3,30 +3,28 @@
 Load the `rust-anything` skill, then read [MAP.md](MAP.md), [DECISIONS.md](DECISIONS.md), [RULES.md](RULES.md) and [research/](research/).
 
 ## Where it stands
-- Waves 0 and 1 done. Waiting for the user's go-ahead for wave 2 (ADR-007).
-- `app replay`: 117/117 through the front door. Fallback rate 100%: Go still answers every request.
-- Wave 1 is not committed.
+- Waves 0 to 2 done. Waiting for the user's go-ahead for wave 3 (ADR-007).
+- Rust answers every recorded request: `port/replay.sh` 161/161, fallback 0%. Go replay 161/161.
+- Wave 2 is not committed. The parsing fix is committed and merged.
 
 ## Layout
-- `text/`: quantities, groceries, mentions, fuzzy search. `services-rs/` compares it with Go.
-- `core/`: saved state and dates; re-exports `text`.
-- `views/`: hypertext templates. `views-rs/` compares them byte for byte through `views/portprobe.go`.
-- `db/`: Firestore documents, recipe cache, session cookie.
-- `app/`: front door. `port/`: recording harness and `db-test.sh`.
-- Bridged crates can't depend on each other (same C symbols): shared code goes in a plain crate. `gate` rejects `#[path]` modules from outside a crate.
+- `text/`, `core/`, `views/`, `db/` (with the `seed` binary), `web/` (the server).
+- `services-rs/`, `views-rs/`: comparisons with Go. `app/`: front door; its glue is `src/units/services.rs` and refuses to run outside the emulator.
+- Bridged crates can't depend on each other (same C symbols). `gate` rejects `#[path]` modules from outside a crate.
 
 ## Running checks
-Start `port/emulator.sh`, then in `devenv shell`: `rust-anything app replay .`, `rust-anything gate rust/services-rs`, `rust-anything gate rust/views-rs`, `rust/port/db-test.sh`.
+Start `port/emulator.sh`, then in `devenv shell`: `rust/port/replay.sh`, `rust-anything app replay .` (this one checks Go), `rust-anything gate rust/services-rs`, `rust-anything gate rust/views-rs`, `rust/port/db-test.sh`.
 
-## Next: wave 2 (`handlers/`, `middlewares/`, `cmd/seed/`)
-- Decode the `tz` cookie before `days::today` (Go's `zoneName`, `middlewares/state.go`).
-- `Context`: dedupe recipes, set `favorite`, migrate legacy days after loading a state.
-- `/api/recipes/all` is JSON with Go field names; an empty list inside it is `null` or `[]` as stored.
-- Anthropic call: copy the request in `app-cases/http/input-114*.effects`; honor `ANTHROPIC_BASE_URL`.
-- Echo's behaviors to reproduce are in the recorded cases: trailing slash removal, CORS, 404/405 bodies, error JSON, rate limit (20/s).
+## Next: wave 3 (`main.go`)
+- A real server binary: load `.env` as godotenv does, logging, listen on `PORT`, peer address for the rate limiter, graceful shutdown, no emulator guard.
+- `devenv.nix` processes and the `Dockerfile` for Rust (static files from `dist/`, Tailwind step, CA roots are built in).
+- Then `obligations --check` (106 blockers): record cases or take each to the user. Then `app lift`.
+- Let the user try it locally in a browser before any deploy.
 
-## Notes for later
+## Notes
 - The front door's binary is named `original`; rename before the lift.
-- `Dockerfile` copies the whole repo; update it at cutover. Check Firestore credentials on Cloud Run.
+- Check Firestore credentials on Cloud Run.
+- Kept from the original, worth raising: on sign-in, any error reading a user's document (not only "missing") overwrites it with an empty one.
+- Not recorded: successful Google sign-in (tested against a local stand-in), dev login and rate limit (smoke tested and unit tested), random picks among several.
 - Go's `portprobe.go` files and the `FAKE_TODAY` / `PORT` hooks exist for the port.
 - An empty ingredient or step list is saved as null.

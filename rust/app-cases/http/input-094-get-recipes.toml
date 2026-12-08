@@ -1,6 +1,6 @@
 [request]
 method = "GET"
-path = "/recipes?id=seed-short-ribs"
+path = "/recipes"
 
 [request.headers]
 Cookie = "userid=AAAAAAAAAAAAAAAAT_5gvUco6shRNhhbGR4vXbgEO3KwVgLSEw=="

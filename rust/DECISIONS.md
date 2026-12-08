@@ -53,3 +53,21 @@ Status: accepted (2026-12-08)
 Context: Pages depend on today's date, and the front door must run the original on another port.
 Decision: Go reads `FAKE_TODAY` (only with a `demo-` project) and `PORT` (default 8080). The port keeps both. Recording runs the app in production mode (`APP_ENV=test`) against the emulator.
 Consequences: Recordings are repeatable. Production behavior is unchanged. The dev-only login is not covered by recorded cases.
+
+## ADR-010: An idiomatic Rust pass at the end
+Status: accepted (2026-12-08)
+Context: The port follows the Go code's structure so it can be compared with it.
+Decision: After the switch to pure Rust, rework the code to be as idiomatic as possible: types instead of strings (view, list, day, session), error types, module layout, and merging crates that exist only for the port. Recorded cases must pass after each change.
+Consequences: The port stays faithful until then. Resemblance to Go is not a goal afterwards.
+
+## ADR-011: Improve ingredient parsing and the grocery list
+Status: accepted (2026-12-08)
+Context: The user asked for improvements. On 1047 real recipes, second amounts ("1/4 cup + 2 tbsp") were read as part of the name, so doubling under-bought; "or more", numbers typed against words and plurals after "in" were also wrong.
+Decision: Fixed in Go (`go-prep-for-rust`) and Rust together: 46 of 4309 distinct real lines changed, all of the targeted shapes. "or" alternatives stay as written. `nom` suits the leading amount, unit and package-size grammar, not the word-level cleanup: use it for that part in the idiomatic pass.
+Consequences: Grocery text differs from the version deployed until that branch is merged.
+
+## ADR-012: Tracing that works with Cloud Trace
+Status: accepted (2026-12-08)
+Context: The user wants full tracing compatible with Google Cloud Trace, with spans where appropriate.
+Decision: A step of its own after the switch to pure Rust, with the idiomatic pass (ADR-010): `tracing` spans for requests, Firestore calls, the recipe listener, Anthropic and Google calls, and rendering; exported so Cloud Trace shows them, joined to the incoming trace context, with logs carrying the trace id.
+Consequences: No behavior change. Research the exporter and Cloud Run setup when the step starts.

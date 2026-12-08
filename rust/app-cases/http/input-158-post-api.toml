@@ -1,0 +1,13 @@
+[request]
+method = "POST"
+path = "/api/plan/day/seed-tomato-soup?day=2026-12-08"
+
+[request.headers]
+Cookie = "userid=AAAAAAAAAAAAAAAAT_5gvUco6shRNhhbGR4vXbgEO3KwVgLSEw=="
+
+[response]
+status = 404
+optional_headers = []
+
+[response.headers]
+vary = "Origin"

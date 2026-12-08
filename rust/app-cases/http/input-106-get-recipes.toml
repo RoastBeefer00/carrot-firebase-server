@@ -1,6 +1,6 @@
 [request]
 method = "GET"
-path = "/recipes?list=fav"
+path = "/recipes"
 
 [request.headers]
 Cookie = "userid=AgAAAAAAAAAAAAAAGq6DMv7AJKvkXY_wMXLdYlPTNxUTabzJWGJk"

@@ -73,6 +73,19 @@ mod tests {
         );
         assert_eq!(combined(&["Salt and pepper to taste"]), ["pepper", "salt"]);
         assert!(combined(&["For the sauce:", "  "]).is_empty());
+        assert_eq!(
+            combined(&["1/4 cup + 2 tbsp almonds", "1 cup almonds"]),
+            ["1⅜ cups almonds"]
+        );
+        assert_eq!(
+            combined(&["1 tbsp + .5olive oil*"]),
+            ["1 tbsp + .5 olive oil"]
+        );
+        assert_eq!(combined(&["0.5 tsp or more salt"]), ["½ tsp salt"]);
+        assert_eq!(
+            combined(&["2 chipotle peppers in adobo"]),
+            ["2 chipotle peppers in adobo"]
+        );
     }
 
     #[test]

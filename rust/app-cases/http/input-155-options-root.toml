@@ -1,0 +1,10 @@
+[request]
+method = "OPTIONS"
+path = "/"
+
+[response]
+status = 204
+optional_headers = []
+
+[response.headers]
+vary = "Origin"
