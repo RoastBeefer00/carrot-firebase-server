@@ -14,12 +14,14 @@ let
   firestoreJar = "${pkgs.google-cloud-sdk.components.cloud-firestore-emulator}/google-cloud-sdk/platform/cloud-firestore-emulator/cloud-firestore-emulator.jar";
 in
 {
-  languages.go.enable = true;
   languages.rust.enable = true;
+  # Go is kept to compare the Rust app with the original until the original goes.
+  languages.go.enable = true;
   packages = with pkgs; [
-    air
+    bacon
     go
     go-tools
+    just
     tailwindcss_4
     templ
   ];
@@ -34,7 +36,7 @@ in
     INSECURE_COOKIES = "true";
     GOOGLE_CLIENT_ID = "local-dev-unused";
     GOOGLE_CLIENT_SECRET = "local-dev-unused";
-    REDIRECT_URL = "http://localhost:8090/oauth2/callback";
+    REDIRECT_URL = "http://localhost:8080/oauth2/callback";
     ENCRYPTION_KEY_BASE64 = "bG9jYWwtZGV2LW9ubHktbm90LWEtcmVhbC1zZWNyZXQ=";
     ANTHROPIC_API_KEY = "local-dev-unused";
   };
@@ -48,7 +50,9 @@ in
 
   processes.app.exec = ''
     until (exec 3<>/dev/tcp/127.0.0.1/${firestorePort}) 2>/dev/null; do sleep 0.5; done
-    go run ./cmd/seed || exit 1
-    exec air
+    cargo run --quiet --manifest-path rust/db/Cargo.toml --bin seed || exit 1
+    exec bacon --headless run
   '';
+
+  processes.css.exec = "exec tailwindcss -i dist/main.css -o dist/tailwind.css --watch=always";
 }

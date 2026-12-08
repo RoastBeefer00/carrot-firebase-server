@@ -1,0 +1,9 @@
+# Only what the image is built from.
+*
+!dist
+!rust/text
+!rust/core
+!rust/views
+!rust/db
+!rust/web
+**/target

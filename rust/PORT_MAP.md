@@ -23,8 +23,8 @@ In the order `analyze` suggests.
 | --- | --- | ---: | ---: | ---: |
 | `cmd/seed/` | ready | 106 | 0 | 94 |
 | `middlewares/` | caution | 51 | 2 | 84 |
-| `db/` | caution | 138 | 6 | 49 |
+| `db/` | caution | 135 | 6 | 49 |
 | `main.go` | ready | 173 | 0 | 56 |
-| `handlers/` | caution | 896 | 28 | 6 |
+| `handlers/` | caution | 894 | 28 | 6 |
 
 Regenerate with `rust-anything map --write`. Commit this file: when the original changes upstream, the next map marks every port whose recording it outdated.

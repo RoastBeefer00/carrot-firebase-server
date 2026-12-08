@@ -1,6 +1,7 @@
 # Settings for recording and replaying. Only ever the local emulator and a demo-
 # project, which cannot reach real data. Everything here is a placeholder.
-export FIRESTORE_EMULATOR_HOST=127.0.0.1:8200
+# EMULATOR_PORT picks a second emulator, leaving the one `just dev` runs alone.
+export FIRESTORE_EMULATOR_HOST=127.0.0.1:${EMULATOR_PORT:-8200}
 export FIRESTORE_PROJECT_ID=demo-carrot
 export APP_ENV=test
 export FAKE_TODAY=2026-12-09

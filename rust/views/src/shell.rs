@@ -56,52 +56,49 @@ pub(crate) fn icon(name: &'static str, size: u32) -> impl Renderable {
         Some(base) => (base, true),
         None => (name, false),
     };
-    maud! {
-        svg xmlns="http://www.w3.org/2000/svg" width=(size) height=(size) viewBox="0 0 24 24" aria-hidden="true" class="shrink-0" {
-            path fill="currentColor" d=(lit(icon_path(base))) {}
+    rsx! {
+        <svg xmlns="http://www.w3.org/2000/svg" width=(size) height=(size) viewBox="0 0 24 24" aria-hidden="true" class="shrink-0">
+            <path fill="currentColor" d=(lit(icon_path(base)))></path>
             " "
             @if off {
-                path stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M3 3l18 18" {}
+                <path stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M3 3l18 18"></path>
             }
-        }
+        </svg>
     }
 }
 
 /// Wraps a page in the header, the bottom navigation and the toast.
 pub(crate) fn shell<'a>(s: &'a Shell, children: impl Renderable + 'a) -> impl Renderable + 'a {
-    maud! {
-        header class="sticky top-0 z-30 bg-mantle border-b border-surface0" {
-            div class="mx-auto max-w-[1400px] flex items-center gap-3 h-14 px-4" {
-                a href="/" class="text-lavender text-xl font-semibold tracking-tight whitespace-nowrap" { "R&J Meals" }
-                nav class="hidden md:flex gap-1 ml-2" aria-label="Pages" {
-                    (top_tab("/", "Plan", s.active == "plan"))
-                    (top_tab("/recipes", "Recipes", s.active == "recipes"))
-                }
-                div class="ml-auto flex items-center gap-3 min-w-0" {
-                    button type="button" hx-get="/api/groceries" hx-target="#drawer" hx-swap="innerHTML" class="hidden md:inline-flex items-center gap-2 h-9 px-3 rounded-lg bg-surface1 hover:bg-surface2 text-text text-sm font-semibold transition-colors" {
+    rsx! {
+        <header class="sticky top-0 z-30 bg-mantle border-b border-surface0">
+            <div class="mx-auto max-w-[1400px] flex items-center gap-3 h-14 px-4">
+                <a href="/" class="text-lavender text-xl font-semibold tracking-tight whitespace-nowrap">"R&J Meals"</a>
+                <nav class="hidden md:flex gap-1 ml-2" aria-label="Pages">(top_tab("/", "Plan", s.active == "plan")) (top_tab("/recipes", "Recipes", s.active == "recipes"))</nav>
+                <div class="ml-auto flex items-center gap-3 min-w-0">
+                    <button type="button" hx-get="/api/groceries" hx-target="#drawer" hx-swap="innerHTML" class="hidden md:inline-flex items-center gap-2 h-9 px-3 rounded-lg bg-surface1 hover:bg-surface2 text-text text-sm font-semibold transition-colors">
                         (icon("cart", 18))
                         " Groceries "
                         @if s.grocery_count > 0 {
-                            span class="badge" { (s.grocery_count) }
+                            <span class="badge">(s.grocery_count)</span>
                         }
-                    }
+                    </button>
                     " "
                     @if s.is_admin {
-                        a href="/admin" class="px-2.5 py-1 text-xs font-semibold rounded-lg text-crust bg-green hover:opacity-90" { "Admin" }
+                        <a href="/admin" class="px-2.5 py-1 text-xs font-semibold rounded-lg text-crust bg-green hover:opacity-90">"Admin"</a>
                         " "
                     }
-                    span class="text-subtext0 text-sm font-medium truncate max-w-[9rem]" { (text(&s.user.display_name)) }
-                }
-            }
-        }
+                    <span class="text-subtext0 text-sm font-medium truncate max-w-[9rem]">(text(&s.user.display_name))</span>
+                </div>
+            </div>
+        </header>
         (children)
-        nav class="bottom-nav md:hidden" aria-label="Pages" {
+        <nav class="bottom-nav md:hidden" aria-label="Pages">
             (bottom_tab("/", "Plan", "cal", s.active == "plan", 0))
             (bottom_tab("/recipes", "Recipes", "book", s.active == "recipes", 0))
             (bottom_tab("/groceries", "Groceries", "cart", s.active == "groceries", s.grocery_count))
-        }
+        </nav>
         @if !s.toast.is_empty() {
-            div class="toast" role="status" { (text(&s.toast)) }
+            <div class="toast" role="status">(text(&s.toast))</div>
         }
     }
 }
@@ -114,8 +111,8 @@ fn top_tab(href: &'static str, label: &'static str, active: bool) -> impl Render
             ("text-subtext0 hover:text-text", !active),
         ],
     );
-    maud! {
-        a href=(href) class=(class) aria-current=[active.then_some("page")] { (label) }
+    rsx! {
+        <a href=(href) class=(class) aria-current=[active.then_some("page")]>(label)</a>
     }
 }
 
@@ -127,17 +124,17 @@ fn bottom_tab(
     count: usize,
 ) -> impl Renderable {
     let class = classes("bottom-tab", &[("is-active", active)]);
-    maud! {
-        a href=(href) class=(class) aria-current=[active.then_some("page")] {
-            span class="bottom-tab-icon" {
+    rsx! {
+        <a href=(href) class=(class) aria-current=[active.then_some("page")]>
+            <span class="bottom-tab-icon">
                 (icon(name, 22))
                 @if count > 0 {
-                    span class="badge" { (count) }
+                    <span class="badge">(count)</span>
                 }
-            }
+            </span>
             " "
             (label)
-        }
+        </a>
     }
 }
 
@@ -148,16 +145,16 @@ pub(crate) fn view_ctx<'a>(
     list: &'a str,
     week: String,
 ) -> impl Renderable + 'a {
-    maud! {
-        div id="view-ctx" hidden {
-            input type="hidden" name="view" value=(attr(view));
+    rsx! {
+        <div id="view-ctx" hidden>
+            <input type="hidden" name="view" value=(attr(view))>
             " "
-            input type="hidden" name="sel" value=(attr(sel));
+            <input type="hidden" name="sel" value=(attr(sel))>
             " "
-            input type="hidden" name="list" value=(attr(list));
+            <input type="hidden" name="list" value=(attr(list))>
             " "
-            input type="hidden" name="week" value=(attr(&week));
-        }
+            <input type="hidden" name="week" value=(attr(&week))>
+        </div>
     }
 }
 
@@ -168,14 +165,14 @@ pub(crate) fn week_nav<'a>(
     sel: &'a str,
     week: Week,
 ) -> impl Renderable + 'a {
-    maud! {
-        div class="flex items-center gap-1" {
+    rsx! {
+        <div class="flex items-center gap-1">
             (week_step(view, list, sel, week.shifted(-1), "left", "Previous week"))
             (week_step(view, list, sel, week.shifted(1), "right", "Next week"))
             @if !week.param().is_empty() {
-                button type="button" hx-get="/api/view" hx-vals=(attr(vals(&[("view", view), ("list", list), ("sel", sel), ("week", "")]))) hx-push-url=(attr(week_url(view, list, sel, ""))) class="ml-1 h-8 px-3 rounded-lg text-sm font-semibold text-lavender hover:bg-lavender/12" { "Today" }
+                <button type="button" hx-get="/api/view" hx-vals=(attr(vals(&[("view", view), ("list", list), ("sel", sel), ("week", "")]))) hx-push-url=(attr(week_url(view, list, sel, ""))) class="ml-1 h-8 px-3 rounded-lg text-sm font-semibold text-lavender hover:bg-lavender/12">"Today"</button>
             }
-        }
+        </div>
     }
 }
 
@@ -188,10 +185,8 @@ fn week_step<'a>(
     label: &'static str,
 ) -> impl Renderable + 'a {
     let param = week.param();
-    maud! {
-        button type="button" hx-get="/api/view" hx-vals=(attr(vals(&[("view", view), ("list", list), ("sel", sel), ("week", &param)]))) hx-push-url=(attr(week_url(view, list, sel, &param))) aria-label=(label) title=(label) class="icon-btn w-9! h-9!" {
-            (icon(name, 22))
-        }
+    rsx! {
+        <button type="button" hx-get="/api/view" hx-vals=(attr(vals(&[("view", view), ("list", list), ("sel", sel), ("week", &param)]))) hx-push-url=(attr(week_url(view, list, sel, &param))) aria-label=(label) title=(label) class="icon-btn w-9! h-9!">(icon(name, 22))</button>
     }
 }
 
@@ -205,58 +200,55 @@ fn week_url(view: &str, list: &str, sel: &str, week: &str) -> String {
 
 /// Adds recipes by name or ingredient.
 pub(crate) fn search_box() -> impl Renderable {
-    maud! {
-        div class="relative flex-1 basis-[230px] min-w-0" x-data="{ filter: 'name' }" x-on:click.outside="document.getElementById('typeahead-list').innerHTML = ''" {
-            form hx-post="/api/recipes/search" class="flex items-center gap-2 h-11 pl-3 pr-1 rounded-xl bg-surface0 border border-surface1 text-overlay1 focus-within:border-lavender focus-within:ring-2 focus-within:ring-lavender/40 transition-colors" {
+    rsx! {
+        <div class="relative flex-1 basis-[230px] min-w-0" x-data="{ filter: 'name' }" x-on:click.outside="document.getElementById('typeahead-list').innerHTML = ''">
+            <form hx-post="/api/recipes/search" class="flex items-center gap-2 h-11 pl-3 pr-1 rounded-xl bg-surface0 border border-surface1 text-overlay1 focus-within:border-lavender focus-within:ring-2 focus-within:ring-lavender/40 transition-colors">
                 (icon("search", 18))
-                input type="hidden" name="filter" x-bind:value="filter" value="name";
+                <input type="hidden" name="filter" x-bind:value="filter" value="name">
                 " "
-                input id="search-input" name="search" type="text" autocomplete="off" aria-label="Search recipes to add" placeholder="Add a recipe" x-bind:placeholder="filter === 'name' ? 'Add a recipe' : 'Add by ingredient'" class="flex-1 min-w-0 h-full bg-transparent outline-none text-text placeholder-overlay1 text-base" hx-get="/api/recipes/typeahead" hx-include="closest form" hx-sync="this:replace" hx-target="#typeahead-list" hx-swap="outerHTML" hx-trigger="input changed delay:150ms, focus";
-                div class="seg" role="group" aria-label="Search by" {
-                    button type="button" x-on:click="filter = 'name'" x-bind:class=(lit("filter === 'name' && 'is-on'")) class="is-on" { "Name" }
+                <input id="search-input" name="search" type="text" autocomplete="off" aria-label="Search recipes to add" placeholder="Add a recipe" x-bind:placeholder="filter === 'name' ? 'Add a recipe' : 'Add by ingredient'" class="flex-1 min-w-0 h-full bg-transparent outline-none text-text placeholder-overlay1 text-base" hx-get="/api/recipes/typeahead" hx-include="closest form" hx-sync="this:replace" hx-target="#typeahead-list" hx-swap="outerHTML" hx-trigger="input changed delay:150ms, focus">
+                <div class="seg" role="group" aria-label="Search by">
+                    <button type="button" x-on:click="filter = 'name'" x-bind:class="{ 'is-on': filter === 'name' }" class="is-on">"Name"</button>
                     " "
-                    button type="button" x-on:click="filter = 'ingredients'" x-bind:class=(lit("filter === 'ingredients' && 'is-on'")) { "Ingr." }
-                }
-            }
+                    <button type="button" x-on:click="filter = 'ingredients'" x-bind:class="{ 'is-on': filter === 'ingredients' }">"Ingr."</button>
+                </div>
+            </form>
             (typeahead_list(&[]))
-        }
+        </div>
     }
 }
 
 pub(crate) fn typeahead_list(recipes: &[Recipe]) -> impl Renderable + '_ {
-    maud! {
-        div id="typeahead-list" {
+    rsx! {
+        <div id="typeahead-list">
             @if !recipes.is_empty() {
-                ul class="absolute left-0 right-0 top-12 z-40 bg-surface0 border border-surface1 rounded-xl shadow-2xl overflow-hidden p-1" {
+                <ul class="absolute left-0 right-0 top-12 z-40 bg-surface0 border border-surface1 rounded-xl shadow-2xl overflow-hidden p-1">
                     @for r in recipes {
-                        li {
-                            button type="button" hx-post=(attr(format!("/api/recipes/pick/{}", r.id))) class="w-full flex items-center justify-between gap-3 px-3 py-2.5 text-left rounded-lg hover:bg-surface1 active:bg-surface2 transition-colors" {
-                                span class="text-text text-sm truncate" { (text(&r.name)) }
+                        <li>
+                            <button type="button" hx-post=(attr(format!("/api/recipes/pick/{}", r.id))) class="w-full flex items-center justify-between gap-3 px-3 py-2.5 text-left rounded-lg hover:bg-surface1 active:bg-surface2 transition-colors">
+                                <span class="text-text text-sm truncate">(text(&r.name))</span>
                                 " "
-                                span class="text-subtext0 text-xs shrink-0" { (text(&r.time)) }
-                            }
-                        }
+                                <span class="text-subtext0 text-xs shrink-0">(text(&r.time))</span>
+                            </button>
+                        </li>
                     }
-                }
+                </ul>
             }
-        }
+        </div>
     }
 }
 
 pub(crate) fn random_button() -> impl Renderable {
-    maud! {
-        form hx-post="/api/recipes/random" class="flex shrink-0" {
-            button type="submit" class="inline-flex items-center gap-2 h-11 pl-4 pr-3 rounded-l-xl bg-surface1 hover:bg-surface2 text-text font-semibold transition-colors" {
-                (icon("shuffle", 20))
-                " Random"
-            }
+    rsx! {
+        <form hx-post="/api/recipes/random" class="flex shrink-0">
+            <button type="submit" class="inline-flex items-center gap-2 h-11 pl-4 pr-3 rounded-l-xl bg-surface1 hover:bg-surface2 text-text font-semibold transition-colors">(icon("shuffle", 20)) " Random"</button>
             " "
-            select name="amount" aria-label="How many random recipes" class="h-11 rounded-r-xl bg-surface1 hover:bg-surface2 border-l border-surface2 pl-2 pr-1 text-text font-semibold outline-none cursor-pointer" {
+            <select name="amount" aria-label="How many random recipes" class="h-11 rounded-r-xl bg-surface1 hover:bg-surface2 border-l border-surface2 pl-2 pr-1 text-text font-semibold outline-none cursor-pointer">
                 @for n in 1..=5 {
-                    option value=(n) { (n) }
+                    <option value=(n)>(n)</option>
                 }
-            }
-        }
+            </select>
+        </form>
     }
 }
 
@@ -274,10 +266,8 @@ pub(crate) fn grocery_toggle(r: &Recipe, size: u32) -> impl Renderable + '_ {
             !r.skip_groceries,
         )],
     );
-    maud! {
-        button type="button" hx-post=(attr(format!("/api/recipes/groceries/{}", r.id))) aria-pressed=(if r.skip_groceries { "false" } else { "true" }) title=(title) aria-label=(title) class=(class) {
-            (icon(if r.skip_groceries { "cartOff" } else { "cart" }, size))
-        }
+    rsx! {
+        <button type="button" hx-post=(attr(format!("/api/recipes/groceries/{}", r.id))) aria-pressed=(if r.skip_groceries { "false" } else { "true" }) title=(title) aria-label=(title) class=(class)>(icon(if r.skip_groceries { "cartOff" } else { "cart" }, size))</button>
     }
 }
 
@@ -287,9 +277,7 @@ pub(crate) fn favorite_button(r: &Recipe, size: u32) -> impl Renderable + '_ {
     } else {
         "Add to favorites"
     };
-    maud! {
-        button type="button" hx-post=(attr(format!("/api/recipes/favorites/{}", r.id))) aria-pressed=(if r.favorite { "true" } else { "false" }) title=(title) aria-label=(title) class="icon-btn text-green hover:bg-green/15" {
-            (icon(if r.favorite { "heartF" } else { "heart" }, size))
-        }
+    rsx! {
+        <button type="button" hx-post=(attr(format!("/api/recipes/favorites/{}", r.id))) aria-pressed=(if r.favorite { "true" } else { "false" }) title=(title) aria-label=(title) class="icon-btn text-green hover:bg-green/15">(icon(if r.favorite { "heartF" } else { "heart" }, size))</button>
     }
 }

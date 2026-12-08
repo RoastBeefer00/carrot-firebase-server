@@ -62,9 +62,17 @@ fn var(name: &str) -> String {
     std::env::var(name).unwrap_or_default()
 }
 
+/// Chooses the TLS crypto library. Dependencies bring in two, so rustls cannot
+/// pick one by itself and would panic on the first HTTPS connection.
+pub fn install_crypto_provider() {
+    // Fails only if one is already installed, which is as good.
+    let _ = rustls::crypto::aws_lc_rs::default_provider().install_default();
+}
+
 /// The application, configured from the environment. `dist` holds the static
 /// files.
 pub async fn app(dist: PathBuf) -> Result<Router, StartError> {
+    install_crypto_provider();
     let google = Google::new(
         var("GOOGLE_CLIENT_ID"),
         var("GOOGLE_CLIENT_SECRET"),
@@ -277,5 +285,24 @@ async fn route_signed_in(context: Context, (method, path): (Method, String)) -> 
             _ => Reply::Status(StatusCode::NOT_FOUND).into_error(),
         },
         _ => Reply::Status(StatusCode::NOT_FOUND).into_error(),
+    }
+}
+
+#[cfg(test)]
+mod tls_tests {
+    /// Real HTTPS to the two APIs the app calls, with no credentials: both must
+    /// answer "unauthorized", which they can only do after a TLS handshake.
+    #[tokio::test]
+    #[ignore = "needs the network"]
+    async fn https_works() {
+        super::install_crypto_provider();
+        let client = reqwest::Client::new();
+        for url in [
+            "https://www.googleapis.com/oauth2/v3/userinfo",
+            "https://api.anthropic.com/v1/models",
+        ] {
+            let status = client.get(url).send().await.expect(url).status();
+            assert_eq!(status.as_u16(), 401, "{url}");
+        }
     }
 }

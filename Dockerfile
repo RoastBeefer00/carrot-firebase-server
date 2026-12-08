@@ -1,63 +1,46 @@
 ######################################
-# STAGE 1: Frontend asset generation
+# STAGE 1: Tailwind CSS
 ######################################
-FROM debian:12-slim AS frontend-builder
+FROM debian:12-slim AS css
 WORKDIR /app
 
-# Install curl for downloading Tailwind CLI
-RUN apt-get update && apt-get install -y curl && rm -rf /var/lib/apt/lists/*
+RUN apt-get update && apt-get install -y curl ca-certificates && rm -rf /var/lib/apt/lists/*
 
-# Download standalone Tailwind CLI
-RUN curl -sLO https://github.com/tailwindlabs/tailwindcss/releases/latest/download/tailwindcss-linux-x64 && \
-        chmod +x tailwindcss-linux-x64
+# The standalone CLI, at the version `devenv.nix` provides. Kept outside /app,
+# which Tailwind scans for class names: scanning its own binary bloats the CSS.
+ARG TARGETARCH
+ARG TAILWIND_VERSION=v4.2.4
+RUN arch=$([ "$TARGETARCH" = arm64 ] && echo arm64 || echo x64) && \
+    curl -fsSLo /usr/local/bin/tailwindcss "https://github.com/tailwindlabs/tailwindcss/releases/download/${TAILWIND_VERSION}/tailwindcss-linux-${arch}" && \
+    chmod +x /usr/local/bin/tailwindcss
 
-# Copy Tailwind config and CSS files
+# Tailwind finds class names by scanning the templates.
 COPY dist/main.css ./dist/
-COPY views/ ./views/
-
-# Generate CSS with standalone Tailwind CLI
-RUN ./tailwindcss-linux-x64 -i ./dist/main.css -o ./dist/tailwind.css --minify
+COPY rust/views/src ./rust/views/src
+RUN tailwindcss -i ./dist/main.css -o ./dist/tailwind.css --minify
 
 ######################################
-# STAGE 2: Templ generation and Go build
+# STAGE 2: Rust build
 ######################################
-FROM golang:1.26-alpine AS builder
+FROM rust:1.94-bookworm AS build
 WORKDIR /app
 
-# Copy Go module files
-COPY go.mod go.sum ./
-RUN go mod download
-
-# Copy source code
-COPY . .
-
-# Copy the generated Tailwind CSS from the frontend stage
-COPY --from=frontend-builder /app/dist/tailwind.css ./dist/
-
-# Generate Templ templates with the templ version pinned in go.mod, so the
-# generated code matches the runtime it's compiled against
-RUN go tool templ generate
-
-# Build the Go application
-RUN CGO_ENABLED=0 go build -o app .
+COPY rust/text ./rust/text
+COPY rust/core ./rust/core
+COPY rust/views ./rust/views
+COPY rust/db ./rust/db
+COPY rust/web ./rust/web
+RUN cargo build --release --locked --manifest-path rust/web/Cargo.toml --bin carrot
 
 ######################################
-# STAGE 3: Final runtime image
+# STAGE 3: Runtime
 ######################################
-FROM alpine:3.18
+FROM gcr.io/distroless/cc-debian12
 WORKDIR /app
 
-# Install CA certificates for HTTPS
-RUN apk --no-cache add ca-certificates
+COPY --from=build /app/rust/web/target/release/carrot ./carrot
+COPY dist ./dist
+COPY --from=css /app/dist/tailwind.css ./dist/tailwind.css
 
-# Copy the compiled binary from the builder stage
-COPY --from=builder /app/app .
-
-# Copy static assets
-COPY --from=builder /app/dist ./dist
-
-# Expose the port your application runs on
 EXPOSE 8080
-
-# Run the application
-CMD ["./app"]
+CMD ["/app/carrot"]

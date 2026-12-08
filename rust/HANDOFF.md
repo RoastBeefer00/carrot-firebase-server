@@ -3,28 +3,28 @@
 Load the `rust-anything` skill, then read [MAP.md](MAP.md), [DECISIONS.md](DECISIONS.md), [RULES.md](RULES.md) and [research/](research/).
 
 ## Where it stands
-- Waves 0 to 2 done. Waiting for the user's go-ahead for wave 3 (ADR-007).
-- Rust answers every recorded request: `port/replay.sh` 161/161, fallback 0%. Go replay 161/161.
-- Wave 2 is not committed. The parsing fix is committed and merged.
+- All four waves are ported. Waiting for the user to try the app in a browser (`devenv up`, ADR-007).
+- Wave 3 (and the `rsx!` conversion) is not committed. Nothing is pushed.
+- Merging `rust-rewrite` into `main` deploys Rust (the Dockerfile builds it). Merging `go-prep-for-rust` deploys Go with the fixes.
 
 ## Layout
-- `text/`, `core/`, `views/`, `db/` (with the `seed` binary), `web/` (the server).
-- `services-rs/`, `views-rs/`: comparisons with Go. `app/`: front door; its glue is `src/units/services.rs` and refuses to run outside the emulator.
-- Bridged crates can't depend on each other (same C symbols). `gate` rejects `#[path]` modules from outside a crate.
+- `text/`, `core/`, `views/`, `db/` (with `seed`), `web/` (server binary `carrot`).
+- `services-rs/`, `views-rs/`: comparisons with Go. `app/`: front door, emulator only.
 
 ## Running checks
-Start `port/emulator.sh`, then in `devenv shell`: `rust/port/replay.sh`, `rust-anything app replay .` (this one checks Go), `rust-anything gate rust/services-rs`, `rust-anything gate rust/views-rs`, `rust/port/db-test.sh`.
+`just lint`, `just test`, `just verify` (reload and commands: `bacon.toml`, `justfile`). In detail:
+Start `port/emulator.sh`, then in `devenv shell`: `rust/port/replay.sh`, `rust-anything app replay .` (Go), `rust-anything gate rust/services-rs`, `rust-anything gate rust/views-rs`, `rust/port/db-test.sh`, `rust/port/signin-test.sh rust/web/target/release/carrot`, `cargo test -- --ignored https_works` in `web/` (network). Container: `docker build -t carrot:port .`, then `rust-anything app replay . --build rust/port/docker-server.sh` with `port/env.sh` sourced.
 
-## Next: wave 3 (`main.go`)
-- A real server binary: load `.env` as godotenv does, logging, listen on `PORT`, peer address for the rate limiter, graceful shutdown, no emulator guard.
-- `devenv.nix` processes and the `Dockerfile` for Rust (static files from `dist/`, Tailwind step, CA roots are built in).
-- Then `obligations --check` (106 blockers): record cases or take each to the user. Then `app lift`.
-- Let the user try it locally in a browser before any deploy.
+## Next
+1. The user's browser test.
+2. `obligations --check`: 106 blockers (45 Go exports and 55 error paths without a bound case, 6 families to attest). Record cases where possible; bindings, waivers and attestations are the user's decisions.
+3. `app lift`. Decide the final layout: the production binary is `web`'s `carrot`, while the lift builds `app/` (binary `original`, with an emulator guard in its glue) which must not ship as it is.
+4. Before traffic: deploy a Cloud Run revision with no traffic and check Firestore credentials and TLS, Google sign-in and recipe upload.
+5. Then MAP.md's list: idiomatic pass, Cloud Trace, smoothness.
 
 ## Notes
-- The front door's binary is named `original`; rename before the lift.
-- Check Firestore credentials on Cloud Run.
-- Kept from the original, worth raising: on sign-in, any error reading a user's document (not only "missing") overwrites it with an empty one.
-- Not recorded: successful Google sign-in (tested against a local stand-in), dev login and rate limit (smoke tested and unit tested), random picks among several.
+- Not covered by recorded cases: successful Google sign-in (local stand-in test), dev login, rate limit, random picks among several.
+- CI now compiles Rust from scratch on every push; add build caching if too slow.
+- `.air.toml`, `tailwind.config.js` and the Go code are unused by `devenv up` but still present.
 - Go's `portprobe.go` files and the `FAKE_TODAY` / `PORT` hooks exist for the port.
 - An empty ingredient or step list is saved as null.

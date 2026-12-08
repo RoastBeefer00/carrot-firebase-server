@@ -1,9 +1,9 @@
 # App replay
 
-Build: `rust/app/target/release/original`
+Build: `/home/roastbeefer/projects/carrot-firebase-server/rust/web/target/release/carrot`
 
 Passed: 161/161
 
-Fallback rate: 0.0% (0/161 cases answered by the original)
+Fallback rate: not reported by this build
 
 Every case matches.

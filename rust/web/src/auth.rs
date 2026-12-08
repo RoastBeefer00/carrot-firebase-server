@@ -232,22 +232,28 @@ pub(crate) async fn callback(app: &App, query: &str, state_cookie: Option<String
     Reply::full(response)
 }
 
-/// Creates the user's document if it can't be read, then signs them in.
+/// Creates the user's document the first time they sign in, then signs them in.
 ///
-/// As in the original, any read error counts as a new user.
+/// Only a missing document means a new user: after any other failure to read it,
+/// writing one would erase their plan and favorites.
 async fn sign_in(app: &App, user: User) -> Reply {
-    if let Err(error) = app.db.state(&user.uid).await {
-        tracing::info!(%error, uid = user.uid, "no state: adding the user");
-        let state = State {
-            user: user.clone(),
-            ..State::default()
-        };
-        if let Err(error) = app.db.save_state(&state).await {
-            tracing::error!(%error, "unable to update state");
-            return Reply::full(echo::message(
-                StatusCode::INTERNAL_SERVER_ERROR,
-                "Error: Unable to update state",
-            ));
+    let failed = |message| Reply::full(echo::message(StatusCode::INTERNAL_SERVER_ERROR, message));
+    match app.db.state(&user.uid).await {
+        Ok(_) => {}
+        Err(carrot_db::Error::NotFound(_)) => {
+            tracing::info!(uid = user.uid, "adding a new user");
+            let state = State {
+                user: user.clone(),
+                ..State::default()
+            };
+            if let Err(error) = app.db.save_state(&state).await {
+                tracing::error!(%error, "unable to update state");
+                return failed("Error: Unable to update state");
+            }
+        }
+        Err(error) => {
+            tracing::error!(%error, uid = user.uid, "error fetching user state");
+            return failed("Error: Unable to read state");
         }
     }
     session(app, &user.uid)

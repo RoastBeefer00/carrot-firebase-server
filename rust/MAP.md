@@ -12,7 +12,7 @@ Branches: `go-prep-for-rust` (Go fixes, for the user to merge), `rust-rewrite` (
 | 2 | `cmd/seed/` | done 2026-12-08: `rust/db/src/bin/seed.rs`, stores data identical to Go's |
 | 2 | `handlers/` | done 2026-12-08: `rust/web`, replay 161/161, fallback 0% |
 | 2 | `middlewares/` | done 2026-12-08: in `rust/web` |
-| 3 | `main.go` | open |
+| 3 | `main.go` | done 2026-12-08: `rust/web/src/main.rs` (binary `carrot`), Dockerfile, `devenv up`; replay 161/161 on the binary and in the container |
 
 ## Open questions
 - None.

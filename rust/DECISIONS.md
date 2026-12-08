@@ -71,3 +71,9 @@ Status: accepted (2026-12-08)
 Context: The user wants full tracing compatible with Google Cloud Trace, with spans where appropriate.
 Decision: A step of its own after the switch to pure Rust, with the idiomatic pass (ADR-010): `tracing` spans for requests, Firestore calls, the recipe listener, Anthropic and Google calls, and rendering; exported so Cloud Trace shows them, joined to the incoming trace context, with logs carrying the trace id.
 Consequences: No behavior change. Research the exporter and Cloud Run setup when the step starts.
+
+## ADR-013: Templates use `rsx!`
+Status: accepted (2026-12-08)
+Context: The templates were first written with `maud!`; the user wants `rsx!`.
+Decision: All hypertext templates use `rsx!`.
+Consequences: Same output and type checks (1685/1685 comparisons unchanged).
