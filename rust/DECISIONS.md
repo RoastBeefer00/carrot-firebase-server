@@ -157,3 +157,9 @@ Decision: Deploy Rust as `magenta-carrot-rust` for testing and benchmarks, with 
 Consequences: The test service uses the real database. Remove it after the switch.
 
 Test services (2026-12-08): `magenta-carrot-rust` (us-west1, `REDIRECT_URL` pointing at itself) and `magenta-carrot-rust-central` (us-central1, to measure the distance to Firestore in `nam5`). Delete both after the switch.
+
+## ADR-021: Idiomatic pass before the switch
+Status: accepted (2026-12-08), supersedes the timing in ADR-010
+Context: The user is the only user and asked for the pass now.
+Decision: Reshape first with responses unchanged, proved by the recorded requests and results; bring each visible change to the user separately.
+Consequences: Porting tools that need bridge crates stop applying. The recorded cases and golden results remain the check.

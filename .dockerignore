@@ -1,9 +1,6 @@
 # Only what the image is built from.
 *
+!Cargo.toml
+!Cargo.lock
+!src
 !dist
-!rust/text
-!rust/core
-!rust/views
-!rust/db
-!rust/web
-**/target

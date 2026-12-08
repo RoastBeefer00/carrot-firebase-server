@@ -1,20 +1,11 @@
 # https://dystroy.org/bacon/config/
-# There is no root Cargo.toml, so every job names what it runs and watches.
 
 default_job = "run"
 env.CARGO_TERM_COLOR = "always"
-default_watch = false
-watch = [
-    "rust/text/src", "rust/text/Cargo.toml",
-    "rust/core/src", "rust/core/Cargo.toml",
-    "rust/views/src", "rust/views/Cargo.toml",
-    "rust/db/src", "rust/db/Cargo.toml",
-    "rust/web/src", "rust/web/Cargo.toml",
-]
 
 # The app, restarted on every change.
 [jobs.run]
-command = ["cargo", "run", "--manifest-path", "rust/web/Cargo.toml", "--bin", "carrot"]
+command = ["cargo", "run", "--bin", "carrot"]
 need_stdout = true
 allow_warnings = true
 background = false
@@ -23,9 +14,9 @@ on_change_strategy = "kill_then_restart"
 kill = ["kill", "-s", "TERM"]
 
 [jobs.clippy]
-command = ["just", "lint"]
+command = ["cargo", "clippy", "--all-targets"]
 need_stdout = false
 
 [jobs.test]
-command = ["just", "test"]
+command = ["cargo", "test"]
 need_stdout = true

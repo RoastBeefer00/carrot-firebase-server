@@ -16,7 +16,7 @@ RUN arch=$([ "$TARGETARCH" = arm64 ] && echo arm64 || echo x64) && \
 
 # Tailwind finds class names by scanning the templates.
 COPY dist/main.css ./dist/
-COPY rust/views/src ./rust/views/src
+COPY src/views ./src/views
 RUN tailwindcss -i ./dist/main.css -o ./dist/tailwind.css --minify
 
 ######################################
@@ -25,12 +25,9 @@ RUN tailwindcss -i ./dist/main.css -o ./dist/tailwind.css --minify
 FROM rust:1.94-bookworm AS build
 WORKDIR /app
 
-COPY rust/text ./rust/text
-COPY rust/core ./rust/core
-COPY rust/views ./rust/views
-COPY rust/db ./rust/db
-COPY rust/web ./rust/web
-RUN cargo build --release --locked --manifest-path rust/web/Cargo.toml --bin carrot
+COPY Cargo.toml Cargo.lock ./
+COPY src ./src
+RUN cargo build --release --locked --bin carrot
 
 ######################################
 # STAGE 3: Runtime
@@ -38,7 +35,7 @@ RUN cargo build --release --locked --manifest-path rust/web/Cargo.toml --bin car
 FROM gcr.io/distroless/cc-debian12
 WORKDIR /app
 
-COPY --from=build /app/rust/web/target/release/carrot ./carrot
+COPY --from=build /app/target/release/carrot ./carrot
 COPY dist ./dist
 COPY --from=css /app/dist/tailwind.css ./dist/tailwind.css
 

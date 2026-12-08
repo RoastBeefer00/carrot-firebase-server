@@ -17,3 +17,6 @@ devenv.local.yaml
 
 # Real recipes, for checking the grocery list against locally
 services/testdata/recipes.json
+
+# Rust
+/target

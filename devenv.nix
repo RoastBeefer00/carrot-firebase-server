@@ -50,7 +50,7 @@ in
 
   processes.app.exec = ''
     until (exec 3<>/dev/tcp/127.0.0.1/${firestorePort}) 2>/dev/null; do sleep 0.5; done
-    cargo run --quiet --manifest-path rust/db/Cargo.toml --bin seed || exit 1
+    cargo run --quiet --bin seed || exit 1
     exec bacon --headless run
   '';
 

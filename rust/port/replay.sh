@@ -1,20 +1,21 @@
 #!/usr/bin/env bash
-# Replays the recorded requests against the Rust server, then against the front
-# door (start rust/port/emulator.sh, and run inside `devenv shell`). Every
-# setting the server reads comes from env.sh, which wins over `.env`.
+# Replays the recorded requests against the Rust server (start
+# rust/port/emulator.sh, and run inside `devenv shell`). Every setting the server
+# reads comes from env.sh, which wins over `.env`.
 set -euo pipefail
 root=$(cd "$(dirname "$0")/../.." && pwd)
 cd "$root"
 . rust/port/env.sh
-# Recorded pages link to the stylesheet by its hash, and `just dev` rebuilds it.
-if ! git diff --quiet HEAD -- dist/tailwind.css; then
-  echo "dist/tailwind.css differs from the committed file, so asset links won't match." >&2
-  echo "Stop \`just dev\`, run: git checkout dist/tailwind.css" >&2
+cargo build --release --bin carrot
+# Recorded pages link to the stylesheet by its hash, and `just dev` rebuilds that
+# file, so replay in a copy that has the committed one.
+copy=$(mktemp -d)
+trap 'rm -rf "$copy"' EXIT
+git ls-files -co --exclude-standard -z | while IFS= read -rd '' f; do [ -e "$f" ] && printf '%s\0' "$f"; done |
+  tar --null -T - -cf - | tar -xf - -C "$copy"
+git show HEAD:dist/tailwind.css >"$copy/dist/tailwind.css"
+mkdir -p "$copy/tmp"
+rust-anything app replay "$copy" --build "$root/target/release/carrot" "$@" || {
+  cp "$copy/rust/app-cases/replay-report.md" "$root/rust/app-cases/replay-report.md"
   exit 1
-fi
-cargo build --release --manifest-path rust/web/Cargo.toml
-cargo build --release --manifest-path rust/app/Cargo.toml
-echo "server:"
-rust-anything app replay . --build rust/web/target/release/carrot "$@"
-echo "front door:"
-rust-anything app replay . --build rust/app/target/release/original "$@"
+}
