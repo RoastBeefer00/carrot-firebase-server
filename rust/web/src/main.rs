@@ -5,6 +5,8 @@
 use std::net::SocketAddr;
 use std::path::PathBuf;
 
+use axum::serve::ListenerExt;
+
 use tracing_subscriber::EnvFilter;
 
 async fn shutdown() {
@@ -36,7 +38,15 @@ async fn run() -> Result<(), Box<dyn std::error::Error>> {
         .ok()
         .filter(|p| !p.is_empty())
         .unwrap_or_else(|| "8080".into());
-    let listener = tokio::net::TcpListener::bind(format!("0.0.0.0:{port}")).await?;
+    let listener = tokio::net::TcpListener::bind(format!("0.0.0.0:{port}"))
+        .await?
+        // Without this a response written in two pieces, as files are, waits
+        // about 40ms for the client to acknowledge the first.
+        .tap_io(|stream| {
+            if let Err(error) = stream.set_nodelay(true) {
+                tracing::debug!(%error, "cannot set TCP_NODELAY");
+            }
+        });
     tracing::info!("listening on port {port}");
     axum::serve(
         listener,
