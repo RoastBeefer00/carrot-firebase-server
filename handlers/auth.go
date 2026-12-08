@@ -17,6 +17,8 @@ import (
 	"github.com/RoastBeefer00/carrot-firebase-server/services"
 	"github.com/labstack/echo/v4"
 	"golang.org/x/oauth2"
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
 )
 
 func secureCookies() bool {
@@ -186,30 +188,8 @@ func HandleOAuth2Callback(c echo.Context) error {
 		DisplayName: userName,
 	}
 
-	_, err = db.GetStateFromId(userID, c)
-	if err != nil {
-		log.Printf(
-			"Error fetching user state from database: %v",
-			err,
-		)
-		log.Printf(
-			"User %s with email %s does not exist in database... adding",
-			dbUser.DisplayName,
-			dbUser.Email,
-		)
-
-		state := services.State{
-			User:    dbUser,
-			Recipes: []services.Recipe{},
-		}
-		err := db.UpdateState(state, c)
-		if err != nil {
-			log.Print("Error: Unable to update state")
-			return echo.NewHTTPError(
-				http.StatusInternalServerError,
-				"Error: Unable to update state",
-			)
-		}
+	if err := ensureUser(c, dbUser); err != nil {
+		return err
 	}
 
 	// 8. Encrypt the user ID and store it in a new, persistent cookie
@@ -230,16 +210,40 @@ func HandleDevLogin(c echo.Context) error {
 	}
 	user := services.User{Email: email, Uid: "dev-" + email, DisplayName: "Dev User"}
 
-	if _, err := db.GetStateFromId(user.Uid, c); err != nil {
-		state := services.State{User: user, Recipes: []services.Recipe{}}
-		if err := db.UpdateState(state, c); err != nil {
-			return err
-		}
+	if err := ensureUser(c, user); err != nil {
+		return err
 	}
 	if err := setUserIDCookie(c, user.Uid); err != nil {
 		return err
 	}
 	return c.Redirect(http.StatusFound, "/")
+}
+
+// ensureUser creates the user's document the first time they sign in. Only a
+// missing document means a new user: after any other failure to read it, writing
+// one would erase their plan and favorites.
+func ensureUser(c echo.Context, user services.User) error {
+	_, err := db.GetStateFromId(user.Uid, c)
+	if err == nil {
+		return nil
+	}
+	if !isMissing(err) {
+		log.Printf("Error fetching user state from database: %v", err)
+		return echo.NewHTTPError(http.StatusInternalServerError, "Error: Unable to read state")
+	}
+
+	log.Printf("User %s with email %s does not exist in database... adding", user.DisplayName, user.Email)
+	state := services.State{User: user, Recipes: []services.Recipe{}}
+	if err := db.UpdateState(state, c); err != nil {
+		log.Printf("Error: Unable to update state: %v", err)
+		return echo.NewHTTPError(http.StatusInternalServerError, "Error: Unable to update state")
+	}
+	return nil
+}
+
+// isMissing reports whether a read failed because the document doesn't exist.
+func isMissing(err error) bool {
+	return status.Code(err) == codes.NotFound
 }
 
 // setUserIDCookie encrypts the user ID and stores it in the session cookie.
