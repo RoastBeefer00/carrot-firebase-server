@@ -17,6 +17,7 @@ fn listed_for_groceries(state: &State) -> impl Iterator<Item = &Recipe> {
 }
 
 fn grocery_items(state: &State) -> Vec<GroceryItem> {
+    let _span = tracing::info_span!("groceries").entered();
     let lines: Vec<&String> = listed_for_groceries(state)
         .flat_map(|r| &r.ingredients)
         .collect();
@@ -74,6 +75,7 @@ fn recipes_data(user: &CurrentUser, state: &State, ctx: &ViewCtx, week: Week) ->
 
 /// The contents of `#page`, for `state`, which may differ from what was loaded.
 fn content(user: &CurrentUser, state: &State, ctx: &ViewCtx, toast: &str) -> String {
+    let _span = tracing::info_span!("render", view = ctx.view.as_str()).entered();
     // Recipes just added don't have `favorite` set yet.
     let mut state = state.clone();
     state.mark_favorites();

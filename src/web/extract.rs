@@ -36,6 +36,7 @@ impl CurrentUser {
 impl FromRequestParts<Arc<App>> for CurrentUser {
     type Rejection = Response;
 
+    #[tracing::instrument(name = "authenticate", skip_all)]
     async fn from_request_parts(
         parts: &mut Parts,
         app: &Arc<App>,

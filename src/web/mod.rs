@@ -17,11 +17,14 @@ use std::time::Duration;
 use crate::db::session::Sessions;
 use crate::db::{Db, RecipeCache};
 use axum::Router;
-use axum::extract::{Request, State};
+use axum::extract::{MatchedPath, Request, State};
 use axum::http::StatusCode;
 use axum::middleware::{self, Next};
 use axum::response::Response;
 use axum::routing::{delete, get, post};
+use opentelemetry::propagation::Extractor;
+use tracing::{Instrument, Span, field};
+use tracing_opentelemetry::OpenTelemetrySpanExt;
 
 pub use auth::Google;
 
@@ -67,6 +70,7 @@ pub fn install_crypto_provider() {
 
 /// The application, configured from the environment. `dist` holds the static
 /// files.
+#[tracing::instrument(name = "startup", skip_all)]
 pub async fn app(dist: PathBuf) -> Result<Router, StartError> {
     install_crypto_provider();
     let google = Google::new(
@@ -154,16 +158,80 @@ fn routes(app: Arc<App>) -> Router {
             .route("/login", get(auth::login))
             .route("/oauth2/callback", get(auth::callback))
     };
-    router.with_state(app)
+    router
+        .route_layer(middleware::from_fn(traced))
+        .with_state(app)
+}
+
+/// Marks a response whose request is already in the log.
+#[derive(Clone)]
+struct Logged;
+
+/// Runs a matched route inside its span, and logs it. The route names the span,
+/// so traces of one page group together.
+async fn traced(route: MatchedPath, request: Request, next: Next) -> Response {
+    let started = std::time::Instant::now();
+    let method = request.method().clone();
+    // The path only: a query may hold what someone searched for.
+    let path = request.uri().path().to_string();
+    let span = request_span(route.as_str(), &request);
+    async move {
+        let mut response = next.run(request).await;
+        let status = response.status();
+        let span = Span::current();
+        span.record("http.response.status_code", status.as_u16());
+        if status.is_server_error() {
+            span.record("otel.status_code", "ERROR");
+        }
+        tracing::info!(%method, path, status = status.as_u16(), latency = ?started.elapsed(), "req");
+        response.extensions_mut().insert(Logged);
+        response
+    }
+    .instrument(span)
+    .await
+}
+
+/// Reads the trace Cloud Run passes on.
+struct Headers<'a>(&'a axum::http::HeaderMap);
+
+impl Extractor for Headers<'_> {
+    fn get(&self, key: &str) -> Option<&str> {
+        self.0.get(key)?.to_str().ok()
+    }
+
+    fn keys(&self) -> Vec<&str> {
+        self.0.keys().map(axum::http::HeaderName::as_str).collect()
+    }
+}
+
+/// The span a request's work belongs to. Static files get none.
+fn request_span(route: &str, request: &Request) -> Span {
+    if route.starts_with("/dist/") {
+        return Span::none();
+    }
+    let span = tracing::info_span!(
+        "request",
+        otel.name = format!("{} {route}", request.method()),
+        otel.kind = "server",
+        otel.status_code = field::Empty,
+        http.request.method = %request.method(),
+        http.route = route,
+        // The path only: a query may hold what someone searched for.
+        url.path = request.uri().path(),
+        http.response.status_code = field::Empty,
+    );
+    let parent = opentelemetry::global::get_text_map_propagator(|propagator| {
+        propagator.extract(&Headers(request.headers()))
+    });
+    // Fails only when tracing is off, when there is nothing to join.
+    let _ = span.set_parent(parent);
+    span
 }
 
 /// What happens around every request, before it is routed: one trailing slash is
 /// dropped, then the rate limit applies.
 async fn edge(State(app): State<Arc<App>>, mut request: Request, next: Next) -> Response {
-    let started = std::time::Instant::now();
-    let method = request.method().clone();
-    let uri = request.uri().clone();
-
+    let uri = request.uri();
     if let Some(path) = uri.path().strip_suffix('/').filter(|p| !p.is_empty()) {
         let target = match uri.query() {
             Some(query) => format!("{path}?{query}"),
@@ -173,12 +241,20 @@ async fn edge(State(app): State<Arc<App>>, mut request: Request, next: Next) -> 
             *request.uri_mut() = trimmed;
         }
     }
-    let response = if app.limiter.allow(&http::client_address(&request)) {
-        next.run(request).await
-    } else {
-        http::message(StatusCode::TOO_MANY_REQUESTS, "rate limit exceeded")
-    };
-    tracing::info!(%method, %uri, status = response.status().as_u16(), latency = ?started.elapsed(), "req");
+    let client = http::client_address(&request);
+    if !app.limiter.allow(&client) {
+        tracing::warn!(path = request.uri().path(), "rate limit exceeded");
+        return http::message(StatusCode::TOO_MANY_REQUESTS, "rate limit exceeded");
+    }
+    let started = std::time::Instant::now();
+    let method = request.method().clone();
+    let path = request.uri().path().to_string();
+    let response = next.run(request).await;
+    // What matched no route has no span, but is still logged.
+    if response.extensions().get::<Logged>().is_none() {
+        let status = response.status().as_u16();
+        tracing::info!(%method, path, status, latency = ?started.elapsed(), "req");
+    }
     response
 }
 

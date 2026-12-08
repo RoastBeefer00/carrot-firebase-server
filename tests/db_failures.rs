@@ -238,23 +238,6 @@ async fn database_failures_are_errors_and_change_nothing() {
         assert_eq!(stored().await, before, "{url}");
     }
 
-    // Picking another recipe: the list of ids, or the recipe itself, can't be read.
-    for url in [
-        "/api/recipes/random",
-        "/api/recipes/replace/seed-tomato-soup",
-    ] {
-        for call in [("RunQuery", "ids"), ("GetDocument", "/recipes/")] {
-            let (status, body, refused) = h.failing(call, user, Method::POST, url).await;
-            assert_eq!(
-                (status, body.as_str()),
-                (StatusCode::INTERNAL_SERVER_ERROR, ERROR),
-                "{url} {call:?}"
-            );
-            assert!(refused > 0, "{url} {call:?}: not attempted");
-            assert_eq!(stored().await, before, "{url} {call:?}");
-        }
-    }
-
     // Reading the signed-in user fails: back to the login page, nothing written.
     let (status, _, refused) = h
         .failing(("GetDocument", "/users/test-user"), user, Method::GET, "/")

@@ -169,3 +169,15 @@ Status: accepted (2026-12-08), supersedes ADR-004 for these
 Context: The pass kept some Go and Echo habits so responses could be compared.
 Decision: Adding a recipe is a POST. No CORS. Only plain numbers are quantities. Unknown addresses are 404 and wrong methods 405, without a login redirect. hypertext escapes the pages. `GET /api/recipes/all` and the unused spinner are gone. Static files are revalidated by ETag.
 Consequences: The recorded cases were taken again from Rust after checking that all 40 differing cases came from these changes and none changed stored data.
+
+## ADR-023: Tracing with Cloud Trace
+Status: accepted (2026-12-08), carries out ADR-012
+Context: `opentelemetry-gcloud-trace` is deprecated; its successor `gcloud-observability` 0.32 uses the same `gcloud-sdk` as `firestore`.
+Decision: On Cloud Run (`K_SERVICE` set), export spans through the Cloud Trace API, sample every request, join the incoming `traceparent`, and write Cloud Logging JSON linked to traces. Spans: request (named by route), authentication, each database method with Firestore's own call spans, rendering, grocery math, search, Google and Anthropic calls, startup. Queries stay out of spans. Static files are not traced.
+Consequences: The service account needs `roles/cloudtrace.agent`. With request-based CPU billing, spans may arrive late; check on the test service.
+
+## ADR-024: Random picks come from the recipe cache
+Status: accepted (2026-12-08)
+Context: Add random and swap read the id list and then each recipe from Firestore (as Go does), 340 of 601 ms in one production trace, though every recipe is already in memory.
+Decision: Pick from the cache. An empty cache is an error. The `ids` document is still written when a recipe is added.
+Consequences: No reads to pick. Any stored recipe can be picked, whether or not it is in `ids`.

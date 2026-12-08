@@ -7,6 +7,7 @@ pub mod session;
 
 use crate::model::state::{Recipe, State};
 use firestore::{FirestoreDb, errors::FirestoreError};
+use tracing::instrument;
 
 pub use cache::RecipeCache;
 use docs::{IdsDoc, RecipeDoc, StateDoc};
@@ -51,6 +52,13 @@ pub fn dev_sandbox() -> bool {
     )
 }
 
+/// The Google project holding the data.
+pub fn project_id() -> String {
+    Some(var("FIRESTORE_PROJECT_ID"))
+        .filter(|p| !p.is_empty())
+        .unwrap_or_else(|| PRODUCTION_PROJECT.to_string())
+}
+
 #[derive(Clone)]
 pub struct Db(FirestoreDb);
 
@@ -59,14 +67,11 @@ impl Db {
         if var("APP_ENV") == "development" && !dev_sandbox() {
             return Err(Error::NotSandboxed);
         }
-        let mut project = var("FIRESTORE_PROJECT_ID");
-        if project.is_empty() {
-            project = PRODUCTION_PROJECT.to_string();
-        }
-        Ok(Self(FirestoreDb::new(project).await?))
+        Ok(Self(FirestoreDb::new(project_id()).await?))
     }
 
     /// The saved state of a user, as stored.
+    #[instrument(name = "db.state", skip_all)]
     pub async fn state(&self, uid: &str) -> Result<State> {
         let doc: Option<StateDoc> = self
             .0
@@ -81,6 +86,7 @@ impl Db {
     }
 
     /// Overwrites the user's whole document.
+    #[instrument(name = "db.save_state", skip_all)]
     pub async fn save_state(&self, state: &State) -> Result<()> {
         let _: StateDoc = self
             .0
@@ -94,6 +100,7 @@ impl Db {
         Ok(())
     }
 
+    #[instrument(name = "db.recipe", skip_all)]
     pub async fn recipe(&self, id: &str) -> Result<Recipe> {
         let doc: Option<RecipeDoc> = self
             .0
@@ -139,6 +146,7 @@ impl Db {
     }
 
     /// The ids of every recipe, from the first document of `ids`.
+    #[instrument(name = "db.recipe_ids", skip_all)]
     pub async fn recipe_ids(&self) -> Result<Vec<String>> {
         let docs: Vec<IdsDoc> = self.0.fluent().select().from("ids").obj().query().await?;
         let ids = docs.into_iter().next().ok_or(Error::NoIds)?.ids;
@@ -149,6 +157,7 @@ impl Db {
     }
 
     /// Stores a new recipe under an id of its own, and lists that id.
+    #[instrument(name = "db.add_recipe", skip_all)]
     pub async fn add_recipe(&self, mut recipe: Recipe) -> Result<String> {
         let added: RecipeDoc = self
             .0

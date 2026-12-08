@@ -3,7 +3,7 @@
 use axum::extract::Path;
 use axum::http::StatusCode;
 use axum::response::Response;
-use rand::seq::{IndexedRandom, SliceRandom};
+use rand::seq::SliceRandom;
 
 use crate::model::state::{Recipe, State};
 use crate::views::{self, List, View, recipes_url};
@@ -46,11 +46,16 @@ async fn add_and_respond(
     save_and_respond(user, &state, &ctx, &toast).await
 }
 
-/// The ids of recipes that aren't in the user's week.
-async fn unlisted_ids(user: &CurrentUser, state: &State) -> Result<Vec<String>> {
-    let mut ids = user.app.db.recipe_ids().await?;
-    ids.retain(|id| !state.has_recipe(id));
-    Ok(ids)
+/// Up to `amount` recipes, at random, that aren't in the user's week. They come
+/// from memory: picking costs no database reads.
+fn random_unlisted(user: &CurrentUser, state: &State, amount: usize) -> Result<Vec<Recipe>> {
+    let all = user.app.cache.all();
+    if all.is_empty() {
+        return Err(Error::internal("no recipes in the cache"));
+    }
+    let mut found: Vec<&Recipe> = all.iter().filter(|r| !state.has_recipe(&r.id)).collect();
+    let (chosen, _) = found.partial_shuffle(&mut rand::rng(), amount);
+    Ok(chosen.iter().map(|&r| r.clone()).collect())
 }
 
 fn matching(user: &CurrentUser, filter: &str, query: &str, limit: usize) -> Vec<Recipe> {
@@ -136,12 +141,10 @@ pub(crate) async fn toggle_in_week(
 pub(crate) async fn replace(user: CurrentUser, Path(id): Path<String>, input: Input) -> Result {
     let mut state = user.state.clone();
     let mut ctx = ViewCtx::from_input(&input);
-    let ids = unlisted_ids(&user, &state).await?;
-    let Some(random) = ids.choose(&mut rand::rng()) else {
+    let Some(recipe) = random_unlisted(&user, &state, 1)?.pop() else {
         let none = "There are no other recipes to swap in";
         return Ok(respond(&user, &state, &ctx, none));
     };
-    let recipe = user.app.db.recipe(random).await?;
     if ctx.sel == id {
         ctx.sel = recipe.id.clone();
     }
@@ -160,13 +163,7 @@ pub(crate) async fn random(user: CurrentUser, input: Input) -> Result {
         .ok()
         .and_then(|n| usize::try_from(n).ok())
         .map_or(1, |n| n.max(1));
-    let mut ids = unlisted_ids(&user, &user.state).await?;
-    if ids.is_empty() {
-        return Ok(respond(&user, &user.state, &ctx, NONE_LEFT));
-    }
-    ids.shuffle(&mut rand::rng());
-    ids.truncate(amount);
-    let found = futures::future::try_join_all(ids.iter().map(|id| user.app.db.recipe(id))).await?;
+    let found = random_unlisted(&user, &user.state, amount)?;
     add_and_respond(&user, ctx, found, NONE_LEFT).await
 }
 

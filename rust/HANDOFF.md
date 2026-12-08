@@ -13,4 +13,4 @@ Read [DECISIONS.md](DECISIONS.md) and [RULES.md](RULES.md). `MAP.md` and `resear
 ## After that
 1. Deploy Rust to the live `magenta-carrot` service (ADR-020), delete the test services, remove the Go code.
 2. Move to us-central1, near Firestore (`nam5`): measured about 25-30 ms less server time per page.
-3. Cloud Trace (ADR-012), then smoothness (ADR-008).
+3. Cloud Trace works on the test service (ADR-023, `roles/cloudtrace.agent` granted); random picks use the cache (ADR-024). Then smoothness (ADR-008).

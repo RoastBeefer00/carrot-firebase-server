@@ -7,8 +7,6 @@ use std::path::PathBuf;
 
 use axum::serve::ListenerExt;
 
-use tracing_subscriber::EnvFilter;
-
 async fn shutdown() {
     use tokio::signal::unix::{SignalKind, signal};
     // Cloud Run stops a container with SIGTERM.
@@ -63,23 +61,17 @@ async fn main() -> std::process::ExitCode {
     // As godotenv does: read `.env` if there is one, never replacing what is set.
     let dotenv = dotenvy::dotenv();
     let development = std::env::var("APP_ENV").is_ok_and(|v| v == "development");
-    let level = if development { "debug" } else { "info" };
-    let filter = EnvFilter::try_from_default_env().unwrap_or_else(|_| {
-        // Other crates stay quiet even in development.
-        EnvFilter::new(format!("warn,carrot={level}"))
-    });
-    tracing_subscriber::fmt()
-        .with_env_filter(filter)
-        .with_ansi(development)
-        .init();
+    let telemetry = carrot::telemetry::init(development).await;
     if dotenv.is_err() {
         tracing::info!("no .env file, using the environment");
     }
-    match run().await {
+    let code = match run().await {
         Ok(()) => std::process::ExitCode::SUCCESS,
         Err(error) => {
             tracing::error!(%error, "cannot run");
             std::process::ExitCode::FAILURE
         }
-    }
+    };
+    telemetry.shutdown();
+    code
 }

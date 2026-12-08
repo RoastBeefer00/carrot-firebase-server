@@ -40,6 +40,7 @@ impl Anthropic {
         }
     }
 
+    #[tracing::instrument(name = "anthropic.messages", skip_all, fields(otel.kind = "client"))]
     async fn messages(&self, request: &Value) -> std::result::Result<Value, reqwest::Error> {
         let mut attempt = 0;
         loop {

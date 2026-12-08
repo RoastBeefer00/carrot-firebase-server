@@ -11,6 +11,9 @@ base64 = "0.22"
 dotenvy = "0.15"
 firestore = { version = "0.67", default-features = false, features = ["tls-webpki-roots", "auth-default-crypto"] }
 futures = "0.3"
+gcloud-observability = { version = "0.32", default-features = false, features = ["trace-api", "logs", "tls-webpki-roots", "auth-default-crypto"] }
+opentelemetry = "0.33"
+opentelemetry_sdk = "0.33"
 hypertext = { version = "0.12", features = ["htmx", "alpine", "axum"] }
 jiff = { version = "0.2", features = ["tzdb-bundle-always"] }
 multer = "3"
@@ -28,6 +31,7 @@ tokio = { version = "1", features = ["macros", "net", "rt-multi-thread", "signal
 tower = { version = "0.5", features = ["util"] }
 tower-http = { version = "0.6", features = ["catch-panic", "fs"] }
 tracing = "0.1"
+tracing-opentelemetry = "0.34"
 tracing-subscriber = { version = "0.3", features = ["env-filter"] }
 
 [dev-dependencies]
@@ -35,6 +39,7 @@ bytes = "1"
 http-body-util = "0.1"
 hyper = { version = "1", features = ["client", "http2", "server"] }
 hyper-util = { version = "0.1", features = ["tokio"] }
+opentelemetry_sdk = { version = "0.33", features = ["testing"] }
 
 [lints.rust]
 unsafe_code = "forbid"

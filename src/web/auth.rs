@@ -72,6 +72,7 @@ impl Google {
     }
 
     /// Exchanges the code for the signed-in user.
+    #[tracing::instrument(name = "google.sign_in", skip_all, fields(otel.kind = "client"))]
     async fn user(&self, code: &str) -> Result<User, (StatusCode, String)> {
         let failed = |message: &str| (StatusCode::INTERNAL_SERVER_ERROR, message.to_string());
         let client = reqwest::Client::new();

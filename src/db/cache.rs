@@ -85,10 +85,12 @@ impl RecipeCache {
         self.all().iter().find(|r| r.id == id).cloned()
     }
 
+    #[tracing::instrument(name = "search", skip_all, fields(by = "name"))]
     pub fn search_by_name(&self, query: &str, limit: usize) -> Vec<Recipe> {
         by_name(&self.all(), query, limit)
     }
 
+    #[tracing::instrument(name = "search", skip_all, fields(by = "ingredient"))]
     pub fn search_by_ingredient(&self, query: &str, limit: usize) -> Vec<Recipe> {
         by_ingredient(&self.all(), query, limit)
     }

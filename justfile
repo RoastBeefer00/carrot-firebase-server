@@ -53,6 +53,7 @@ verify:
     cargo build --release --bin carrot
     rust/port/signin-test.sh target/release/carrot
     rust/port/failure-test.sh
+    rust/port/trace-test.sh
 
 # Never let a local command reach the real database.
 _emulator-only:
