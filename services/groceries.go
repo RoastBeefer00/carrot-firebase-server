@@ -160,6 +160,12 @@ var (
 	parensRE       = regexp.MustCompile(`\([^)]*\)`)
 	trailerRE      = regexp.MustCompile(`(?i)\s*(?:\bto taste\b|\bfor (?:garnish|serving)\b|\boptional\b|\bdivided\b|\bas needed\b|\bif needed\b|\bsee notes?\b.*|\bfor frying\b|\b(?:plus|or) more\b.*)\s*$`)
 	// Commas inside a description rather than before a preparation.
+	// A number typed against the word after it, as in ".5olive oil" or "1ear corn".
+	gluedNumberRE = regexp.MustCompile(`(^|\s)(\d*\.?\d+)([A-Za-z]{3,})`)
+	// "or more" right after an amount, as in "1/2 tsp or more salt".
+	orMoreRE = regexp.MustCompile(`(?i)^or (?:more|so)\s+`)
+	// A second amount of the same thing, as in the "+ 2 tbsp" of "1/4 cup + 2 tbsp".
+	extraAmountRE      = regexp.MustCompile(`(?i)^(?:\+|plus)\s*(` + number + fractionPart + `)\s+(\S+)\s+`)
 	listedDescriptorRE = regexp.MustCompile(`(?i)\b(boneless|skinless|bone-in|skin-on|unsalted|salted|low-sodium|lean),\s*`)
 )
 
@@ -181,6 +187,7 @@ func parseIngredient(line string) []parsed {
 	// A trailing star marks a pantry staple in some recipes.
 	text = strings.TrimRight(text, "* ")
 	text = attachedUnitRE.ReplaceAllString(text, "$1 $2")
+	text = gluedNumberRE.ReplaceAllString(text, "$1$2 $3")
 
 	p := parsed{unit: unit{measure: counted}}
 	if m := amountRE.FindStringSubmatch(text); m != nil {
@@ -228,6 +235,22 @@ func parseIngredient(line string) []parsed {
 		text = rest
 	}
 
+	text = orMoreRE.ReplaceAllString(text, "")
+	// "1/4 cup + 2 tbsp flour" is two amounts of one thing, which add up.
+	var extras []parsed
+	for measured(p.unit) {
+		m := extraAmountRE.FindStringSubmatch(text)
+		if m == nil {
+			break
+		}
+		u, ok := lookupUnit(m[2])
+		if !ok || !measured(u) {
+			break
+		}
+		extras = append(extras, parsed{amount: ParseQuantity(m[1]), unit: u})
+		text = text[len(m[0]):]
+	}
+
 	name := cleanName(text)
 	if p.size == "" && p.unit.measure == counted {
 		// "2 garlic cloves" means the same as "2 cloves garlic". Other cloves are a spice.
@@ -250,7 +273,17 @@ func parseIngredient(line string) []parsed {
 			return []parsed{{unit: p.unit, name: "salt"}, {unit: p.unit, name: "pepper"}}
 		}
 	}
-	return []parsed{p}
+	result := []parsed{p}
+	for _, extra := range extras {
+		extra.name = name
+		result = append(result, extra)
+	}
+	return result
+}
+
+// measured units convert into each other, so amounts of them can be added.
+func measured(u unit) bool {
+	return u.measure == volume || u.measure == weight
 }
 
 func isUnit(token string) bool {
@@ -425,7 +458,8 @@ func (g GroceryItem) Format(multiplier float64) string {
 		case counted:
 			parts = append(parts, formatAmount(total))
 			// Only a bare count reads as a number of these: "3 eggs".
-			if len(g.amounts) == 1 {
+			// "peppers in adobo" ends with what they are in, not what's counted.
+			if len(g.amounts) == 1 && !strings.Contains(g.name, " in ") {
 				name = withLastWord(g.name, singularWord)
 				if total > 1 {
 					name = withLastWord(name, pluralWord)

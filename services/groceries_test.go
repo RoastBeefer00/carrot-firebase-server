@@ -111,6 +111,15 @@ func TestCombineIngredients(t *testing.T) {
 		{"spellings", []string{"1 tbsp chili garlic sauce", "1 tbsp chile garlic sauce", "1 cup veggie broth", "1 cup vegetable broth"}, []string{"2 tbsp chile garlic sauce", "2 cups vegetable broth"}},
 		{"salt and black pepper", []string{"salt and black pepper to taste"}, []string{"pepper", "salt"}},
 
+		// Second amounts, and other hand-typed shapes.
+		{"two amounts add", []string{"1/4 cup + 2 tbsp almonds", "1 cup almonds"}, []string{"1⅜ cups almonds"}},
+		{"plus", []string{".5 cup plus 1 tbsp flour"}, []string{"9 tbsp flour"}},
+		{"three amounts", []string{"1 tbsp + 1 tsp + 1 tsp oil"}, []string{"5 tsp oil"}},
+		{"second amount without a unit stays", []string{"1 tbsp + .5olive oil*"}, []string{"1 tbsp + .5 olive oil"}},
+		{"or more", []string{"0.5 tsp or more salt", "1 tsp salt"}, []string{"1½ tsp salt"}},
+		{"number against a word", []string{"1 .5olive oil", "1ear corn"}, []string{"1 ear corn", "1½ olive oils"}},
+		{"counted things in something", []string{"2 chipotle peppers in adobo"}, []string{"2 chipotle peppers in adobo"}},
+
 		{"blank lines", []string{"", "  "}, []string{}},
 	}
 	for _, tc := range cases {
