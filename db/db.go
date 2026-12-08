@@ -80,12 +80,6 @@ func GetStateFromId(uid string, c echo.Context) (services.State, error) {
 
 	doc, err := client.Collection("users").Doc(uid).Get(ctx)
 	if err != nil {
-		if doc.Exists() == false {
-			// err := UpdateState(new_state)
-			// if err != nil {
-			return state, err
-			// }
-		}
 		return state, err
 	}
 
