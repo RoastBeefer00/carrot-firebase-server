@@ -154,7 +154,7 @@ async fn serve(app: Arc<App>, request: Request) -> Response {
     let mut response = if request.method() == Method::OPTIONS {
         echo::preflight(&request, static_route)
     } else {
-        let mut response = if app.limiter.allow(&echo::real_ip(&request)) {
+        let mut response = if app.limiter.allow(&echo::client_address(&request)) {
             route(app, path, request).await
         } else {
             echo::message(StatusCode::TOO_MANY_REQUESTS, "rate limit exceeded")

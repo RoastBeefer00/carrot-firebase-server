@@ -130,25 +130,21 @@ pub(crate) fn preflight(request: &Request, static_route: bool) -> Response {
     response
 }
 
-/// Echo's `RealIP`: the first forwarded address, else the peer's.
-pub(crate) fn real_ip(request: &Request) -> String {
-    let header = |name: &str| {
-        request
-            .headers()
-            .get(name)
-            .and_then(|v| v.to_str().ok())
-            .filter(|v| !v.is_empty())
-    };
-    if let Some(forwarded) = header("x-forwarded-for") {
-        return forwarded
-            .split(',')
-            .next()
-            .unwrap_or_default()
-            .trim()
-            .into();
-    }
-    if let Some(real) = header("x-real-ip") {
-        return real.into();
+/// A visitor's identity for rate limiting: the last address in
+/// `X-Forwarded-For`, which the proxy in front added itself, or else the
+/// connection's. Anything earlier is whatever the visitor sent.
+pub(crate) fn client_address(request: &Request) -> String {
+    let forwarded = request
+        .headers()
+        .get_all("x-forwarded-for")
+        .iter()
+        .next_back()
+        .and_then(|line| line.to_str().ok())
+        .and_then(|line| line.rsplit(',').next())
+        .map(str::trim)
+        .filter(|address| !address.is_empty());
+    if let Some(address) = forwarded {
+        return address.into();
     }
     request
         .extensions()
@@ -329,11 +325,13 @@ mod tests {
     fn cookies_and_addresses() {
         let request = Request::builder()
             .header("cookie", "tz=UTC; userid=\"abc=\"; userid=second")
+            .header("x-forwarded-for", "1.2.3.4")
             .header("x-forwarded-for", "10.0.0.1, 10.0.0.2")
+            .header("x-real-ip", "6.6.6.6")
             .body(Body::empty())
             .expect("a request");
         assert_eq!(cookie(&request, "userid").as_deref(), Some("abc="));
         assert_eq!(cookie(&request, "missing"), None);
-        assert_eq!(real_ip(&request), "10.0.0.1");
+        assert_eq!(client_address(&request), "10.0.0.2");
     }
 }
