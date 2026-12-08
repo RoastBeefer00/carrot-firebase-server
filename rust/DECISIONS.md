@@ -149,3 +149,11 @@ Status: accepted (2026-12-08)
 Context: the ledger cannot prove this family complete (`error-path`: partial, 55 listed, 1 not listed)
 Decision: attested by a person, because The unscanned file is the browser script dist/app.js, kept unchanged.
 Consequences: `app lift` accepts the family as it is listed today; the attestation stops holding as soon as the ledger of the family changes, and a new one is then needed
+
+## ADR-020: Test on a separate Cloud Run service, then replace the live one
+Status: accepted (2026-12-08)
+Context: A no-traffic revision would pin the live service's traffic and let test settings leak into later deploys.
+Decision: Deploy Rust as `magenta-carrot-rust` for testing and benchmarks, with the live service's limits and secrets. When everything is done, Rust is deployed to the real `magenta-carrot` service.
+Consequences: The test service uses the real database. Remove it after the switch.
+
+Test services (2026-12-08): `magenta-carrot-rust` (us-west1, `REDIRECT_URL` pointing at itself) and `magenta-carrot-rust-central` (us-central1, to measure the distance to Firestore in `nam5`). Delete both after the switch.
