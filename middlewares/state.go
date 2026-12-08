@@ -3,6 +3,7 @@ package middlewares
 import (
 	"log"
 	"net/http"
+	"net/url"
 
 	"github.com/RoastBeefer00/carrot-firebase-server/db"
 	"github.com/RoastBeefer00/carrot-firebase-server/services"
@@ -12,6 +13,16 @@ import (
 // TimeZoneCookie holds the browser's time zone, set by dist/app.js, so "today"
 // and "this week" follow the user's clock rather than the server's.
 const TimeZoneCookie = "tz"
+
+// zoneName decodes the cookie's value: dist/app.js writes it URL-encoded, as in
+// "America%2FChicago". A value that can't be decoded names no zone.
+func zoneName(value string) string {
+	zone, err := url.PathUnescape(value)
+	if err != nil {
+		return ""
+	}
+	return zone
+}
 
 // Middleware that loads user state and adds it to the context, along with
 // today's date in the user's time zone.
@@ -25,7 +36,7 @@ func StateMiddleware(next echo.HandlerFunc) echo.HandlerFunc {
 
 		zone := ""
 		if cookie, err := c.Cookie(TimeZoneCookie); err == nil {
-			zone = cookie.Value
+			zone = zoneName(cookie.Value)
 		}
 		today := services.Today(zone)
 
