@@ -137,9 +137,12 @@ func main() {
 	}
 	e.Use(middleware.Recover())
 	e.Use(middleware.CORS())
-	e.Use(middleware.RateLimiter(middleware.NewRateLimiterMemoryStore(
-		rate.Limit(20),
-	)))
+	limiter := middleware.DefaultRateLimiterConfig
+	limiter.Store = middleware.NewRateLimiterMemoryStore(rate.Limit(20))
+	limiter.IdentifierExtractor = func(c echo.Context) (string, error) {
+		return middlewares.ClientAddress(c.Request()), nil
+	}
+	e.Use(middleware.RateLimiterWithConfig(limiter))
 
 	client, _, err := db.GetClient()
 	if err != nil {
