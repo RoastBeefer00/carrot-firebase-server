@@ -1,6 +1,6 @@
 # App replay
 
-Build: `/home/roastbeefer/projects/carrot-firebase-server/rust/web/target/release/carrot`
+Build: `rust/port/server.sh`
 
 Passed: 162/162
 

@@ -3,9 +3,8 @@ method = "POST"
 path = "/login"
 
 [response]
-status = 307
+status = 405
 optional_headers = []
 
 [response.headers]
-location = "/login"
-vary = "Origin"
+allow = "GET,HEAD"

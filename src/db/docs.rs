@@ -1,6 +1,7 @@
 //! Stored documents, with the field names and omissions Go's struct tags gave
 //! them.
 
+use crate::model::days::Day;
 use crate::model::state::{Recipe, State, User};
 use serde::{Deserialize, Serialize};
 
@@ -36,7 +37,7 @@ impl From<RecipeDoc> for Recipe {
             steps: d.steps.unwrap_or_default(),
             id: d.id,
             skip_groceries: d.skip_groceries,
-            day: d.day,
+            day: Day::stored(&d.day),
             favorite: false,
             in_week: false,
         }
@@ -53,7 +54,7 @@ impl From<&Recipe> for RecipeDoc {
             steps: null_if_empty(&r.steps),
             id: r.id.clone(),
             skip_groceries: r.skip_groceries,
-            day: r.day.clone(),
+            day: r.day.to_stored(),
         }
     }
 }

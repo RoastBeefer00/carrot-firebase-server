@@ -3,9 +3,8 @@ method = "GET"
 path = "/api/recipes/pick/x"
 
 [response]
-status = 307
+status = 405
 optional_headers = []
 
 [response.headers]
-location = "/login"
-vary = "Origin"
+allow = "POST"

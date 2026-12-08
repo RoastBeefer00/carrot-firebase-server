@@ -1,8 +1,8 @@
 {
   "schema": "rust-anything/app-cases@1",
-  "name": "original",
+  "name": "server",
   "run": [
-    "rust/port/original.sh"
+    "rust/port/server.sh"
   ],
   "normalizers": {
     "oauth-cookie": "oauthstate=[A-Za-z0-9_-]{43}=; Path=/oauth2/callback; Expires=\\w{3}, \\d{2} \\w{3} \\d{4} \\d{2}:\\d{2}:\\d{2} GMT",
@@ -141,13 +141,13 @@
     "input-108-get-groceries",
     "input-109-get-api",
     "input-110-post-api",
-    "input-111-get-api",
+    "input-111-post-api",
     "input-112-get-admin",
     "input-113-get-root",
     "input-114-post-api",
     "input-115-post-api",
     "input-116-post-api",
-    "input-117-get-api",
+    "input-117-post-api",
     "input-118-get-api",
     "input-119-get-nope",
     "input-120-get-api",

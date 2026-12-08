@@ -44,9 +44,52 @@ pub fn parse_day(day: &str) -> Option<Date> {
     .ok()
 }
 
-/// Whether `day` is a date, or empty for no day.
-pub fn valid_day(day: &str) -> bool {
-    day.is_empty() || parse_day(day).is_some()
+/// When a recipe is planned. Stored as text.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub enum Day {
+    #[default]
+    Unplanned,
+    On(Date),
+    /// Anything else found in old data, such as "Mon", until it is migrated.
+    Other(String),
+}
+
+impl Day {
+    /// A day a user may choose: a date, or empty for none.
+    pub fn parse(text: &str) -> Option<Self> {
+        match Self::stored(text) {
+            Day::Other(_) => None,
+            day => Some(day),
+        }
+    }
+
+    /// Whatever is in the database.
+    pub fn stored(text: &str) -> Self {
+        if text.is_empty() {
+            Day::Unplanned
+        } else {
+            parse_day(text).map_or_else(|| Day::Other(text.into()), Day::On)
+        }
+    }
+
+    pub fn to_stored(&self) -> String {
+        match self {
+            Day::Unplanned => String::new(),
+            Day::On(date) => date.to_string(),
+            Day::Other(text) => text.clone(),
+        }
+    }
+
+    pub fn date(&self) -> Option<Date> {
+        match self {
+            Day::On(date) => Some(*date),
+            _ => None,
+        }
+    }
+
+    pub fn is_unplanned(&self) -> bool {
+        *self == Day::Unplanned
+    }
 }
 
 /// The date now in the named zone, or in UTC when it is empty or unknown.
@@ -98,16 +141,16 @@ impl State {
     pub fn migrate_legacy_days(&mut self, monday: Date) -> bool {
         let mut changed = false;
         for r in &mut self.recipes {
-            let offset = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+            let Day::Other(name) = &r.day else {
+                continue;
+            };
+            let weekday = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
                 .iter()
-                .position(|name| *name == r.day);
-            if let Some(offset) = offset {
-                r.day = add_days(monday, offset as i64).to_string();
-                changed = true;
-            } else if !valid_day(&r.day) {
-                r.day.clear();
-                changed = true;
-            }
+                .position(|day| day == name);
+            r.day = weekday.map_or(Day::Unplanned, |offset| {
+                Day::On(add_days(monday, offset as i64))
+            });
+            changed = true;
         }
         changed
     }
@@ -117,7 +160,8 @@ impl State {
 pub fn by_day(recipes: &[Recipe]) -> Vec<Recipe> {
     let mut sorted = recipes.to_vec();
     // Dates in the stored form sort as strings.
-    sorted.sort_by(|a, b| (a.day.is_empty(), &a.day).cmp(&(b.day.is_empty(), &b.day)));
+    let key = |r: &Recipe| (r.day.is_unplanned(), r.day.to_stored());
+    sorted.sort_by_key(key);
     sorted
 }
 
@@ -134,7 +178,7 @@ mod tests {
             recipes: days
                 .iter()
                 .map(|d| Recipe {
-                    day: (*d).into(),
+                    day: Day::stored(d),
                     ..Recipe::default()
                 })
                 .collect(),
@@ -142,8 +186,8 @@ mod tests {
         }
     }
 
-    fn days(recipes: &[Recipe]) -> Vec<&str> {
-        recipes.iter().map(|r| r.day.as_str()).collect()
+    fn days(recipes: &[Recipe]) -> Vec<String> {
+        recipes.iter().map(|r| r.day.to_stored()).collect()
     }
 
     #[test]
@@ -183,15 +227,16 @@ mod tests {
     }
 
     #[test]
-    fn only_dates_and_empty_are_valid() {
+    fn only_dates_and_empty_can_be_chosen() {
         for (value, ok) in [
             ("", true),
             ("2026-11-09", true),
             ("Mon", false),
             ("2026-13-01", false),
         ] {
-            assert_eq!(valid_day(value), ok, "{value}");
+            assert_eq!(Day::parse(value).is_some(), ok, "{value}");
         }
+        assert_eq!(Day::stored("Mon").to_stored(), "Mon");
     }
 
     #[test]

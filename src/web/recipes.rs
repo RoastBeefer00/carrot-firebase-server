@@ -4,7 +4,6 @@ use axum::extract::Path;
 use axum::http::StatusCode;
 use axum::response::Response;
 use rand::seq::{IndexedRandom, SliceRandom};
-use serde::Serialize;
 
 use crate::model::state::{Recipe, State};
 use crate::views::{self, List, View, recipes_url};
@@ -54,55 +53,11 @@ async fn unlisted_ids(user: &CurrentUser, state: &State) -> Result<Vec<String>> 
     Ok(ids)
 }
 
-/// A recipe as the JSON listing names its fields.
-#[derive(Serialize)]
-#[serde(rename_all = "PascalCase")]
-struct RecipeJson<'a> {
-    name: &'a str,
-    time: &'a str,
-    ingredients: Option<&'a [String]>,
-    steps: Option<&'a [String]>,
-    id: &'a str,
-    favorite: bool,
-    skip_groceries: bool,
-    day: &'a str,
-    in_week: bool,
-}
-
-pub(crate) async fn all(user: CurrentUser) -> Result<Response> {
-    let recipes = user.app.cache.all();
-    let list = |l: &'_ [String]| (!l.is_empty()).then_some(());
-    let json: Vec<RecipeJson> = recipes
-        .iter()
-        .map(|r| RecipeJson {
-            name: &r.name,
-            time: &r.time,
-            ingredients: list(&r.ingredients).map(|()| r.ingredients.as_slice()),
-            steps: list(&r.steps).map(|()| r.steps.as_slice()),
-            id: &r.id,
-            favorite: r.favorite,
-            skip_groceries: r.skip_groceries,
-            day: &r.day,
-            in_week: r.in_week,
-        })
-        .collect();
-    let body = serde_json::to_string(&json).map_err(Error::internal)?;
-    // These are also escaped, as the app's clients have always had them.
-    Ok(http::json(
-        StatusCode::OK,
-        body.replace('<', "\\u003c")
-            .replace('>', "\\u003e")
-            .replace('&', "\\u0026")
-            .replace('\u{2028}', "\\u2028")
-            .replace('\u{2029}', "\\u2029"),
-    ))
-}
-
-fn matching(user: &CurrentUser, filter: &str, query: &str) -> Vec<Recipe> {
+fn matching(user: &CurrentUser, filter: &str, query: &str, limit: usize) -> Vec<Recipe> {
     if filter == "ingredients" {
-        user.app.cache.search_by_ingredient(query)
+        user.app.cache.search_by_ingredient(query, limit)
     } else {
-        user.app.cache.search_by_name(query)
+        user.app.cache.search_by_name(query, limit)
     }
 }
 
@@ -114,7 +69,7 @@ pub(crate) async fn search(user: CurrentUser, input: Input) -> Result {
     if query.is_empty() {
         return Ok(respond(&user, &user.state, &ctx, ""));
     }
-    let found = matching(&user, filter, query);
+    let found = matching(&user, filter, query, usize::MAX);
     if found.is_empty() {
         let toast = format!("No recipes match “{query}”");
         return Ok(respond(&user, &user.state, &ctx, &toast));
@@ -124,12 +79,11 @@ pub(crate) async fn search(user: CurrentUser, input: Input) -> Result {
 
 pub(crate) async fn typeahead(user: CurrentUser, input: Input) -> Page {
     let query = input.query.get("search").trim();
-    let mut found = if query.is_empty() {
+    let found = if query.is_empty() {
         Vec::new()
     } else {
-        matching(&user, input.query.get("filter"), query)
+        matching(&user, input.query.get("filter"), query, 6)
     };
-    found.truncate(6);
     Page::new(views::typeahead(&found))
 }
 

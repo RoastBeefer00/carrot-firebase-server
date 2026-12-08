@@ -8,6 +8,3 @@ Cookie = "userid=AAAAAAAAAAAAAAAAT_5gvUco6shRNhhbGR4vXbgEO3KwVgLSEw=="
 [response]
 status = 404
 optional_headers = []
-
-[response.headers]
-vary = "Origin"

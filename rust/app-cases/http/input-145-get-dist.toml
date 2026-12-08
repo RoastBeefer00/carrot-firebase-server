@@ -3,9 +3,5 @@ method = "GET"
 path = "/dist"
 
 [response]
-status = 301
+status = 404
 optional_headers = []
-
-[response.headers]
-location = "/dist/"
-vary = "Origin"

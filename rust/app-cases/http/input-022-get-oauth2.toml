@@ -12,4 +12,3 @@ optional_headers = []
 [response.headers]
 content-type = "application/json; charset=UTF-8"
 set-cookie = "oauthstate=; Path=/oauth2/callback; Expires=Thu, 01 Jan 1970 00:00:00 GMT; HttpOnly"
-vary = "Origin"

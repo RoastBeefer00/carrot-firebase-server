@@ -1,20 +1,22 @@
-//! Port of `views/index.templ`, `plan.templ`, `groceries.templ`, `admin.templ`,
-//! `typeahead.templ` and `spinner.templ`.
+//! Templates: formerly `views/index.templ`, `plan.templ`, `groceries.templ`, `admin.templ`,
+//! `typeahead.templ`.
 
 use crate::model::state::Recipe;
 use crate::text::GroceryItem;
 use hypertext::{Raw, prelude::*};
 use serde_json::json;
 
+use crate::model::days::Day;
+
 use crate::views::data::{
-    List, PlanData, Shell, View, Week, asset, date_long, day_short, elsewhere, go_json, iso,
-    plan_summary, plural, recipes_on, recipes_url, vals, weekday_long, weekday_short,
+    List, PlanData, Shell, View, Week, asset, date_long, day_short, elsewhere, iso, plan_summary,
+    plural, recipes_on, recipes_url, vals, weekday_long, weekday_short,
 };
 use crate::views::shell::{
     favorite_button, grocery_toggle, icon, random_button, search_box, shell, typeahead_list,
     view_ctx, week_nav,
 };
-use crate::views::{attr, classes, hypertext_elements, lit, text};
+use crate::views::{classes, hypertext_elements};
 
 /// The inline script of the document, exactly as the original has it.
 const SCRIPT: &str = include_str!("page.js");
@@ -24,20 +26,18 @@ const FONTS: &str =
 /// The document around a page.
 pub fn index<'a>(page: impl Renderable + 'a) -> impl Renderable + 'a {
     rsx! {
-        // XSS SAFETY: constants of this crate.
-        (Raw::dangerously_create("<!doctype html>"))
+        <!DOCTYPE html>
         <html lang="en" class="mocha">
             <head>
                 <meta charset="UTF-8">
                 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-                // XSS SAFETY: a constant; its JSON value needs single quotes.
-                (Raw::dangerously_create(r#"<meta name="htmx-config" content='{"historyCacheSize":0,"refreshOnHistoryMiss":true}'>"#))
+                <meta name="htmx-config" content=r#"{"historyCacheSize":0,"refreshOnHistoryMiss":true}"#>
                 <link rel="preconnect" href="https://fonts.googleapis.com">
                 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-                <link href=(lit(FONTS)) rel="stylesheet">
-                <link rel="stylesheet" href=(attr(asset("/dist/tailwind.css")))>
-                <link rel="icon" href=(attr(asset("/dist/favicon.ico")))>
-                <script defer src=(attr(asset("/dist/app.js")))></script>
+                <link href=(FONTS) rel="stylesheet">
+                <link rel="stylesheet" href=(asset("/dist/tailwind.css"))>
+                <link rel="icon" href=(asset("/dist/favicon.ico"))>
+                <script defer src=(asset("/dist/app.js"))></script>
                 <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.15.12/dist/cdn.min.js"></script>
                 <script src="https://cdn.jsdelivr.net/npm/htmx.org@2.0.10/dist/htmx.min.js"></script>
                 // XSS SAFETY: a file of this crate.
@@ -55,7 +55,7 @@ pub fn index<'a>(page: impl Renderable + 'a) -> impl Renderable + 'a {
 /// One week by date, and a tray of recipes without a date.
 pub fn plan_page<'a>(s: &'a Shell, d: &'a PlanData) -> impl Renderable + 'a {
     let others = elsewhere(&d.recipes, d.week);
-    let unplanned = recipes_on(&d.recipes, "").count();
+    let unplanned = recipes_on(&d.recipes, &Day::Unplanned).count();
     shell(
         s,
         rsx! {
@@ -64,10 +64,10 @@ pub fn plan_page<'a>(s: &'a Shell, d: &'a PlanData) -> impl Renderable + 'a {
                 <div class="flex flex-wrap items-end justify-between gap-3">
                     <div>
                         <div class="flex items-center gap-2">
-                            <h1 class="text-2xl font-semibold tracking-tight text-text">(text(d.week.label()))</h1>
+                            <h1 class="text-2xl font-semibold tracking-tight text-text">(d.week.label())</h1>
                             (week_nav(View::Plan, None, "", d.week))
                         </div>
-                        <p class="text-sm text-subtext0 tabular-nums">(text(plan_summary(d)))</p>
+                        <p class="text-sm text-subtext0 tabular-nums">(plan_summary(d))</p>
                     </div>
                     <div class="flex flex-wrap gap-2 flex-1 basis-[300px] min-w-0 max-w-[640px]">(search_box()) (random_button())</div>
                 </div>
@@ -84,10 +84,10 @@ pub fn plan_page<'a>(s: &'a Shell, d: &'a PlanData) -> impl Renderable + 'a {
                                 <span class="plan-day-date">(day.day())</span>
                             </h2>
                             <div class="plan-day-items" data-items>
-                                @for r in recipes_on(&d.recipes, &iso(day)) {
+                                @for r in recipes_on(&d.recipes, &Day::On(day)) {
                                     (plan_tile(r, d.week))
                                 }
-                                <p class=(classes("plan-empty", &[("hidden", d.recipes.iter().any(|r| r.day == iso(day)))])) data-empty>"Nothing planned"</p>
+                                <p class=(classes("plan-empty", &[("hidden", d.recipes.iter().any(|r| r.day == Day::On(day)))])) data-empty>"Nothing planned"</p>
                             </div>
                         </section>
                     }
@@ -95,7 +95,7 @@ pub fn plan_page<'a>(s: &'a Shell, d: &'a PlanData) -> impl Renderable + 'a {
                 <section class="plan-tray" data-drop="">
                     <h2 class="label">"Not planned yet · " (unplanned)</h2>
                     <div class="plan-tray-items" data-items>
-                        @for r in recipes_on(&d.recipes, "") {
+                        @for r in recipes_on(&d.recipes, &Day::Unplanned) {
                             (plan_tile(r, d.week))
                         }
                     </div>
@@ -122,18 +122,18 @@ pub fn plan_page<'a>(s: &'a Shell, d: &'a PlanData) -> impl Renderable + 'a {
 fn plan_tile(r: &Recipe, w: Week) -> impl Renderable + '_ {
     let url = recipes_url(List::Week, &r.id, &w.param());
     rsx! {
-        <div class=(classes("plan-tile", &[("is-off", r.skip_groceries)])) data-drag=(attr(&r.id))>
+        <div class=(classes("plan-tile", &[("is-off", r.skip_groceries)])) data-drag=(&r.id)>
             <span class="grip" data-grip title="Drag to another day">(icon("grip", 18))</span>
             " "
-            <a class="plan-tile-main" href=(attr(&url))>
-                <span class="plan-tile-name">(text(&r.name))</span>
+            <a class="plan-tile-main" href=(&url)>
+                <span class="plan-tile-name">(&r.name)</span>
                 " "
                 <span class="text-subtext0 text-xs">
-                    @if !r.day.is_empty() && !w.contains(&r.day) {
-                        <span class="text-lavender">(text(day_short(&r.day)))</span>
+                    @if !r.day.is_unplanned() && !w.contains(&r.day) {
+                        <span class="text-lavender">(day_short(&r.day))</span>
                         " · "
                     }
-                    (text(&r.time))
+                    (&r.time)
                     " "
                     @if r.skip_groceries {
                         "· no groceries"
@@ -144,7 +144,7 @@ fn plan_tile(r: &Recipe, w: Week) -> impl Renderable + '_ {
             // Every tile has the day buttons and only the tray shows them.
             <div class="plan-quick" aria-label="Plan for">
                 @for day in w.days() {
-                    <button type="button" hx-post=(attr(format!("/api/plan/day/{}", r.id))) hx-vals=(attr(vals(&[("day", &iso(day))]))) title=(date_long(day))>
+                    <button type="button" hx-post=(format!("/api/plan/day/{}", r.id)) hx-vals=(vals(&[("day", &iso(day))])) title=(date_long(day))>
                         (weekday_short(day))
                         " "
                         <span class="tabular-nums">(day.day())</span>
@@ -182,7 +182,7 @@ fn grocery_list(items: &[GroceryItem], meals: usize) -> impl Renderable + '_ {
             <div class="flex items-start justify-between gap-3">
                 <div>
                     <h2 class="text-xl font-semibold text-text">"Grocery list"</h2>
-                    <p class="text-sm text-subtext0">(text(&summary))</p>
+                    <p class="text-sm text-subtext0">(&summary)</p>
                 </div>
                 <div class="seg" role="group" aria-label="Batch size">
                     <button type="button" x-on:click="doubled = false" x-bind:class="{ 'is-on': !doubled }" class="is-on">"2×"</button>
@@ -200,11 +200,11 @@ fn grocery_list(items: &[GroceryItem], meals: usize) -> impl Renderable + '_ {
                     @for item in items {
                         <li>
                             <label class="flex items-start gap-3 py-2.5 border-b border-surface0 cursor-pointer text-text has-checked:text-overlay0 has-checked:line-through">
-                                <input type="checkbox" data-key=(attr(item.format(1.0))) x-bind:checked="isChecked($el.dataset.key)" x-on:change="toggle($el.dataset.key)" class="mt-1 size-[18px] accent-lavender shrink-0">
+                                <input type="checkbox" data-key=(item.format(1.0)) x-bind:checked="isChecked($el.dataset.key)" x-on:change="toggle($el.dataset.key)" class="mt-1 size-[18px] accent-lavender shrink-0">
                                 " "
-                                <span x-show="!doubled">(text(item.format(1.0)))</span>
+                                <span x-show="!doubled">(item.format(1.0))</span>
                                 " "
-                                <span x-show="doubled" x-cloak>(text(item.format(2.0)))</span>
+                                <span x-show="doubled" x-cloak>(item.format(2.0))</span>
                             </label>
                         </li>
                     }
@@ -281,22 +281,22 @@ pub fn add_recipe_form(r: &Recipe) -> impl Renderable + '_ {
     };
     let data = format!(
         "{{ ingredients: {}, steps: {} }}",
-        go_json(&or_blank(&r.ingredients)),
-        go_json(&or_blank(&r.steps))
+        or_blank(&r.ingredients),
+        or_blank(&r.steps)
     );
     rsx! {
-        <div id="add-recipe-form" x-data=(attr(&data))>
-            <form class="flex flex-col gap-2" hx-get="/api/recipes/add" hx-target="#admin-panel" hx-swap="outerHTML" hx-validate="true">
+        <div id="add-recipe-form" x-data=(&data)>
+            <form class="flex flex-col gap-2" hx-post="/api/recipes/add" hx-target="#admin-panel" hx-swap="outerHTML" hx-validate="true">
                 <label class="flex flex-col gap-1">
                     <span class="text-xs font-medium text-subtext0">"Name"</span>
                     " "
-                    <input type="text" name="name" placeholder="Recipe name" class="bg-surface1 text-text text-sm rounded-lg px-3 py-2 border border-surface2 focus:border-lavender focus:ring-1 focus:ring-lavender outline-none" value=(attr(&r.name)) required>
+                    <input type="text" name="name" placeholder="Recipe name" class="bg-surface1 text-text text-sm rounded-lg px-3 py-2 border border-surface2 focus:border-lavender focus:ring-1 focus:ring-lavender outline-none" value=(&r.name) required>
                 </label>
                 " "
                 <label class="flex flex-col gap-1">
                     <span class="text-xs font-medium text-subtext0">"Time"</span>
                     " "
-                    <input type="text" name="time" placeholder="e.g. 30 min" class="bg-surface1 text-text text-sm rounded-lg px-3 py-2 border border-surface2 focus:border-lavender focus:ring-1 focus:ring-lavender outline-none" value=(attr(&r.time)) required>
+                    <input type="text" name="time" placeholder="e.g. 30 min" class="bg-surface1 text-text text-sm rounded-lg px-3 py-2 border border-surface2 focus:border-lavender focus:ring-1 focus:ring-lavender outline-none" value=(&r.time) required>
                 </label>
                 <div class="flex flex-col gap-1">
                     <span class="text-xs font-medium text-subtext0">"Ingredients"</span>
@@ -306,7 +306,7 @@ pub fn add_recipe_form(r: &Recipe) -> impl Renderable + '_ {
                             " "
                             <button type="button" x-on:click="ingredients.splice(i + 1, 0, '')" class="px-3 py-2 rounded-lg bg-green text-crust text-sm font-medium hover:opacity-90 active:scale-[0.98] transition-all hover:cursor-pointer">"+"</button>
                             " "
-                            <button type="button" x-on:click=(lit("ingredients.length > 1 && ingredients.splice(i, 1)")) class="px-3 py-2 rounded-lg bg-red text-crust text-sm font-medium hover:opacity-90 active:scale-[0.98] transition-all hover:cursor-pointer">"-"</button>
+                            <button type="button" x-on:click=("ingredients.length > 1 && ingredients.splice(i, 1)") class="px-3 py-2 rounded-lg bg-red text-crust text-sm font-medium hover:opacity-90 active:scale-[0.98] transition-all hover:cursor-pointer">"-"</button>
                         </div>
                     </template>
                 </div>
@@ -318,7 +318,7 @@ pub fn add_recipe_form(r: &Recipe) -> impl Renderable + '_ {
                             <div class="flex flex-col gap-1.5">
                                 <button type="button" x-on:click="steps.splice(i + 1, 0, '')" class="px-3 py-2 rounded-lg bg-green text-crust text-sm font-medium hover:opacity-90 active:scale-[0.98] transition-all hover:cursor-pointer">"+"</button>
                                 " "
-                                <button type="button" x-on:click=(lit("steps.length > 1 && steps.splice(i, 1)")) class="px-3 py-2 rounded-lg bg-red text-crust text-sm font-medium hover:opacity-90 active:scale-[0.98] transition-all hover:cursor-pointer">"-"</button>
+                                <button type="button" x-on:click=("steps.length > 1 && steps.splice(i, 1)") class="px-3 py-2 rounded-lg bg-red text-crust text-sm font-medium hover:opacity-90 active:scale-[0.98] transition-all hover:cursor-pointer">"-"</button>
                             </div>
                         </div>
                     </template>
@@ -331,14 +331,4 @@ pub fn add_recipe_form(r: &Recipe) -> impl Renderable + '_ {
 
 pub fn admin_page(s: &Shell) -> impl Renderable + '_ {
     shell(s, admin_panel())
-}
-
-pub fn loading_spinner(size: &str) -> impl Renderable + '_ {
-    rsx! {
-        <svg class="button-spinner htmx-indicator" width=(attr(size)) height=(attr(size)) viewBox="0 0 24 24">
-            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" fill="none"></circle>
-            " "
-            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-        </svg>
-    }
 }

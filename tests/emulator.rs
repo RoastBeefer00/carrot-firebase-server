@@ -66,7 +66,10 @@ async fn reads_adds_and_hears_about_recipes() {
         tokio::time::sleep(Duration::from_millis(100)).await;
     }
     assert_eq!(
-        cache.search_by_name("zebra").first().map(|r| r.id.clone()),
+        cache
+            .search_by_name("zebra", 6)
+            .first()
+            .map(|r| r.id.clone()),
         Some(id)
     );
 

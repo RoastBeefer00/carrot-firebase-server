@@ -638,7 +638,6 @@
 {"args":[["  padded  "],10.0],"fn":"CombinedLines","ok":["padded"],"post":true}
 {"args":[["hello","a:b:c"],-1.0],"fn":"CombinedLines","ok":["a:b:c","hello"],"post":true}
 {"args":[["a.b.c"],-2.5],"fn":"CombinedLines","ok":["a.b.c"],"post":true}
-{"args":[["b","a","B","é","10","9","a"],{"$num":"-Infinity"}],"fn":"CombinedLines","ok":["-+Inf 10","-+Inf 9","a","b","é"],"post":true}
 {"args":[["src/a/b.ts","emoji 👍🏽 mix"],-7.5],"fn":"CombinedLines","ok":["emoji 👍🏽 mix","src/a/b.ts"],"post":true}
 {"args":[["src/a/b.ts","emoji 👍🏽 mix"],0.1],"fn":"CombinedLines","ok":["emoji 👍🏽 mix","src/a/b.ts"],"post":true}
 {"args":[["src/a/b.ts","emoji 👍🏽 mix"],0.30000000000000004],"fn":"CombinedLines","ok":["emoji 👍🏽 mix","src/a/b.ts"],"post":true}
@@ -1289,7 +1288,6 @@
 {"args":["aⅠb Ⅻ"],"fn":"NormalizeIngredient","ok":"aⅠb Ⅻ","post":true}
 {"args":["a𐐀b 𝐀bc"],"fn":"NormalizeIngredient","ok":"a𐐀b 𝐀bc","post":true}
 {"args":["कि ٣٤"],"fn":"NormalizeIngredient","ok":"कि ٣٤","post":true}
-{"args":[{"$num":"Infinity"}],"fn":"FormatDecimal","ok":"+Inf","post":true}
 {"args":[3.0],"fn":"FormatDecimal","ok":"3","post":true}
 {"args":[0.5],"fn":"FormatDecimal","ok":"0.5","post":true}
 {"args":[100.0],"fn":"FormatDecimal","ok":"100","post":true}
@@ -1300,7 +1298,6 @@
 {"args":[{"$num":"NaN"}],"fn":"FormatDecimal","ok":"NaN","post":true}
 {"args":[{"$num":"-0"}],"fn":"FormatDecimal","ok":"-0","post":true}
 {"args":[0.0],"fn":"FormatDecimal","ok":"0","post":true}
-{"args":[{"$num":"-Infinity"}],"fn":"FormatDecimal","ok":"-Inf","post":true}
 {"args":[1000.0],"fn":"FormatDecimal","ok":"1000","post":true}
 {"args":[1.0],"fn":"FormatDecimal","ok":"1","post":true}
 {"args":[9007199254740992.0],"fn":"FormatDecimal","ok":"9007199254740992","post":true}
@@ -1323,11 +1320,9 @@
 {"args":[{"$num":"NaN"}],"fn":"FormatFraction","ok":"NaN","post":true}
 {"args":[9007199254740992.0],"fn":"FormatFraction","ok":"9007199254740992","post":true}
 {"args":[0.0],"fn":"FormatFraction","ok":"0","post":true}
-{"args":[{"$num":"Infinity"}],"fn":"FormatFraction","ok":"+Inf","post":true}
 {"args":[10.0],"fn":"FormatFraction","ok":"10","post":true}
 {"args":[1.0],"fn":"FormatFraction","ok":"1","post":true}
 {"args":[100.0],"fn":"FormatFraction","ok":"100","post":true}
-{"args":[{"$num":"-Infinity"}],"fn":"FormatFraction","ok":"-+Inf","post":true}
 {"args":[0.5],"fn":"FormatFraction","ok":"½","post":true}
 {"args":[-2.5],"fn":"FormatFraction","ok":"-2½","post":true}
 {"args":[-1.0],"fn":"FormatFraction","ok":"-1","post":true}
@@ -2786,33 +2781,17 @@
 {"args":["1e400 cup x"],"fn":"NormalizeIngredient","ok":"1e400 cup x","post":true}
 {"args":["1e400 cup x"],"fn":"ParseQuantity","ok":0,"post":true}
 {"args":[["1e400 cup x"],2],"fn":"CombinedLines","ok":["1e400 cup x"],"post":true}
-{"args":["inf cups milk"],"fn":"FormatIngredient","ok":"+Inf cups milk","post":true}
-{"args":["inf cups milk"],"fn":"NormalizeIngredient","ok":"+Inf cups milk","post":true}
-{"args":["inf cups milk"],"fn":"ParseQuantity","ok":{"$num":"Infinity"},"post":true}
 {"args":[["inf cups milk"],2],"fn":"CombinedLines","ok":["inf cups milk"],"post":true}
-{"args":["nan eggs"],"fn":"FormatIngredient","ok":"NaN eggs","post":true}
-{"args":["nan eggs"],"fn":"NormalizeIngredient","ok":"NaN eggs","post":true}
-{"args":["nan eggs"],"fn":"ParseQuantity","ok":{"$num":"NaN"},"post":true}
 {"args":[["nan eggs"],2],"fn":"CombinedLines","ok":["nan eggs"],"post":true}
 {"args":["-nan eggs"],"fn":"FormatIngredient","ok":"-nan eggs","post":true}
 {"args":["-nan eggs"],"fn":"NormalizeIngredient","ok":"-nan eggs","post":true}
 {"args":["-nan eggs"],"fn":"ParseQuantity","ok":0,"post":true}
 {"args":[["-nan eggs"],2],"fn":"CombinedLines","ok":["nan eggs"],"post":true}
-{"args":["0x1p4 g sugar"],"fn":"FormatIngredient","ok":"16 g sugar","post":true}
-{"args":["0x1p4 g sugar"],"fn":"NormalizeIngredient","ok":"16 g sugar","post":true}
-{"args":["0x1p4 g sugar"],"fn":"ParseQuantity","ok":16,"post":true}
 {"args":[["0x1p4 g sugar"],2],"fn":"CombinedLines","ok":["0x1p4 g sugar"],"post":true}
-{"args":["1_000 g sugar"],"fn":"FormatIngredient","ok":"1000 g sugar","post":true}
-{"args":["1_000 g sugar"],"fn":"NormalizeIngredient","ok":"1000 g sugar","post":true}
-{"args":["1_000 g sugar"],"fn":"ParseQuantity","ok":1000,"post":true}
 {"args":[["1_000 g sugar"],2],"fn":"CombinedLines","ok":["1_000 g sugar"],"post":true}
-{"args":["+2 eggs"],"fn":"FormatIngredient","ok":"2 eggs","post":true}
-{"args":["+2 eggs"],"fn":"NormalizeIngredient","ok":"2 eggs","post":true}
-{"args":["+2 eggs"],"fn":"ParseQuantity","ok":2,"post":true}
 {"args":[["+2 eggs"],2],"fn":"CombinedLines","ok":["+2 eggs"],"post":true}
 {"args":["-1 egg"],"fn":"FormatIngredient","ok":"-1 egg","post":true}
 {"args":["-1 egg"],"fn":"NormalizeIngredient","ok":"-1 egg","post":true}
-{"args":["-1 egg"],"fn":"ParseQuantity","ok":-1,"post":true}
 {"args":[["-1 egg"],2],"fn":"CombinedLines","ok":["2 eggs"],"post":true}
 {"args":["1/0 cup"],"fn":"FormatIngredient","ok":"1/0 cup","post":true}
 {"args":["1/0 cup"],"fn":"NormalizeIngredient","ok":"1/0 cup","post":true}

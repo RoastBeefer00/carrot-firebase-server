@@ -1,10 +1,10 @@
-//! Port of `views/shell.templ`, `views/icons.templ` and `views/controls.templ`.
+//! Templates: formerly `views/shell.templ`, `views/icons.templ` and `views/controls.templ`.
 
 use crate::model::state::Recipe;
 use hypertext::prelude::*;
 
 use crate::views::data::{List, Shell, View, Week, plan_url, recipes_url, vals};
-use crate::views::{attr, classes, hypertext_elements, lit, text};
+use crate::views::{classes, hypertext_elements};
 
 fn icon_path(name: &str) -> &'static str {
     match name {
@@ -58,7 +58,7 @@ pub(crate) fn icon(name: &'static str, size: u32) -> impl Renderable {
     };
     rsx! {
         <svg xmlns="http://www.w3.org/2000/svg" width=(size) height=(size) viewBox="0 0 24 24" aria-hidden="true" class="shrink-0">
-            <path fill="currentColor" d=(lit(icon_path(base)))></path>
+            <path fill="currentColor" d=(icon_path(base))></path>
             " "
             @if off {
                 <path stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M3 3l18 18"></path>
@@ -87,7 +87,7 @@ pub(crate) fn shell<'a>(s: &'a Shell, children: impl Renderable + 'a) -> impl Re
                         <a href="/admin" class="px-2.5 py-1 text-xs font-semibold rounded-lg text-crust bg-green hover:opacity-90">"Admin"</a>
                         " "
                     }
-                    <span class="text-subtext0 text-sm font-medium truncate max-w-[9rem]">(text(&s.user.display_name))</span>
+                    <span class="text-subtext0 text-sm font-medium truncate max-w-[9rem]">(&s.user.display_name)</span>
                 </div>
             </div>
         </header>
@@ -98,7 +98,7 @@ pub(crate) fn shell<'a>(s: &'a Shell, children: impl Renderable + 'a) -> impl Re
             (bottom_tab("/groceries", "Groceries", "cart", s.active == Some(View::Groceries), s.grocery_count))
         </nav>
         @if !s.toast.is_empty() {
-            <div class="toast" role="status">(text(&s.toast))</div>
+            <div class="toast" role="status">(&s.toast)</div>
         }
     }
 }
@@ -149,11 +149,11 @@ pub(crate) fn view_ctx(
         <div id="view-ctx" hidden>
             <input type="hidden" name="view" value=(view.as_str())>
             " "
-            <input type="hidden" name="sel" value=(attr(sel))>
+            <input type="hidden" name="sel" value=(sel)>
             " "
             <input type="hidden" name="list" value=(list.map_or("", List::as_str))>
             " "
-            <input type="hidden" name="week" value=(attr(&week))>
+            <input type="hidden" name="week" value=(&week)>
         </div>
     }
 }
@@ -170,7 +170,7 @@ pub(crate) fn week_nav(
             (week_step(view, list, sel, week.shifted(-1), "left", "Previous week"))
             (week_step(view, list, sel, week.shifted(1), "right", "Next week"))
             @if !week.param().is_empty() {
-                <button type="button" hx-get="/api/view" hx-vals=(attr(week_vals(view, list, sel, ""))) hx-push-url=(attr(week_url(view, list, sel, ""))) class="ml-1 h-8 px-3 rounded-lg text-sm font-semibold text-lavender hover:bg-lavender/12">"Today"</button>
+                <button type="button" hx-get="/api/view" hx-vals=(week_vals(view, list, sel, "")) hx-push-url=(week_url(view, list, sel, "")) class="ml-1 h-8 px-3 rounded-lg text-sm font-semibold text-lavender hover:bg-lavender/12">"Today"</button>
             }
         </div>
     }
@@ -186,7 +186,7 @@ fn week_step<'a>(
 ) -> impl Renderable + 'a {
     let param = week.param();
     rsx! {
-        <button type="button" hx-get="/api/view" hx-vals=(attr(week_vals(view, list, sel, &param))) hx-push-url=(attr(week_url(view, list, sel, &param))) aria-label=(label) title=(label) class="icon-btn w-9! h-9!">
+        <button type="button" hx-get="/api/view" hx-vals=(week_vals(view, list, sel, &param)) hx-push-url=(week_url(view, list, sel, &param)) aria-label=(label) title=(label) class="icon-btn w-9! h-9!">
             (icon(name, 22))
         </button>
     }
@@ -236,10 +236,10 @@ pub(crate) fn typeahead_list(recipes: &[Recipe]) -> impl Renderable + '_ {
                 <ul class="absolute left-0 right-0 top-12 z-40 bg-surface0 border border-surface1 rounded-xl shadow-2xl overflow-hidden p-1">
                     @for r in recipes {
                         <li>
-                            <button type="button" hx-post=(attr(format!("/api/recipes/pick/{}", r.id))) class="w-full flex items-center justify-between gap-3 px-3 py-2.5 text-left rounded-lg hover:bg-surface1 active:bg-surface2 transition-colors">
-                                <span class="text-text text-sm truncate">(text(&r.name))</span>
+                            <button type="button" hx-post=(format!("/api/recipes/pick/{}", r.id)) class="w-full flex items-center justify-between gap-3 px-3 py-2.5 text-left rounded-lg hover:bg-surface1 active:bg-surface2 transition-colors">
+                                <span class="text-text text-sm truncate">(&r.name)</span>
                                 " "
-                                <span class="text-subtext0 text-xs shrink-0">(text(&r.time))</span>
+                                <span class="text-subtext0 text-xs shrink-0">(&r.time)</span>
                             </button>
                         </li>
                     }
@@ -278,7 +278,7 @@ pub(crate) fn grocery_toggle(r: &Recipe, size: u32) -> impl Renderable + '_ {
         )],
     );
     rsx! {
-        <button type="button" hx-post=(attr(format!("/api/recipes/groceries/{}", r.id))) aria-pressed=(if r.skip_groceries { "false" } else { "true" }) title=(title) aria-label=(title) class=(class)>(icon(if r.skip_groceries { "cartOff" } else { "cart" }, size))</button>
+        <button type="button" hx-post=(format!("/api/recipes/groceries/{}", r.id)) aria-pressed=(if r.skip_groceries { "false" } else { "true" }) title=(title) aria-label=(title) class=(class)>(icon(if r.skip_groceries { "cartOff" } else { "cart" }, size))</button>
     }
 }
 
@@ -289,6 +289,6 @@ pub(crate) fn favorite_button(r: &Recipe, size: u32) -> impl Renderable + '_ {
         "Add to favorites"
     };
     rsx! {
-        <button type="button" hx-post=(attr(format!("/api/recipes/favorites/{}", r.id))) aria-pressed=(if r.favorite { "true" } else { "false" }) title=(title) aria-label=(title) class="icon-btn text-green hover:bg-green/15">(icon(if r.favorite { "heartF" } else { "heart" }, size))</button>
+        <button type="button" hx-post=(format!("/api/recipes/favorites/{}", r.id)) aria-pressed=(if r.favorite { "true" } else { "false" }) title=(title) aria-label=(title) class="icon-btn text-green hover:bg-green/15">(icon(if r.favorite { "heartF" } else { "heart" }, size))</button>
     }
 }

@@ -75,51 +75,6 @@ pub(crate) fn redirect(status: StatusCode, location: &str) -> Response {
     response
 }
 
-/// Echo answers every OPTIONS request itself, before routing.
-pub(crate) fn preflight(request: &Request, static_route: bool) -> Response {
-    let mut response = StatusCode::NO_CONTENT.into_response();
-    let headers = response.headers_mut();
-    // Routes that only allow GET say so.
-    if static_route {
-        headers.insert(header::ALLOW, HeaderValue::from_static("OPTIONS, GET"));
-    }
-    let cross_origin = request
-        .headers()
-        .get(header::ORIGIN)
-        .is_some_and(|o| !o.is_empty());
-    if !cross_origin {
-        headers.insert(header::VARY, HeaderValue::from_static("Origin"));
-        return response;
-    }
-    for name in [
-        "Origin",
-        "Access-Control-Request-Method",
-        "Access-Control-Request-Headers",
-    ] {
-        headers.append(header::VARY, HeaderValue::from_static(name));
-    }
-    headers.insert(
-        header::ACCESS_CONTROL_ALLOW_ORIGIN,
-        HeaderValue::from_static("*"),
-    );
-    let methods = if static_route {
-        "OPTIONS, GET"
-    } else {
-        "GET,HEAD,PUT,PATCH,POST,DELETE"
-    };
-    headers.insert(
-        header::ACCESS_CONTROL_ALLOW_METHODS,
-        HeaderValue::from_static(methods),
-    );
-    if let Some(wanted) = request
-        .headers()
-        .get(header::ACCESS_CONTROL_REQUEST_HEADERS)
-    {
-        headers.insert(header::ACCESS_CONTROL_ALLOW_HEADERS, wanted.clone());
-    }
-    response
-}
-
 /// A visitor's identity for rate limiting: the last address in
 /// `X-Forwarded-For`, which the proxy in front added itself, or else the
 /// connection's. Anything earlier is whatever the visitor sent.

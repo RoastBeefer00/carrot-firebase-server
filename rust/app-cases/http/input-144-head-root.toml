@@ -6,8 +6,8 @@ path = "/"
 Cookie = "userid=AAAAAAAAAAAAAAAAT_5gvUco6shRNhhbGR4vXbgEO3KwVgLSEw=="
 
 [response]
-status = 404
+status = 200
 optional_headers = []
 
 [response.headers]
-vary = "Origin"
+content-type = "text/html"

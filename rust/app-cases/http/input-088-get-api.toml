@@ -11,4 +11,3 @@ optional_headers = []
 
 [response.headers]
 location = "/recipes?list=fav"
-vary = "Origin"

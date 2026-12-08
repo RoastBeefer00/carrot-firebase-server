@@ -13,4 +13,3 @@ optional_headers = []
 
 [response.headers]
 content-type = "text/html"
-vary = "Origin"

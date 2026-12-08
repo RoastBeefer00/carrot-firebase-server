@@ -18,15 +18,12 @@ use crate::db::session::Sessions;
 use crate::db::{Db, RecipeCache};
 use axum::Router;
 use axum::extract::{Request, State};
-use axum::http::{HeaderValue, Method, StatusCode, header};
+use axum::http::StatusCode;
 use axum::middleware::{self, Next};
 use axum::response::Response;
 use axum::routing::{delete, get, post};
 
 pub use auth::Google;
-use error::Error;
-use extract::CurrentUser;
-use http::Params;
 
 #[derive(Debug, thiserror::Error)]
 pub enum StartError {
@@ -40,7 +37,7 @@ pub enum StartError {
     Key(#[from] crate::db::session::Error),
     #[error(transparent)]
     Db(#[from] crate::db::Error),
-    #[error("Failed to hash static files: {0}")]
+    #[error("Failed to read static files: {0}")]
     Assets(std::io::Error),
 }
 
@@ -51,7 +48,7 @@ struct App {
     google: Google,
     anthropic: admin::Anthropic,
     secure_cookies: bool,
-    dist: PathBuf,
+    assets: assets::Assets,
     limiter: limit::RateLimiter,
     /// Keeps the recipe listener running.
     _listener: Box<dyn Send + Sync>,
@@ -86,10 +83,12 @@ pub async fn app(dist: PathBuf) -> Result<Router, StartError> {
         return Err(StartError::MissingAnthropic);
     }
     let sessions = Sessions::new(&key)?;
-    // Local development skips the versions: the CSS is rebuilt without a restart.
-    if var("APP_ENV") != "development" {
+    // Local development reads files as they change and links them unversioned.
+    let production = var("APP_ENV") != "development";
+    if production {
         crate::views::load_asset_versions(&dist).map_err(StartError::Assets)?;
     }
+    let assets = assets::Assets::load(dist, production).map_err(StartError::Assets)?;
     let db = Db::connect().await?;
     let (cache, listener) = RecipeCache::start(&db).await?;
     if !cache.wait_ready(Duration::from_secs(10)).await {
@@ -103,7 +102,7 @@ pub async fn app(dist: PathBuf) -> Result<Router, StartError> {
         google,
         anthropic: admin::Anthropic::new(api_key, var("ANTHROPIC_BASE_URL")),
         secure_cookies: var("INSECURE_COOKIES") != "true",
-        dist,
+        assets,
         limiter: limit::RateLimiter::new(20.0, 20.0),
         _listener: Box::new(listener),
     });
@@ -116,24 +115,20 @@ pub async fn app(dist: PathBuf) -> Result<Router, StartError> {
         })))
 }
 
-/// The routes. Those needing a signed-in user take [`CurrentUser`]; so does the
-/// fallback, so an unknown address sends a signed-out visitor to the login page.
+/// The routes. Those needing a signed-in user take [`CurrentUser`].
 fn routes(app: Arc<App>) -> Router {
-    let sandbox = crate::db::dev_sandbox();
     let router = Router::new()
         .route("/", get(pages::index))
         .route("/recipes", get(pages::recipes_page))
         .route("/groceries", get(pages::groceries_page))
         .route("/admin", get(admin::page))
+        .route("/dist/{*path}", get(assets::serve))
         .route("/api/view", get(pages::view))
         .route("/api/groceries", get(pages::grocery_drawer))
         .route("/api/plan/day/{id}", post(pages::set_day))
         .route("/api/plan/swap/{id}", post(pages::swap_days))
-        .route("/api/recipes/add", get(admin::add_recipe))
-        .route(
-            "/api/recipes/all",
-            get(recipes::all).delete(recipes::delete_all),
-        )
+        .route("/api/recipes/add", post(admin::add_recipe))
+        .route("/api/recipes/all", delete(recipes::delete_all))
         .route("/api/recipes/favorites", get(recipes::favorites))
         .route("/api/recipes/typeahead", get(recipes::typeahead))
         .route("/api/recipes/random", post(recipes::random))
@@ -152,93 +147,37 @@ fn routes(app: Arc<App>) -> Router {
         )
         .route("/api/recipes/week/{id}", post(recipes::toggle_in_week));
     // The sandbox signs in a local user; everywhere else, Google does.
-    let router = if sandbox {
+    let router = if crate::db::dev_sandbox() {
         router.route("/login", get(auth::dev_login))
     } else {
         router
             .route("/login", get(auth::login))
             .route("/oauth2/callback", get(auth::callback))
     };
-    router
-        .fallback(not_found)
-        .method_not_allowed_fallback(not_found)
-        .with_state(app)
-}
-
-async fn not_found(_: CurrentUser) -> Error {
-    Error::not_found()
+    router.with_state(app)
 }
 
 /// What happens around every request, before it is routed: one trailing slash is
-/// dropped, static files get their cache policy, then CORS and the rate limit.
+/// dropped, then the rate limit applies.
 async fn edge(State(app): State<Arc<App>>, mut request: Request, next: Next) -> Response {
     let started = std::time::Instant::now();
     let method = request.method().clone();
     let uri = request.uri().clone();
 
-    let mut path = uri.path().to_string();
-    if path.len() > 1 && path.ends_with('/') {
-        path.pop();
+    if let Some(path) = uri.path().strip_suffix('/').filter(|p| !p.is_empty()) {
         let target = match uri.query() {
             Some(query) => format!("{path}?{query}"),
-            None => path.clone(),
+            None => path.to_string(),
         };
         if let Ok(trimmed) = target.parse() {
             *request.uri_mut() = trimmed;
         }
     }
-    let cache_control = path.starts_with("/dist/").then(|| {
-        let query = Params::parse(uri.query().unwrap_or_default());
-        if query.get("v").is_empty() {
-            "no-cache"
-        } else {
-            "public, max-age=31536000, immutable"
-        }
-    });
-    let origin = request.headers().contains_key(header::ORIGIN)
-        && !request.headers()[header::ORIGIN].is_empty();
-    let static_route = path.starts_with("/dist");
-    // Only GET is routed: HEAD gets the same answer as an unknown method.
-    if method == Method::HEAD
-        && let Ok(unrouted) = Method::from_bytes(b"X-HEAD")
-    {
-        *request.method_mut() = unrouted;
-    }
-
-    let mut response = if method == Method::OPTIONS {
-        http::preflight(&request, static_route)
+    let response = if app.limiter.allow(&http::client_address(&request)) {
+        next.run(request).await
     } else {
-        let mut response = if !app.limiter.allow(&http::client_address(&request)) {
-            http::message(StatusCode::TOO_MANY_REQUESTS, "rate limit exceeded")
-        } else if let Some(file) = path.strip_prefix("/dist") {
-            assets::serve(&app.dist, file, &path, request).await
-        } else {
-            let mut response = next.run(request).await;
-            // The router names the allowed methods; this app answers "not found".
-            response.headers_mut().remove(header::ALLOW);
-            response
-        };
-        let headers = response.headers_mut();
-        headers.insert(header::VARY, HeaderValue::from_static("Origin"));
-        if origin {
-            headers.insert(
-                header::ACCESS_CONTROL_ALLOW_ORIGIN,
-                HeaderValue::from_static("*"),
-            );
-        }
-        response
+        http::message(StatusCode::TOO_MANY_REQUESTS, "rate limit exceeded")
     };
-    if let Some(value) = cache_control {
-        response
-            .headers_mut()
-            .insert(header::CACHE_CONTROL, HeaderValue::from_static(value));
-    }
-    if method == Method::HEAD {
-        *response.body_mut() = axum::body::Body::empty();
-        if response.status().is_client_error() || response.status().is_server_error() {
-            response.headers_mut().remove(header::CONTENT_TYPE);
-        }
-    }
     tracing::info!(%method, %uri, status = response.status().as_u16(), latency = ?started.elapsed(), "req");
     response
 }

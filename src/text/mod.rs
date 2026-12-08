@@ -53,13 +53,13 @@ mod tests {
     }
 
     #[test]
-    fn quantities_read_like_go() {
+    fn only_plain_numbers_are_quantities() {
         assert_eq!(quantity("1 1/2 cups"), 1.5);
-        assert_eq!(quantity("1e400 cups"), 0.0);
-        assert_eq!(quantity("1_000 g"), 1000.0);
-        assert_eq!(quantity("1__0 g"), 0.0);
+        assert_eq!(quantity(".5 cup"), 0.5);
+        for odd in ["1e400", "1_000", "0x1p4", "inf", "nan", "-2", "+2"] {
+            assert_eq!(quantity(&format!("{odd} g")), 0.0, "{odd}");
+        }
         assert!(split_step(&[], "").is_empty());
-        assert_eq!(quantity("0x1p4 g"), 16.0);
         assert_eq!(rewrite_quantity("1/2 cup flour", decimal), "0.5 cup flour");
         assert_eq!(fraction(-1.5), "-1½");
     }

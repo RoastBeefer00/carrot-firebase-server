@@ -13,4 +13,3 @@ optional_headers = []
 
 [response.headers]
 content-type = "application/json; charset=UTF-8"
-vary = "Origin"

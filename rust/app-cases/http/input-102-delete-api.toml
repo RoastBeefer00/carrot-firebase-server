@@ -12,4 +12,3 @@ optional_headers = []
 [response.headers]
 content-type = "text/html"
 hx-replace-url = "/recipes"
-vary = "Origin"

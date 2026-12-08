@@ -3,9 +3,5 @@ method = "GET"
 path = "/nope"
 
 [response]
-status = 307
+status = 404
 optional_headers = []
-
-[response.headers]
-location = "/login"
-vary = "Origin"

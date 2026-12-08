@@ -1,9 +1,4 @@
-//! Port of Go's `views/`, rendering the same bytes as the templ templates.
-//!
-//! Two habits of templ are reproduced here. Interpolated values are escaped the
-//! way Go's `html.EscapeString` does it (quotes become `&#34;` and `&#39;`), so
-//! they go through [`text`] and [`attr`]. Constant attribute values are written
-//! as they are, so those holding `&` or `>` go through [`lit`].
+//! The pages, as hypertext templates.
 
 mod cook;
 mod data;
@@ -16,12 +11,10 @@ pub use data::{
     recipes_url,
 };
 pub use pages::{
-    add_recipe_form, admin_page, admin_panel, grocery_drawer, grocery_page, index, loading_spinner,
-    plan_page, typeahead,
+    add_recipe_form, admin_page, admin_panel, grocery_drawer, grocery_page, index, plan_page,
+    typeahead,
 };
 pub use recipes::recipes_page;
-
-use hypertext::{Raw, context::AttributeValue};
 
 mod hypertext_elements {
     pub use hypertext::validation::hypertext_elements::*;
@@ -31,39 +24,6 @@ mod hypertext_elements {
         path { d fill stroke stroke_width stroke_linecap }
         circle { cx cy r stroke stroke_width fill }
     }
-}
-
-fn escape(s: &str) -> String {
-    let mut out = String::with_capacity(s.len());
-    for c in s.chars() {
-        match c {
-            '&' => out.push_str("&amp;"),
-            '\'' => out.push_str("&#39;"),
-            '<' => out.push_str("&lt;"),
-            '>' => out.push_str("&gt;"),
-            '"' => out.push_str("&#34;"),
-            c => out.push(c),
-        }
-    }
-    out
-}
-
-/// An interpolated value in element content.
-fn text(s: impl AsRef<str>) -> Raw<String> {
-    // XSS SAFETY: every markup character is escaped.
-    Raw::dangerously_create(escape(s.as_ref()))
-}
-
-/// An interpolated value of an attribute.
-fn attr(s: impl AsRef<str>) -> Raw<String, AttributeValue> {
-    // XSS SAFETY: every markup character is escaped.
-    Raw::dangerously_create(escape(s.as_ref()))
-}
-
-/// A constant attribute value, written unchanged.
-fn lit(s: &'static str) -> Raw<&'static str, AttributeValue> {
-    // XSS SAFETY: only constants of this crate, none containing a double quote.
-    Raw::dangerously_create(s)
 }
 
 /// Class names whose condition holds, space separated.
@@ -76,4 +36,26 @@ fn classes(base: &str, optional: &[(&str, bool)]) -> String {
         out.push_str(name);
     }
     out
+}
+
+#[cfg(test)]
+mod tests {
+    use hypertext::prelude::*;
+
+    use crate::model::state::Recipe;
+
+    #[test]
+    fn stored_text_cannot_become_markup() {
+        let recipe = Recipe {
+            name: "<script>alert(1)</script>".into(),
+            id: "\"><img src=x onerror=1>".into(),
+            ..Recipe::default()
+        };
+        let html = super::typeahead(&[recipe]).render().into_inner();
+        assert!(
+            !html.contains("<script>") && !html.contains("<img"),
+            "{html}"
+        );
+        assert!(html.contains("&lt;script&gt;"), "{html}");
+    }
 }

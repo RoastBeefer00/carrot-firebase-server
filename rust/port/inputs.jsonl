@@ -108,13 +108,13 @@
 {"method": "GET", "path": "/groceries", "headers": {"Cookie": "userid=AgAAAAAAAAAAAAAAGq6DMv7AJKvkXY_wMXLdYlPTNxUTabzJWGJk"}}
 {"method": "GET", "path": "/api/groceries", "headers": {"Cookie": "userid=AgAAAAAAAAAAAAAAGq6DMv7AJKvkXY_wMXLdYlPTNxUTabzJWGJk"}}
 {"method": "POST", "path": "/api/recipes/file", "headers": {"Content-Type": "multipart/form-data; boundary=XX", "Cookie": "userid=AAAAAAAAAAAAAAAAT_5gvUco6shRNhhbGR4vXbgEO3KwVgLSEw=="}, "body": "--XX\r\nContent-Disposition: form-data; name=\"file\"; filename=\"a.pdf\"\r\nContent-Type: application/pdf\r\n\r\nfake bytes\r\n--XX--\r\n"}
-{"method": "GET", "path": "/api/recipes/add?name=Nope", "headers": {"Cookie": "userid=AAAAAAAAAAAAAAAAT_5gvUco6shRNhhbGR4vXbgEO3KwVgLSEw=="}}
+{"method": "POST", "path": "/api/recipes/add?name=Nope", "headers": {"Cookie": "userid=AAAAAAAAAAAAAAAAT_5gvUco6shRNhhbGR4vXbgEO3KwVgLSEw=="}}
 {"method": "GET", "path": "/admin", "headers": {"Cookie": "userid=AQAAAAAAAAAAAAAASUQyUS1UgeXZ49sO-XRZJotO8s2uIxT8K7E="}}
 {"method": "GET", "path": "/", "headers": {"Cookie": "userid=AQAAAAAAAAAAAAAASUQyUS1UgeXZ49sO-XRZJotO8s2uIxT8K7E="}}
 {"method": "POST", "path": "/api/recipes/file", "headers": {"Cookie": "userid=AQAAAAAAAAAAAAAASUQyUS1UgeXZ49sO-XRZJotO8s2uIxT8K7E=", "Content-Type": "application/x-www-form-urlencoded"}, "body": ""}
 {"method": "POST", "path": "/api/recipes/file", "headers": {"Content-Type": "multipart/form-data; boundary=XX", "Cookie": "userid=AQAAAAAAAAAAAAAASUQyUS1UgeXZ49sO-XRZJotO8s2uIxT8K7E="}, "body": "--XX\r\nContent-Disposition: form-data; name=\"file\"; filename=\"a.pdf\"\r\nContent-Type: application/pdf\r\n\r\nfake bytes\r\n--XX--\r\n"}
 {"method": "POST", "path": "/api/recipes/file", "headers": {"Content-Type": "multipart/form-data; boundary=XX", "Cookie": "userid=AQAAAAAAAAAAAAAASUQyUS1UgeXZ49sO-XRZJotO8s2uIxT8K7E="}, "body": "--XX\r\nContent-Disposition: form-data; name=\"file\"; filename=\"a.png\"\r\nContent-Type: image/png\r\n\r\nfake bytes\r\n--XX--\r\n"}
-{"method": "GET", "path": "/api/recipes/add?name=Zesty+%3CTest%3E+%26+Cr%C3%A8me&time=5+min&ingredient%5B%5D=++&ingredient%5B%5D=1%2F2+c+sugar&ingredient%5B%5D=2+tablespoons+butter&step%5B%5D=&step%5B%5D=Stir+the+sugar+into+the+butter.", "headers": {"Cookie": "userid=AQAAAAAAAAAAAAAASUQyUS1UgeXZ49sO-XRZJotO8s2uIxT8K7E="}}
+{"method": "POST", "path": "/api/recipes/add?name=Zesty+%3CTest%3E+%26+Cr%C3%A8me&time=5+min&ingredient%5B%5D=++&ingredient%5B%5D=1%2F2+c+sugar&ingredient%5B%5D=2+tablespoons+butter&step%5B%5D=&step%5B%5D=Stir+the+sugar+into+the+butter.", "headers": {"Cookie": "userid=AQAAAAAAAAAAAAAASUQyUS1UgeXZ49sO-XRZJotO8s2uIxT8K7E="}}
 {"method": "GET", "path": "/api/recipes/typeahead?search=zesty", "headers": {"Cookie": "userid=AAAAAAAAAAAAAAAAT_5gvUco6shRNhhbGR4vXbgEO3KwVgLSEw=="}}
 {"method": "GET", "path": "/nope", "headers": {}}
 {"method": "GET", "path": "/api/nope", "headers": {}}

@@ -1,5 +1,7 @@
-//! The templates against pages rendered by the Go original from the same data.
+//! The templates against recorded pages. They matched the Go original's byte for
+//! byte, then took hypertext's escaping, with nothing else changed.
 
+use carrot::model::days::Day;
 use carrot::model::state::{Recipe, User};
 use carrot::views::{List, PlanData, RecipesData, Shell, View, Week};
 use hypertext::prelude::*;
@@ -29,7 +31,7 @@ impl From<ProbeRecipe> for Recipe {
             id: r.id,
             favorite: r.favorite,
             skip_groceries: r.skip_groceries,
-            day: r.day,
+            day: Day::stored(&r.day),
             in_week: r.in_week,
         }
     }
@@ -136,7 +138,6 @@ fn render(input: &str) -> Result<String, String> {
         "adminPanel" => finish(carrot::views::admin_panel(), full),
         "recipeForm" => finish(carrot::views::add_recipe_form(&p.recipe.into()), full),
         "typeahead" => finish(carrot::views::typeahead(&recipes(p.recipes)), full),
-        "spinner" => finish(carrot::views::loading_spinner(&p.list), full),
         other => return Err(format!("unknown view {other:?}")),
     })
 }
@@ -151,7 +152,7 @@ fn matches_every_recorded_page() {
         let got = match case["fn"].as_str().expect("a name") {
             "PlanURL" => carrot::views::plan_url(&arg(0)),
             "RecipesURL" => carrot::views::recipes_url(List::from_param(&arg(0)), &arg(1), &arg(2)),
-            "DayLong" => carrot::views::day_long(&arg(0)),
+            "DayLong" => carrot::views::day_long(&Day::stored(&arg(0))),
             "RenderView" => render(&arg(0)).expect("a page"),
             other => panic!("unknown function {other}"),
         };

@@ -3,8 +3,8 @@ method = "OPTIONS"
 path = "/"
 
 [response]
-status = 204
+status = 405
 optional_headers = []
 
 [response.headers]
-vary = "Origin"
+allow = "GET,HEAD"

@@ -1,5 +1,5 @@
 [request]
-method = "GET"
+method = "POST"
 path = "/api/recipes/add?name=Nope"
 
 [request.headers]
@@ -8,6 +8,3 @@ Cookie = "userid=AAAAAAAAAAAAAAAAT_5gvUco6shRNhhbGR4vXbgEO3KwVgLSEw=="
 [response]
 status = 200
 optional_headers = []
-
-[response.headers]
-vary = "Origin"

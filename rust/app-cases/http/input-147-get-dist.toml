@@ -5,8 +5,3 @@ path = "/dist/..%2Fgo.mod"
 [response]
 status = 404
 optional_headers = []
-
-[response.headers]
-cache-control = "no-cache"
-content-type = "application/json; charset=UTF-8"
-vary = "Origin"

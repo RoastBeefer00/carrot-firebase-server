@@ -134,13 +134,13 @@ for p in ["/", "/recipes", "/recipes?list=fav", "/groceries", "/api/groceries"]:
 upload = lambda mime, name: {"headers": {"Content-Type": "multipart/form-data; boundary=XX"},
     "body": f'--XX\r\nContent-Disposition: form-data; name="file"; filename="{name}"\r\nContent-Type: {mime}\r\n\r\nfake bytes\r\n--XX--\r\n'}
 req("POST", "/api/recipes/file", **upload("application/pdf", "a.pdf"))
-req("GET", "/api/recipes/add?name=Nope")
+req("POST", "/api/recipes/add?name=Nope")
 req("GET", "/admin", who="admin")
 req("GET", "/", who="admin")
 req("POST", "/api/recipes/file", who="admin", form=[])
 req("POST", "/api/recipes/file", who="admin", **upload("application/pdf", "a.pdf"))
 req("POST", "/api/recipes/file", who="admin", **upload("image/png", "a.png"))
-req("GET", "/api/recipes/add?" + urllib.parse.urlencode([
+req("POST", "/api/recipes/add?" + urllib.parse.urlencode([
     ("name", "Zesty <Test> & Crème"), ("time", "5 min"), ("ingredient[]", "  "), ("ingredient[]", "1/2 c sugar"),
     ("ingredient[]", "2 tablespoons butter"), ("step[]", ""), ("step[]", "Stir the sugar into the butter.")]), who="admin")
 req("GET", "/api/recipes/typeahead?search=zesty")

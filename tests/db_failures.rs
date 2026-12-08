@@ -272,7 +272,7 @@ async fn database_failures_are_errors_and_change_nothing() {
         ("GetDocument", "/ids/"),
         ("UpdateDocument", "/ids/"),
     ] {
-        let (status, body, refused) = h.failing(call, admin, Method::GET, add).await;
+        let (status, body, refused) = h.failing(call, admin, Method::POST, add).await;
         assert_eq!(
             (status, body.as_str()),
             (StatusCode::INTERNAL_SERVER_ERROR, ERROR),
@@ -293,7 +293,7 @@ async fn database_failures_are_errors_and_change_nothing() {
         .await;
     assert_eq!(status, StatusCode::OK);
     assert_ne!(stored().await, before);
-    let (status, _) = h.send(admin, Method::GET, add).await;
+    let (status, _) = h.send(admin, Method::POST, add).await;
     assert_eq!(status, StatusCode::OK);
     assert_eq!(h.db.recipe_ids().await.expect("ids").len(), ids.len() + 1);
 }

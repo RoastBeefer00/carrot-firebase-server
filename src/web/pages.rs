@@ -4,7 +4,7 @@ use axum::extract::Path;
 use axum::http::StatusCode;
 use hypertext::{Raw, prelude::*};
 
-use crate::model::days::by_day;
+use crate::model::days::{Day, by_day};
 use crate::model::state::{Recipe, State};
 use crate::text::{GroceryItem, combine};
 use crate::views::{self, List, PlanData, RecipesData, Shell, View, Week, day_long, recipes_url};
@@ -175,17 +175,14 @@ pub(crate) async fn grocery_drawer(user: CurrentUser) -> Page {
 /// Plans a recipe for a day, or unplans it when `day` is empty.
 pub(crate) async fn set_day(user: CurrentUser, Path(id): Path<String>, input: Input) -> Result {
     let mut state = user.state.clone();
-    let day = input.form.get("day");
-    if !crate::model::days::valid_day(day) {
-        return Err(Error::Status(StatusCode::BAD_REQUEST));
-    }
+    let day = Day::parse(input.form.get("day")).ok_or(Error::Status(StatusCode::BAD_REQUEST))?;
     let recipe = state
-        .set_day(&id, day)
+        .set_day(&id, day.clone())
         .ok_or(Error::Status(StatusCode::NOT_FOUND))?;
-    let toast = if day.is_empty() {
+    let toast = if day.is_unplanned() {
         format!("{} moved to Not planned", recipe.name)
     } else {
-        format!("{} planned for {}", recipe.name, day_long(day))
+        format!("{} planned for {}", recipe.name, day_long(&day))
     };
     save_and_respond(&user, &state, &ViewCtx::from_input(&input), &toast).await
 }

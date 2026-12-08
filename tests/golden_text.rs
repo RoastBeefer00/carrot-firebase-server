@@ -1,4 +1,5 @@
-//! Text handling against results recorded from the Go original.
+//! Text handling against results recorded from the Go original, less the odd
+//! number formats it accepted.
 
 use carrot::text;
 use serde_json::{Value, json};
@@ -29,7 +30,7 @@ fn run(name: &str, args: &[Value]) -> Value {
         None => args[i].as_f64().expect("a number"),
     };
     match name {
-        "ValidDay" => json!(carrot::model::days::valid_day(&string(&args[0]))),
+        "ValidDay" => json!(carrot::model::days::Day::parse(&string(&args[0])).is_some()),
         "ParseQuantity" => number_value(text::quantity(&string(&args[0]))),
         "NormalizeIngredient" => json!(text::normalize_ingredient(&string(&args[0]))),
         "FormatIngredient" => json!(text::format_ingredient(&string(&args[0]))),

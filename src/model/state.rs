@@ -2,6 +2,8 @@
 
 use std::collections::HashSet;
 
+use crate::model::days::Day;
+
 pub const ADMINS: [&str; 2] = ["roastbeefer000@gmail.com", "rjudes123@gmail.com"];
 
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -28,8 +30,7 @@ pub struct Recipe {
     pub favorite: bool,
     /// Leaves the recipe out of the grocery list.
     pub skip_groceries: bool,
-    /// The date it is planned for, such as "2026-11-09", or empty.
-    pub day: String,
+    pub day: Day,
     /// Not stored: whether a favorite is in this week's plan.
     pub in_week: bool,
 }
@@ -88,7 +89,7 @@ impl State {
         let mut listed: HashSet<String> = self.recipes.iter().map(|r| r.id.clone()).collect();
         for mut r in recipes {
             if listed.insert(r.id.clone()) {
-                r.day.clear();
+                r.day = Day::Unplanned;
                 self.recipes.push(r);
             }
         }
@@ -103,9 +104,9 @@ impl State {
     }
 
     /// Plans a listed recipe for a date, or unplans it when `day` is empty.
-    pub fn set_day(&mut self, id: &str, day: &str) -> Option<Recipe> {
+    pub fn set_day(&mut self, id: &str, day: Day) -> Option<Recipe> {
         let r = self.recipe_mut(id)?;
-        r.day = day.to_string();
+        r.day = day;
         Some(r.clone())
     }
 
@@ -210,16 +211,19 @@ mod tests {
     #[test]
     fn replacing_keeps_the_day_and_adding_clears_it() {
         let planned = |id: &str, day: &str| Recipe {
-            day: day.into(),
+            day: Day::stored(day),
             ..recipe(id)
         };
         let mut s = State::default();
         s.add_recipes([planned("a", "2026-11-14")]);
-        assert_eq!(s.recipes[0].day, "");
-        s.set_day("a", "2026-11-11");
+        assert!(s.recipes[0].day.is_unplanned());
+        s.set_day("a", Day::stored("2026-11-11"));
         s.replace_recipe("a", planned("b", "2026-11-13"));
         assert_eq!(
-            (s.recipes[0].id.as_str(), s.recipes[0].day.as_str()),
+            (
+                s.recipes[0].id.as_str(),
+                s.recipes[0].day.to_stored().as_str()
+            ),
             ("b", "2026-11-11")
         );
     }
@@ -227,10 +231,10 @@ mod tests {
     #[test]
     fn swapping_and_favorites() {
         let mut s = state(&["a", "b"]);
-        s.set_day("a", "2026-11-11");
+        s.set_day("a", Day::stored("2026-11-11"));
         assert!(s.swap_days("a", "a").is_none());
         let (a, b) = s.swap_days("a", "b").expect("both listed");
-        assert_eq!((a.day.as_str(), b.day.as_str()), ("", "2026-11-11"));
+        assert_eq!((a.day, b.day), (Day::Unplanned, Day::stored("2026-11-11")));
 
         assert_eq!(s.favorites, None);
         s.add_favorite("a");

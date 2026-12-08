@@ -85,12 +85,12 @@ impl RecipeCache {
         self.all().iter().find(|r| r.id == id).cloned()
     }
 
-    pub fn search_by_name(&self, query: &str) -> Vec<Recipe> {
-        by_name(&self.all(), query)
+    pub fn search_by_name(&self, query: &str, limit: usize) -> Vec<Recipe> {
+        by_name(&self.all(), query, limit)
     }
 
-    pub fn search_by_ingredient(&self, query: &str) -> Vec<Recipe> {
-        by_ingredient(&self.all(), query)
+    pub fn search_by_ingredient(&self, query: &str, limit: usize) -> Vec<Recipe> {
+        by_ingredient(&self.all(), query, limit)
     }
 }
 
@@ -144,14 +144,16 @@ fn apply(contents: &mut Contents, event: FirestoreListenEvent) -> bool {
     }
 }
 
-fn by_name(recipes: &[Recipe], query: &str) -> Vec<Recipe> {
+fn by_name(recipes: &[Recipe], query: &str, limit: usize) -> Vec<Recipe> {
     rank(query, recipes.iter().map(|r| r.name.as_str()))
         .into_iter()
-        .filter_map(|i| recipes.get(i).cloned())
+        .filter_map(|i| recipes.get(i))
+        .take(limit)
+        .cloned()
         .collect()
 }
 
-fn by_ingredient(recipes: &[Recipe], query: &str) -> Vec<Recipe> {
+fn by_ingredient(recipes: &[Recipe], query: &str, limit: usize) -> Vec<Recipe> {
     let (owners, lines): (Vec<usize>, Vec<&str>) = recipes
         .iter()
         .enumerate()
@@ -162,7 +164,9 @@ fn by_ingredient(recipes: &[Recipe], query: &str) -> Vec<Recipe> {
         .into_iter()
         .filter_map(|line| owners.get(line).copied())
         .filter(|owner| seen.insert(*owner))
-        .filter_map(|owner| recipes.get(owner).cloned())
+        .filter_map(|owner| recipes.get(owner))
+        .take(limit)
+        .cloned()
         .collect()
 }
 
@@ -196,11 +200,11 @@ mod tests {
             ..Recipe::default()
         };
         let all = [recipe("a", &["egg", "eggs"]), recipe("b", &["milk"])];
-        let ids: Vec<_> = by_ingredient(&all, "egg")
+        let ids: Vec<_> = by_ingredient(&all, "egg", 6)
             .into_iter()
             .map(|r| r.id)
             .collect();
         assert_eq!(ids, ["a"]);
-        assert!(by_name(&all, "").is_empty());
+        assert!(by_name(&all, "", 6).is_empty());
     }
 }

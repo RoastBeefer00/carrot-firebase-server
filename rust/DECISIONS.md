@@ -163,3 +163,9 @@ Status: accepted (2026-12-08), supersedes the timing in ADR-010
 Context: The user is the only user and asked for the pass now.
 Decision: Reshape first with responses unchanged, proved by the recorded requests and results; bring each visible change to the user separately.
 Consequences: Porting tools that need bridge crates stop applying. The recorded cases and golden results remain the check.
+
+## ADR-022: Drop the behaviors kept only to match Go
+Status: accepted (2026-12-08), supersedes ADR-004 for these
+Context: The pass kept some Go and Echo habits so responses could be compared.
+Decision: Adding a recipe is a POST. No CORS. Only plain numbers are quantities. Unknown addresses are 404 and wrong methods 405, without a login redirect. hypertext escapes the pages. `GET /api/recipes/all` and the unused spinner are gone. Static files are revalidated by ETag.
+Consequences: The recorded cases were taken again from Rust after checking that all 40 differing cases came from these changes and none changed stored data.

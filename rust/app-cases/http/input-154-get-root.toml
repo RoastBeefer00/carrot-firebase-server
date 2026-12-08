@@ -11,6 +11,4 @@ status = 200
 optional_headers = []
 
 [response.headers]
-access-control-allow-origin = "*"
 content-type = "text/html"
-vary = "Origin"
