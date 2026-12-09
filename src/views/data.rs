@@ -9,11 +9,10 @@ use crate::model::state::{Recipe, User};
 use jiff::civil::Date;
 use sha2::{Digest, Sha256};
 
-/// The three main pages.
+/// The two pages: the meals with the recipe beside them, and the grocery list.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum View {
     #[default]
-    Plan,
     Recipes,
     Groceries,
 }
@@ -21,23 +20,21 @@ pub enum View {
 impl View {
     pub fn as_str(self) -> &'static str {
         match self {
-            View::Plan => "plan",
             View::Recipes => "recipes",
             View::Groceries => "groceries",
         }
     }
 
-    /// Anything unknown is the plan.
+    /// Anything unknown is the meals page.
     pub fn from_param(value: &str) -> Self {
         match value {
-            "recipes" => View::Recipes,
             "groceries" => View::Groceries,
-            _ => View::Plan,
+            _ => View::Recipes,
         }
     }
 }
 
-/// The two lists on the recipes page.
+/// The two lists on the meals page.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum List {
     #[default]
@@ -86,14 +83,6 @@ fn format(date: Date, layout: &str) -> String {
 
 pub(crate) fn iso(date: Date) -> String {
     format(date, "%Y-%m-%d")
-}
-
-pub(crate) fn weekday_short(date: Date) -> String {
-    format(date, "%a")
-}
-
-pub(crate) fn weekday_long(date: Date) -> String {
-    format(date, "%A")
 }
 
 /// Such as "Monday, Nov 9".
@@ -159,13 +148,6 @@ impl Week {
     }
 }
 
-/// What the plan page shows.
-#[derive(Clone, Debug)]
-pub struct PlanData {
-    pub recipes: Vec<Recipe>,
-    pub week: Week,
-}
-
 /// Planned recipes that aren't in the week shown.
 pub(crate) fn elsewhere(recipes: &[Recipe], week: Week) -> Vec<Recipe> {
     by_day(recipes)
@@ -174,15 +156,7 @@ pub(crate) fn elsewhere(recipes: &[Recipe], week: Week) -> Vec<Recipe> {
         .collect()
 }
 
-pub(crate) fn plan_summary(d: &PlanData) -> String {
-    if d.recipes.is_empty() {
-        return d.week.range();
-    }
-    let planned = d.recipes.iter().filter(|r| d.week.contains(&r.day)).count();
-    format!("{} · {planned} planned", d.week.range())
-}
-
-/// What the recipes page shows.
+/// What the meals page shows.
 #[derive(Clone, Debug)]
 pub struct RecipesData {
     pub list: List,
@@ -273,14 +247,6 @@ fn query_escape(s: &str) -> String {
     out
 }
 
-pub fn plan_url(week: &str) -> String {
-    if week.is_empty() {
-        "/".into()
-    } else {
-        format!("/?week={}", query_escape(week))
-    }
-}
-
 pub fn recipes_url(list: List, id: &str, week: &str) -> String {
     let query: Vec<String> = [
         ("id", id),
@@ -300,9 +266,9 @@ pub fn recipes_url(list: List, id: &str, week: &str) -> String {
     .map(|(key, value)| format!("{key}={}", query_escape(value)))
     .collect();
     if query.is_empty() {
-        "/recipes".into()
+        "/".into()
     } else {
-        format!("/recipes?{}", query.join("&"))
+        format!("/?{}", query.join("&"))
     }
 }
 

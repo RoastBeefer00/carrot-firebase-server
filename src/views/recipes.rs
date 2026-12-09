@@ -10,16 +10,14 @@ use crate::views::data::{
     plural, recipes_on, recipes_url, vals,
 };
 use crate::views::pages::clear_week;
-use crate::views::shell::{icon, search_box, shell, view_ctx, week_nav};
+use crate::views::shell::{
+    flag, icon, random_button, search_box, shell, transition_name, view_ctx, week_nav,
+};
 use crate::views::{classes, hypertext_elements};
 
 /// The quantity written as a fraction.
 pub(crate) fn pretty(ingredient: &str) -> String {
     format_ingredient(ingredient)
-}
-
-fn flag(on: bool) -> &'static str {
-    if on { "true" } else { "false" }
 }
 
 /// The week's meals (or favorites) next to the selected recipe.
@@ -37,6 +35,7 @@ pub fn recipes_page<'a>(s: &'a Shell, d: &'a RecipesData) -> impl Renderable + '
                         @if d.list == List::Week {
                             " "
                             <div>(search_box())</div>
+                            <div>(random_button())</div>
                             <div class="flex items-center justify-between gap-2 pl-1">
                                 <div class="min-w-0">
                                     <p class="text-text font-semibold leading-tight">(d.week.label())</p>
@@ -46,7 +45,7 @@ pub fn recipes_page<'a>(s: &'a Shell, d: &'a RecipesData) -> impl Renderable + '
                             </div>
                         }
                     </div>
-                    <div class="reader-scroll" data-keep-scroll="reader-list">
+                    <div class="reader-scroll">
                         @if d.list == List::Week {
                             (meal_list(d))
                         } @else {
@@ -84,28 +83,31 @@ fn list_tab(list: List, label: &str, active: bool, w: Week) -> impl Renderable +
     }
 }
 
-/// Every date of the week, the unplanned meals, then other weeks'.
+/// The unplanned meals, which is where new ones land, then every date of the
+/// week, then other weeks'.
 fn meal_list(d: &RecipesData) -> impl Renderable + '_ {
     let others = elsewhere(&d.meals, d.week);
+    let mut days = d.week.choices();
+    days.rotate_right(1);
     rsx! {
         @if d.meals.is_empty() {
             <div class="empty m-2">"No meals planned yet."</div>
         } @else {
-            @for day in d.week.choices() {
+            @for day in &days {
                 <div class="reader-day" data-drop=(day.to_stored())>
                     <h2 class=(classes("label px-3 mb-1", &[("text-lavender!", day.date() == Some(d.week.today))]))>
                         @if day.is_unplanned() {
                             "Not planned"
                         } @else {
-                            (day_long(&day))
+                            (day_long(day))
                         }
                     </h2>
                     <ul data-items>
-                        @for r in recipes_on(&d.meals, &day) {
+                        @for r in recipes_on(&d.meals, day) {
                             <li>(list_item(r, d, true))</li>
                         }
                     </ul>
-                    <p class=(classes("reader-empty", &[("hidden", recipes_on(&d.meals, &day).next().is_some())])) data-empty>
+                    <p class=(classes("reader-empty", &[("hidden", recipes_on(&d.meals, day).next().is_some())])) data-empty>
                         @if day.is_unplanned() {
                             "Every meal has a day"
                         } @else {
@@ -162,12 +164,12 @@ fn list_item<'a>(r: &'a Recipe, d: &'a RecipesData, draggable: bool) -> impl Ren
     );
     let show_day = !r.day.is_unplanned() && (!draggable || !d.week.contains(&r.day));
     rsx! {
-        <a href=(&url) hx-get="/api/view" hx-vals=(&values) hx-push-url=(&url) data-scroll-top data-drag=[draggable.then(|| &r.id)] class=(class)>
+        <div data-drag=[draggable.then(|| &r.id)] data-key=(&r.id) style=(transition_name(&r.id)) class=(class)>
             @if draggable {
                 <span class="grip" data-grip title="Drag to another day">(icon("grip", 18))</span>
                 " "
             }
-            <span class="flex-1 min-w-0 flex flex-col">
+            <a href=(&url) hx-get="/api/view" hx-vals=(&values) hx-push-url=(&url) data-scroll-top class="reader-item-main">
                 <span class="reader-item-name">(&r.name)</span>
                 " "
                 <span class="flex items-center gap-2 text-xs text-subtext0">
@@ -188,10 +190,18 @@ fn list_item<'a>(r: &'a Recipe, d: &'a RecipesData, draggable: bool) -> impl Ren
                         <span>"not on list"</span>
                     }
                 </span>
-            </span>
+            </a>
             " "
-            <span class="text-overlay0 md:hidden">(icon("right", 20))</span>
-        </a>
+            @if draggable {
+                // Planning is done from here, without opening the recipe.
+                <div class="reader-item-actions">
+                    <button type="button" hx-post=(format!("/api/recipes/replace/{}", r.id)) data-optimistic="busy" data-id=(&r.id) title="Swap for another recipe" aria-label="Swap for another recipe" class="icon-btn">(icon("swap", 18))</button>
+                    <button type="button" hx-delete=(format!("/api/recipes/{}", r.id)) data-optimistic="remove" data-id=(&r.id) title="Remove" aria-label="Remove" class="icon-btn text-red hover:bg-red/15">(icon("trash", 18))</button>
+                </div>
+            } @else {
+                <span class="text-overlay0 md:hidden">(icon("right", 20))</span>
+            }
+        </div>
     }
 }
 
@@ -203,7 +213,7 @@ fn reader(r: &Recipe, list: List, w: Week) -> impl Renderable + '_ {
         plural(r.steps.len(), "step", "steps")
     );
     rsx! {
-        <article class="reader-article">
+        <article class="reader-article" data-key=(&r.id)>
             <button type="button" hx-get="/api/view" hx-vals=(vals(&[("view", "recipes"), ("list", list.as_str()), ("sel", ""), ("week", &param)])) hx-push-url=(recipes_url(list, "", &param)) class="md:hidden self-start -ml-2 inline-flex items-center gap-2 h-9 px-2 rounded-lg text-subtext0 hover:bg-surface0 font-semibold text-sm">
                 (icon("back", 18))
                 @if list == List::Favorites {
@@ -226,19 +236,14 @@ fn reader(r: &Recipe, list: List, w: Week) -> impl Renderable + '_ {
             @if r.in_week {
                 <div class="md:max-w-xs">(make_recipe(r))</div>
                 <div class="flex flex-wrap items-center gap-2">
-                    <button type="button" hx-post=(format!("/api/recipes/groceries/{}", r.id)) aria-pressed=(flag(!r.skip_groceries)) class=(classes("pill", &[("is-on", !r.skip_groceries)]))>
-                        @if r.skip_groceries {
-                            (icon("cartOff", 18))
-                            " Not on grocery list"
-                        } @else {
-                            (icon("cart", 18))
-                            " On grocery list"
-                        }
+                    <button type="button" hx-post=(format!("/api/recipes/groceries/{}", r.id)) data-optimistic="toggle" aria-pressed=(flag(!r.skip_groceries)) class="pill">
+                        <span class="when-on">(icon("cart", 18)) " On grocery list"</span>
+                        <span class="when-off">(icon("cartOff", 18)) " Not on grocery list"</span>
                     </button>
                     (favorite_labeled(r))
-                    <button type="button" hx-post=(format!("/api/recipes/replace/{}", r.id)) class="ghost-btn">(icon("swap", 18)) " Swap"</button>
+                    <button type="button" hx-post=(format!("/api/recipes/replace/{}", r.id)) data-optimistic="busy" data-id=(&r.id) class="ghost-btn">(icon("swap", 18)) " Swap"</button>
                     " "
-                    <button type="button" hx-delete=(format!("/api/recipes/{}", r.id)) class="ghost-btn text-red!">(icon("trash", 18)) " Remove"</button>
+                    <button type="button" hx-delete=(format!("/api/recipes/{}", r.id)) data-optimistic="remove" data-id=(&r.id) class="ghost-btn text-red!">(icon("trash", 18)) " Remove"</button>
                 </div>
                 <div class="flex flex-col gap-2">
                     <div class="flex items-center gap-2">
@@ -247,7 +252,7 @@ fn reader(r: &Recipe, list: List, w: Week) -> impl Renderable + '_ {
                     </div>
                     <div class="flex flex-wrap gap-1.5">
                         @for day in w.choices() {
-                            <button type="button" hx-post=(format!("/api/plan/day/{}", r.id)) hx-vals=(vals(&[("day", &day.to_stored())])) aria-pressed=(flag(r.day == day)) class=(classes("day-chip", &[("is-on", r.day == day)]))>
+                            <button type="button" hx-post=(format!("/api/plan/day/{}", r.id)) hx-vals=(vals(&[("day", &day.to_stored())])) data-optimistic="choice" data-id=(&r.id) data-day=(day.to_stored()) aria-pressed=(flag(r.day == day)) class="day-chip">
                                 @if day.is_unplanned() {
                                     "Not planned"
                                 } @else {
@@ -295,14 +300,9 @@ fn reader(r: &Recipe, list: List, w: Week) -> impl Renderable + '_ {
 
 fn favorite_labeled(r: &Recipe) -> impl Renderable + '_ {
     rsx! {
-        <button type="button" hx-post=(format!("/api/recipes/favorites/{}", r.id)) aria-pressed=(flag(r.favorite)) class="ghost-btn text-green!">
-            @if r.favorite {
-                (icon("heartF", 18))
-                " Favorited"
-            } @else {
-                (icon("heart", 18))
-                " Favorite"
-            }
+        <button type="button" hx-post=(format!("/api/recipes/favorites/{}", r.id)) data-optimistic="toggle" aria-pressed=(flag(r.favorite)) class="ghost-btn text-green!">
+            <span class="when-on">(icon("heartF", 18)) " Favorited"</span>
+            <span class="when-off">(icon("heart", 18)) " Favorite"</span>
         </button>
     }
 }

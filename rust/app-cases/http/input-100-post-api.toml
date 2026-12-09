@@ -13,4 +13,4 @@ optional_headers = []
 
 [response.headers]
 content-type = "text/html"
-hx-replace-url = "/recipes?id=seed-black-bean-tacos"
+hx-replace-url = "/?id=seed-black-bean-tacos"

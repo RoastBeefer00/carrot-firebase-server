@@ -3,7 +3,7 @@
 
 use carrot::model::days::Day;
 use carrot::model::state::{Recipe, User};
-use carrot::views::{List, PlanData, RecipesData, Shell, View, Week};
+use carrot::views::{List, RecipesData, Shell, View, Week};
 use hypertext::prelude::*;
 use serde::Deserialize;
 
@@ -108,16 +108,6 @@ fn render(input: &str) -> Result<String, String> {
     let items = carrot::text::combine(&p.lines.unwrap_or_default());
     let full = p.full;
     Ok(match p.view.as_str() {
-        "plan" => {
-            let data = PlanData {
-                recipes: recipes(p.recipes),
-                week: Week {
-                    start: date(&p.week),
-                    today: date(&p.today),
-                },
-            };
-            finish(carrot::views::plan_page(&shell, &data), full)
-        }
         "recipes" => {
             let data = RecipesData {
                 list: List::from_param(&p.list),
@@ -142,22 +132,35 @@ fn render(input: &str) -> Result<String, String> {
     })
 }
 
+/// `BLESS=1 cargo test --test golden_views` records what the templates produce
+/// now, after a change to them that is meant. Look at the diff before committing.
 #[test]
 fn matches_every_recorded_page() {
     let cases = include_str!("golden/views.jsonl");
+    let bless = std::env::var_os("BLESS").is_some();
+    let mut blessed = String::new();
     let mut count = 0;
     for line in cases.lines() {
         let case: serde_json::Value = serde_json::from_str(line).expect("a case");
         let arg = |i: usize| case["args"][i].as_str().expect("a string").to_string();
         let got = match case["fn"].as_str().expect("a name") {
-            "PlanURL" => carrot::views::plan_url(&arg(0)),
             "RecipesURL" => carrot::views::recipes_url(List::from_param(&arg(0)), &arg(1), &arg(2)),
             "DayLong" => carrot::views::day_long(&Day::stored(&arg(0))),
             "RenderView" => render(&arg(0)).expect("a page"),
             other => panic!("unknown function {other}"),
         };
-        assert_eq!(Some(got.as_str()), case["ok"].as_str(), "{}", case["args"]);
+        if bless {
+            let mut case = case;
+            case["ok"] = got.into();
+            blessed += &format!("{case}\n");
+        } else {
+            assert_eq!(Some(got.as_str()), case["ok"].as_str(), "{}", case["args"]);
+        }
         count += 1;
     }
-    assert!(count > 1000, "{count} cases");
+    if bless {
+        let path = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/golden/views.jsonl");
+        std::fs::write(path, blessed).expect("written");
+    }
+    assert!(count > 900, "{count} cases");
 }

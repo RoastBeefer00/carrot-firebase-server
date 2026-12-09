@@ -58,3 +58,7 @@ verify:
 # Never let a local command reach the real database.
 _emulator-only:
     @test -n "${FIRESTORE_EMULATOR_HOST:-}" || { echo "FIRESTORE_EMULATOR_HOST is not set: use the devenv shell"; exit 1; }
+
+# Drive a local app (APP_ENV=development PORT=8090, against the emulator) in a headless browser.
+ui-test:
+    rust/port/ui-test.sh

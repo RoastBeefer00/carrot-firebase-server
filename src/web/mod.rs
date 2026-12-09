@@ -122,7 +122,8 @@ pub async fn app(dist: PathBuf) -> Result<Router, StartError> {
 /// The routes. Those needing a signed-in user take [`CurrentUser`].
 fn routes(app: Arc<App>) -> Router {
     let router = Router::new()
-        .route("/", get(pages::index))
+        .route("/", get(pages::recipes_page))
+        // The page this was once, kept for links.
         .route("/recipes", get(pages::recipes_page))
         .route("/groceries", get(pages::groceries_page))
         .route("/admin", get(admin::page))

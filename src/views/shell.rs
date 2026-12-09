@@ -3,7 +3,7 @@
 use crate::model::state::Recipe;
 use hypertext::prelude::*;
 
-use crate::views::data::{List, Shell, View, Week, plan_url, recipes_url, vals};
+use crate::views::data::{List, Shell, View, Week, recipes_url, vals};
 use crate::views::{classes, hypertext_elements};
 
 fn icon_path(name: &str) -> &'static str {
@@ -73,7 +73,6 @@ pub(crate) fn shell<'a>(s: &'a Shell, children: impl Renderable + 'a) -> impl Re
         <header class="sticky top-0 z-30 bg-mantle border-b border-surface0">
             <div class="mx-auto max-w-[1400px] flex items-center gap-3 h-14 px-4">
                 <a href="/" class="text-lavender text-xl font-semibold tracking-tight whitespace-nowrap">"R&J Meals"</a>
-                <nav class="hidden md:flex gap-1 ml-2" aria-label="Pages">(top_tab("/", "Plan", s.active == Some(View::Plan))) (top_tab("/recipes", "Recipes", s.active == Some(View::Recipes)))</nav>
                 <div class="ml-auto flex items-center gap-3 min-w-0">
                     <button type="button" hx-get="/api/groceries" hx-target="#drawer" hx-swap="innerHTML" class="hidden md:inline-flex items-center gap-2 h-9 px-3 rounded-lg bg-surface1 hover:bg-surface2 text-text text-sm font-semibold transition-colors">
                         (icon("cart", 18))
@@ -93,9 +92,8 @@ pub(crate) fn shell<'a>(s: &'a Shell, children: impl Renderable + 'a) -> impl Re
         </header>
         (children)
         <nav class="bottom-nav md:hidden" aria-label="Pages">
-            (bottom_tab("/", "Plan", "cal", s.active == Some(View::Plan), 0))
-            (bottom_tab("/recipes", "Recipes", "book", s.active == Some(View::Recipes), 0))
-            (bottom_tab("/groceries", "Groceries", "cart", s.active == Some(View::Groceries), s.grocery_count))
+            (bottom_tab(View::Recipes, "/", "Meals", "cal", s.active == Some(View::Recipes), 0))
+            (bottom_tab(View::Groceries, "/groceries", "Groceries", "cart", s.active == Some(View::Groceries), s.grocery_count))
         </nav>
         @if !s.toast.is_empty() {
             <div class="toast" role="status">(&s.toast)</div>
@@ -103,20 +101,19 @@ pub(crate) fn shell<'a>(s: &'a Shell, children: impl Renderable + 'a) -> impl Re
     }
 }
 
-fn top_tab(href: &'static str, label: &'static str, active: bool) -> impl Renderable {
-    let class = classes(
-        "h-9 px-3 inline-flex items-center rounded-lg font-medium transition-colors",
-        &[
-            ("text-lavender bg-lavender/12", active),
-            ("text-subtext0 hover:text-text", !active),
-        ],
-    );
-    rsx! {
-        <a href=(href) class=(class) aria-current=[active.then_some("page")]>(label)</a>
-    }
+/// Moves to a page without loading the document again. The link still works
+/// where scripts don't, and for opening in a new tab.
+fn nav(view: View) -> String {
+    vals(&[
+        ("view", view.as_str()),
+        ("list", ""),
+        ("sel", ""),
+        ("week", ""),
+    ])
 }
 
 fn bottom_tab(
+    view: View,
     href: &'static str,
     label: &'static str,
     name: &'static str,
@@ -125,7 +122,7 @@ fn bottom_tab(
 ) -> impl Renderable {
     let class = classes("bottom-tab", &[("is-active", active)]);
     rsx! {
-        <a href=(href) class=(class) aria-current=[active.then_some("page")]>
+        <a href=(href) hx-get="/api/view" hx-vals=(nav(view)) hx-push-url=(href) class=(class) aria-current=[active.then_some("page")]>
             <span class="bottom-tab-icon">
                 (icon(name, 22))
                 @if count > 0 {
@@ -170,7 +167,7 @@ pub(crate) fn week_nav(
             (week_step(view, list, sel, week.shifted(-1), "left", "Previous week"))
             (week_step(view, list, sel, week.shifted(1), "right", "Next week"))
             @if !week.param().is_empty() {
-                <button type="button" hx-get="/api/view" hx-vals=(week_vals(view, list, sel, "")) hx-push-url=(week_url(view, list, sel, "")) class="ml-1 h-8 px-3 rounded-lg text-sm font-semibold text-lavender hover:bg-lavender/12">"Today"</button>
+                <button type="button" hx-get="/api/view" hx-vals=(week_vals(view, list, sel, "")) hx-push-url=(week_url(list, sel, "")) class="ml-1 h-8 px-3 rounded-lg text-sm font-semibold text-lavender hover:bg-lavender/12">"Today"</button>
             }
         </div>
     }
@@ -186,7 +183,7 @@ fn week_step<'a>(
 ) -> impl Renderable + 'a {
     let param = week.param();
     rsx! {
-        <button type="button" hx-get="/api/view" hx-vals=(week_vals(view, list, sel, &param)) hx-push-url=(week_url(view, list, sel, &param)) aria-label=(label) title=(label) class="icon-btn w-9! h-9!">
+        <button type="button" hx-get="/api/view" hx-vals=(week_vals(view, list, sel, &param)) hx-push-url=(week_url(list, sel, &param)) aria-label=(label) title=(label) class="icon-btn w-9! h-9!">
             (icon(name, 22))
         </button>
     }
@@ -201,12 +198,8 @@ fn week_vals(view: View, list: Option<List>, sel: &str, week: &str) -> String {
     ])
 }
 
-fn week_url(view: View, list: Option<List>, sel: &str, week: &str) -> String {
-    if view == View::Recipes {
-        recipes_url(list.unwrap_or_default(), sel, week)
-    } else {
-        plan_url(week)
-    }
+fn week_url(list: Option<List>, sel: &str, week: &str) -> String {
+    recipes_url(list.unwrap_or_default(), sel, week)
 }
 
 /// Adds recipes by name or ingredient.
@@ -236,7 +229,7 @@ pub(crate) fn typeahead_list(recipes: &[Recipe]) -> impl Renderable + '_ {
                 <ul class="absolute left-0 right-0 top-12 z-40 bg-surface0 border border-surface1 rounded-xl shadow-2xl overflow-hidden p-1">
                     @for r in recipes {
                         <li>
-                            <button type="button" hx-post=(format!("/api/recipes/pick/{}", r.id)) class="w-full flex items-center justify-between gap-3 px-3 py-2.5 text-left rounded-lg hover:bg-surface1 active:bg-surface2 transition-colors">
+                            <button type="button" hx-post=(format!("/api/recipes/pick/{}", r.id)) data-optimistic="add" class="w-full flex items-center justify-between gap-3 px-3 py-2.5 text-left rounded-lg hover:bg-surface1 active:bg-surface2 transition-colors">
                                 <span class="text-text text-sm truncate">(&r.name)</span>
                                 " "
                                 <span class="text-subtext0 text-xs shrink-0">(&r.time)</span>
@@ -251,7 +244,7 @@ pub(crate) fn typeahead_list(recipes: &[Recipe]) -> impl Renderable + '_ {
 
 pub(crate) fn random_button() -> impl Renderable {
     rsx! {
-        <form hx-post="/api/recipes/random" class="flex shrink-0">
+        <form hx-post="/api/recipes/random" data-optimistic="add" class="flex shrink-0">
             <button type="submit" class="inline-flex items-center gap-2 h-11 pl-4 pr-3 rounded-l-xl bg-surface1 hover:bg-surface2 text-text font-semibold transition-colors">(icon("shuffle", 20)) " Random"</button>
             " "
             <select name="amount" aria-label="How many random recipes" class="h-11 rounded-r-xl bg-surface1 hover:bg-surface2 border-l border-surface2 pl-2 pr-1 text-text font-semibold outline-none cursor-pointer">
@@ -263,32 +256,13 @@ pub(crate) fn random_button() -> impl Renderable {
     }
 }
 
-/// Whether a recipe counts toward the grocery list.
-pub(crate) fn grocery_toggle(r: &Recipe, size: u32) -> impl Renderable + '_ {
-    let title = if r.skip_groceries {
-        "Not on grocery list"
-    } else {
-        "On grocery list"
-    };
-    let class = classes(
-        "icon-btn",
-        &[(
-            "text-lavender bg-lavender/15 hover:bg-lavender/25",
-            !r.skip_groceries,
-        )],
-    );
-    rsx! {
-        <button type="button" hx-post=(format!("/api/recipes/groceries/{}", r.id)) aria-pressed=(if r.skip_groceries { "false" } else { "true" }) title=(title) aria-label=(title) class=(class)>(icon(if r.skip_groceries { "cartOff" } else { "cart" }, size))</button>
-    }
+/// Names a recipe's tile so that the page can animate it moving. A name may
+/// appear once on a page, and each recipe is shown once.
+pub(crate) fn transition_name(id: &str) -> String {
+    format!("view-transition-name: r-{id}")
 }
 
-pub(crate) fn favorite_button(r: &Recipe, size: u32) -> impl Renderable + '_ {
-    let title = if r.favorite {
-        "Remove from favorites"
-    } else {
-        "Add to favorites"
-    };
-    rsx! {
-        <button type="button" hx-post=(format!("/api/recipes/favorites/{}", r.id)) aria-pressed=(if r.favorite { "true" } else { "false" }) title=(title) aria-label=(title) class="icon-btn text-green hover:bg-green/15">(icon(if r.favorite { "heartF" } else { "heart" }, size))</button>
-    }
+/// `aria-pressed`'s values.
+pub(crate) fn flag(on: bool) -> &'static str {
+    if on { "true" } else { "false" }
 }

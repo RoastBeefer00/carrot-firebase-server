@@ -6,17 +6,9 @@ use crate::text::GroceryItem;
 use hypertext::{Raw, prelude::*};
 use serde_json::json;
 
-use crate::model::days::Day;
-
-use crate::views::data::{
-    List, PlanData, Shell, View, Week, asset, date_long, day_short, elsewhere, iso, plan_summary,
-    plural, recipes_on, recipes_url, vals, weekday_long, weekday_short,
-};
-use crate::views::shell::{
-    favorite_button, grocery_toggle, icon, random_button, search_box, shell, typeahead_list,
-    view_ctx, week_nav,
-};
-use crate::views::{classes, hypertext_elements};
+use crate::views::data::{Shell, View, asset, plural};
+use crate::views::hypertext_elements;
+use crate::views::shell::{icon, shell, typeahead_list, view_ctx};
 
 /// The inline script of the document, exactly as the original has it.
 const SCRIPT: &str = include_str!("page.js");
@@ -38,120 +30,19 @@ pub fn index<'a>(page: impl Renderable + 'a) -> impl Renderable + 'a {
                 <link rel="stylesheet" href=(asset("/dist/tailwind.css"))>
                 <link rel="icon" href=(asset("/dist/favicon.ico"))>
                 <script defer src=(asset("/dist/app.js"))></script>
+                // Plugins load before Alpine itself.
+                <script defer src="https://cdn.jsdelivr.net/npm/@alpinejs/morph@3.15.12/dist/cdn.min.js"></script>
                 <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.15.12/dist/cdn.min.js"></script>
                 <script src="https://cdn.jsdelivr.net/npm/htmx.org@2.0.10/dist/htmx.min.js"></script>
                 // XSS SAFETY: a file of this crate.
                 <script>(Raw::dangerously_create(SCRIPT))</script>
                 <title>"Magenta Carrot"</title>
             </head>
-            <body class="bg-base text-text pb-16 md:pb-0" hx-target="#page" hx-swap="innerHTML" hx-include="#view-ctx" hx-sync="#page:queue all">
+            <body class="bg-base text-text pb-16 md:pb-0" hx-ext="alpine-morph" hx-target="#page" hx-swap="alpine-morph transition:true" hx-include="#view-ctx" hx-sync="#page:queue all">
                 <div id="page">(page)</div>
                 <div id="drawer"></div>
             </body>
         </html>
-    }
-}
-
-/// One week by date, and a tray of recipes without a date.
-pub fn plan_page<'a>(s: &'a Shell, d: &'a PlanData) -> impl Renderable + 'a {
-    let others = elsewhere(&d.recipes, d.week);
-    let unplanned = recipes_on(&d.recipes, &Day::Unplanned).count();
-    shell(
-        s,
-        rsx! {
-            (view_ctx(View::Plan, "", None, d.week.param()))
-            <main class="mx-auto w-full max-w-[1400px] px-4 pt-5 pb-10 flex flex-col gap-4">
-                <div class="flex flex-wrap items-end justify-between gap-3">
-                    <div>
-                        <div class="flex items-center gap-2">
-                            <h1 class="text-2xl font-semibold tracking-tight text-text">(d.week.label())</h1>
-                            (week_nav(View::Plan, None, "", d.week))
-                        </div>
-                        <p class="text-sm text-subtext0 tabular-nums">(plan_summary(d))</p>
-                    </div>
-                    <div class="flex flex-wrap gap-2 flex-1 basis-[300px] min-w-0 max-w-[640px]">(search_box()) (random_button())</div>
-                </div>
-                <div class="plan-board">
-                    @for day in d.week.days() {
-                        <section class=(classes("plan-day", &[("is-today", day == d.week.today)])) data-drop=(iso(day))>
-                            <h2 class="plan-day-label">
-                                <span class="plan-day-name">
-                                    <span class="lg:hidden">(weekday_short(day))</span>
-                                    " "
-                                    <span class="hidden lg:inline">(weekday_long(day))</span>
-                                </span>
-                                " "
-                                <span class="plan-day-date">(day.day())</span>
-                            </h2>
-                            <div class="plan-day-items" data-items>
-                                @for r in recipes_on(&d.recipes, &Day::On(day)) {
-                                    (plan_tile(r, d.week))
-                                }
-                                <p class=(classes("plan-empty", &[("hidden", d.recipes.iter().any(|r| r.day == Day::On(day)))])) data-empty>"Nothing planned"</p>
-                            </div>
-                        </section>
-                    }
-                </div>
-                <section class="plan-tray" data-drop="">
-                    <h2 class="label">"Not planned yet · " (unplanned)</h2>
-                    <div class="plan-tray-items" data-items>
-                        @for r in recipes_on(&d.recipes, &Day::Unplanned) {
-                            (plan_tile(r, d.week))
-                        }
-                    </div>
-                    <p class="text-overlay1 text-sm">"Search and Random add recipes here. Tap a day to plan one, or drag any meal onto a day. On a phone, press and hold a meal first, or use its grip."</p>
-                </section>
-                @if !others.is_empty() {
-                    <section class="flex flex-col gap-2">
-                        <h2 class="label">"Planned for other weeks · " (others.len())</h2>
-                        <div class="plan-tray-items">
-                            @for r in &others {
-                                (plan_tile(r, d.week))
-                            }
-                        </div>
-                    </section>
-                }
-                @if !d.recipes.is_empty() {
-                    (clear_week())
-                }
-            </main>
-        },
-    )
-}
-
-fn plan_tile(r: &Recipe, w: Week) -> impl Renderable + '_ {
-    let url = recipes_url(List::Week, &r.id, &w.param());
-    rsx! {
-        <div class=(classes("plan-tile", &[("is-off", r.skip_groceries)])) data-drag=(&r.id)>
-            <span class="grip" data-grip title="Drag to another day">(icon("grip", 18))</span>
-            " "
-            <a class="plan-tile-main" href=(&url)>
-                <span class="plan-tile-name">(&r.name)</span>
-                " "
-                <span class="text-subtext0 text-xs">
-                    @if !r.day.is_unplanned() && !w.contains(&r.day) {
-                        <span class="text-lavender">(day_short(&r.day))</span>
-                        " · "
-                    }
-                    (&r.time)
-                    " "
-                    @if r.skip_groceries {
-                        "· no groceries"
-                    }
-                </span>
-            </a>
-            <div class="plan-tile-icons">(grocery_toggle(r, 17)) (favorite_button(r, 17))</div>
-            // Every tile has the day buttons and only the tray shows them.
-            <div class="plan-quick" aria-label="Plan for">
-                @for day in w.days() {
-                    <button type="button" hx-post=(format!("/api/plan/day/{}", r.id)) hx-vals=(vals(&[("day", &iso(day))])) title=(date_long(day))>
-                        (weekday_short(day))
-                        " "
-                        <span class="tabular-nums">(day.day())</span>
-                    </button>
-                }
-            </div>
-        </div>
     }
 }
 
@@ -232,11 +123,12 @@ pub fn grocery_page<'a>(
 /// The grocery list over the page on desktop.
 pub fn grocery_drawer(items: &[GroceryItem], meals: usize) -> impl Renderable + '_ {
     rsx! {
-        <div x-data x-on:keydown.escape.window="$root.remove()">
-            <button type="button" aria-label="Close grocery list" class="fixed inset-0 z-50 bg-crust/60" x-on:click="$root.remove()"></button>
-            <aside role="dialog" aria-label="Grocery list" class="fixed z-50 inset-y-0 right-0 w-full max-w-[420px] flex flex-col bg-base border-l border-surface1 shadow-2xl">
+        // Closing plays the animation backwards, then removes the drawer.
+        <div x-data="{ close() { this.$root.setAttribute('data-closing', ''); setTimeout(() => this.$root.remove(), 160) } }" x-on:keydown.escape.window="close()">
+            <button type="button" aria-label="Close grocery list" class="drawer-backdrop fixed inset-0 z-50 bg-crust/60" x-on:click="close()"></button>
+            <aside role="dialog" aria-label="Grocery list" class="drawer-panel fixed z-50 inset-y-0 right-0 w-full max-w-[420px] flex flex-col bg-base border-l border-surface1 shadow-2xl">
                 <div class="flex justify-end p-2">
-                    <button type="button" aria-label="Close" x-on:click="$root.remove()" class="icon-btn">(icon("close", 22))</button>
+                    <button type="button" aria-label="Close" x-on:click="close()" class="icon-btn">(icon("close", 22))</button>
                 </div>
                 <div class="flex-1 overflow-y-auto px-5 pb-6">(grocery_list(items, meals))</div>
             </aside>

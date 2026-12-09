@@ -7,7 +7,7 @@ use hypertext::{Raw, prelude::*};
 use crate::model::days::{Day, by_day};
 use crate::model::state::{Recipe, State};
 use crate::text::{GroceryItem, combine};
-use crate::views::{self, List, PlanData, RecipesData, Shell, View, Week, day_long, recipes_url};
+use crate::views::{self, List, RecipesData, Shell, View, Week, day_long, recipes_url};
 use crate::web::error::{Error, Result};
 use crate::web::extract::{CurrentUser, ViewCtx};
 use crate::web::http::{Input, Page};
@@ -93,13 +93,6 @@ fn content(user: &CurrentUser, state: &State, ctx: &ViewCtx, toast: &str) -> Str
                 .render()
                 .into_inner()
         }
-        View::Plan => {
-            let data = PlanData {
-                recipes: state.recipes,
-                week,
-            };
-            views::plan_page(&shell, &data).render().into_inner()
-        }
     }
 }
 
@@ -134,14 +127,6 @@ pub(crate) async fn save_and_respond(
 ) -> Result {
     user.app.db.save_state(state).await?;
     Ok(respond(user, state, ctx, toast))
-}
-
-pub(crate) async fn index(user: CurrentUser, input: Input) -> Page {
-    let ctx = ViewCtx {
-        week: input.query.get("week").into(),
-        ..ViewCtx::default()
-    };
-    full_page(&user, ctx)
 }
 
 pub(crate) async fn recipes_page(user: CurrentUser, input: Input) -> Page {

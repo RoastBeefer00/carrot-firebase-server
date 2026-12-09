@@ -6,13 +6,9 @@ mod pages;
 mod recipes;
 mod shell;
 
-pub use data::{
-    List, PlanData, RecipesData, Shell, View, Week, day_long, load_asset_versions, plan_url,
-    recipes_url,
-};
+pub use data::{List, RecipesData, Shell, View, Week, day_long, load_asset_versions, recipes_url};
 pub use pages::{
-    add_recipe_form, admin_page, admin_panel, grocery_drawer, grocery_page, index, plan_page,
-    typeahead,
+    add_recipe_form, admin_page, admin_panel, grocery_drawer, grocery_page, index, typeahead,
 };
 pub use recipes::recipes_page;
 

@@ -6,7 +6,7 @@ use axum::response::Response;
 use rand::seq::SliceRandom;
 
 use crate::model::state::{Recipe, State};
-use crate::views::{self, List, View, recipes_url};
+use crate::views::{self, List, recipes_url};
 use crate::web::error::{Error, Result};
 use crate::web::extract::{CurrentUser, ViewCtx};
 use crate::web::http::{self, Input, Page};
@@ -16,18 +16,16 @@ fn missing() -> Error {
     Error::Status(StatusCode::NOT_FOUND)
 }
 
-/// On the recipes page, a newly listed recipe becomes the selected one.
+/// A recipe picked from a search becomes the selected one.
 fn select(ctx: &mut ViewCtx, id: &str) {
-    if ctx.view == View::Recipes {
-        ctx.list = List::Week;
-        ctx.sel = id.into();
-    }
+    ctx.list = List::Week;
+    ctx.sel = id.into();
 }
 
 /// Saves the recipes that aren't listed yet, unplanned, and re-renders.
 async fn add_and_respond(
     user: &CurrentUser,
-    mut ctx: ViewCtx,
+    ctx: ViewCtx,
     found: Vec<Recipe>,
     none: &str,
 ) -> Result {
@@ -41,7 +39,6 @@ async fn add_and_respond(
     } else {
         format!("Added {} recipes to Not planned", unlisted.len())
     };
-    select(&mut ctx, &first.id);
     state.add_recipes(unlisted);
     save_and_respond(user, &state, &ctx, &toast).await
 }

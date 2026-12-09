@@ -181,3 +181,20 @@ Status: accepted (2026-12-08)
 Context: Add random and swap read the id list and then each recipe from Firestore (as Go does), 340 of 601 ms in one production trace, though every recipe is already in memory.
 Decision: Pick from the cache. An empty cache is an error. The `ids` document is still written when a recipe is added.
 Consequences: No reads to pick. Any stored recipe can be picked, whether or not it is in `ids`.
+
+## ADR-025: Smoothness (carries out ADR-008)
+Status: accepted (2026-12-09)
+Context: Every action saved, rendered the whole page and replaced `#page`, so the screen flashed, lost scroll and focus, and waited on the 160–190 ms write. The tabs were full page loads.
+Decision: Keep the server rendering whole pages, and change how they are applied.
+- Morphing: a page is merged into the one on screen with Alpine's morph (`hx-swap="alpine-morph"`, an htmx extension in `app.js`), so scroll, focus, typed text and Alpine state stay. Elements are keyed (`data-drag`, `data-key`) so a different recipe never inherits another's cooking state.
+- Navigation: the tabs and plan tiles fetch `/api/view` and push the URL; the links still work without scripts.
+- Transitions: htmx's View Transitions. Tiles carry `view-transition-name`, so they slide to where they went; moving between pages cross-fades for 140 ms. Reduced motion turns it off.
+- Answering first (`data-optimistic`): toggles and day chips flip, a removed recipe leaves, a planned tile moves, and Random or a picked recipe shows placeholder tiles, all before the server answers. Toggles draw both states and let `aria-pressed` choose. The answer is what stays; when several are waiting only the last is applied, so nothing flickers back. A failed action says so and fetches the saved page.
+- Returning to the tab fetches and morphs the page in place after 30 s away, not a reload. An ended session reloads to the sign-in.
+Consequences: Page markup changed, so `tests/golden/views.jsonl` (`BLESS=1 cargo test --test golden_views`) and `app-cases/` were recorded again. `rust/port/ui-test.sh` drives a headless browser against a local app. Back and forward still reload the page (htmx's history cache is off). The server does not yet send only the part that changed.
+
+## ADR-026: One meals page instead of Plan and Recipes
+Status: accepted (2026-12-09)
+Context: Adding recipes was on the Plan page, but swapping and removing were on the Recipes page, so planning meant going back and forth.
+Decision: `/` is one page: your meals on the left, the recipe on the right (on a phone, the list, and a recipe opens over it). The Plan page and its seven-column board are gone; `/recipes` still opens the same page for old links. On the left: search, Random, the week and its arrows, and the meals with Not planned first, since that is where new ones land. Each row has Swap and Remove (always on a phone, on hover with a mouse) and can be dragged to a day. The recipe has the day choices, the grocery list and favorite buttons, and cooking. Favorites stay a tab of the same list. The bottom bar has Meals and Groceries. Adding with Random leaves the selection alone, so a phone stays on the list; picking one recipe from a search opens it.
+Consequences: `plan_page`, `PlanData`, `plan_url`, the plan CSS and `View::Plan` are removed; any unknown `view` value means the meals page. `tests/golden/views.jsonl` lost the plan cases and everything else was recorded again. A week's days are listed one under another, not side by side, so the whole week is seen by scrolling.
