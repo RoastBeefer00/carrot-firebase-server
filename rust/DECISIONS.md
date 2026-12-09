@@ -214,3 +214,9 @@ Status: accepted (2026-12-09)
 Context: The Rust app has been live since 2026-12-09, and the app is for one person who prefers Rust.
 Decision: Delete the Go code (`main.go`, `handlers/`, `services/`, `db/`, `middlewares/`, `cmd/`, the templ views, `go.mod`), its tooling (`.air.toml`, `app.yaml`, the Tailwind 3 `package.json` and config) and `rust/port/original.sh`. Go and templ leave `devenv.nix`. The scripts that loaded sample data with the Go seed tool use `cargo run --bin seed`. The path-traversal requests in the recorded cases ask for `Cargo.toml` instead of `go.mod`.
 Consequences: The Go app can be read in git history before this commit, and the last Go revision stays on Cloud Run as `magenta-carrot-00027-9zb`. Comments such as "Port of `main.go`" in `src/` now point at files in history. The ignored recipe export moved from `services/testdata/` to `testdata/`.
+
+## ADR-029: The live service moves to us-central1
+Status: accepted (2026-12-09)
+Context: Firestore is in `nam5`, and a benchmark showed 25 to 30 ms less server time per page from us-central1.
+Decision: Create `magenta-carrot` in us-central1 with the same image and settings (1 CPU, 128 MB, one instance, the same service account and secrets), move the domain mapping for recipes.jacobjasmin.com to it, and deploy there from the workflow. The domain's CNAME (`ghs.googlehosted.com`) and the Google redirect address did not change.
+Consequences: A domain mapping lives in one region, so it was deleted in us-west1 and created in us-central1. Google kept routing the domain to the old service for about 10 minutes, then Cloudflare answered 525 for about 12 minutes until the new certificate reached Google's servers. The Artifact Registry stays in us-west4. The old us-west1 service is kept, idle, as a rollback until it is deleted.
