@@ -7,8 +7,5 @@ Access-Control-Request-Method = "POST"
 Origin = "http://example.com"
 
 [response]
-status = 405
+status = 404
 optional_headers = []
-
-[response.headers]
-allow = "GET,HEAD"

@@ -2,7 +2,7 @@
 {"method": "GET", "path": "/recipes", "headers": {}}
 {"method": "GET", "path": "/groceries", "headers": {}}
 {"method": "GET", "path": "/admin", "headers": {}}
-{"method": "GET", "path": "/api/view", "headers": {}}
+{"method": "GET", "path": "/?list=fav", "headers": {}}
 {"method": "GET", "path": "/api/groceries", "headers": {}}
 {"method": "GET", "path": "/", "headers": {"Cookie": "userid=not-base64!"}}
 {"method": "GET", "path": "/", "headers": {"Cookie": "userid=YWJj"}}
@@ -30,7 +30,9 @@
 {"method": "GET", "path": "/recipes?list=fav", "headers": {"Cookie": "userid=AAAAAAAAAAAAAAAAT_5gvUco6shRNhhbGR4vXbgEO3KwVgLSEw=="}}
 {"method": "GET", "path": "/recipes?id=missing&list=zzz&week=2027-01-04", "headers": {"Cookie": "userid=AAAAAAAAAAAAAAAAT_5gvUco6shRNhhbGR4vXbgEO3KwVgLSEw=="}}
 {"method": "GET", "path": "/", "headers": {"Cookie": "userid=AAAAAAAAAAAAAAAAT_5gvUco6shRNhhbGR4vXbgEO3KwVgLSEw==; tz=Pacific/Auckland"}}
-{"method": "GET", "path": "/api/view?view=other", "headers": {"Cookie": "userid=AAAAAAAAAAAAAAAAT_5gvUco6shRNhhbGR4vXbgEO3KwVgLSEw=="}}
+{"method": "GET", "path": "/?list=other", "headers": {"HX-Request": "true", "Cookie": "userid=AAAAAAAAAAAAAAAAT_5gvUco6shRNhhbGR4vXbgEO3KwVgLSEw=="}}
+{"method": "GET", "path": "/recipes?id=seed-short-ribs&list=week", "headers": {"HX-Request": "true", "Cookie": "userid=AAAAAAAAAAAAAAAAT_5gvUco6shRNhhbGR4vXbgEO3KwVgLSEw=="}}
+{"method": "GET", "path": "/", "headers": {"HX-Request": "true"}}
 {"method": "GET", "path": "/api/recipes/all", "headers": {"Cookie": "userid=AAAAAAAAAAAAAAAAT_5gvUco6shRNhhbGR4vXbgEO3KwVgLSEw=="}}
 {"method": "GET", "path": "/api/recipes/typeahead?search=", "headers": {"Cookie": "userid=AAAAAAAAAAAAAAAAT_5gvUco6shRNhhbGR4vXbgEO3KwVgLSEw=="}}
 {"method": "GET", "path": "/api/recipes/typeahead?filter=ingredients&search=", "headers": {"Cookie": "userid=AAAAAAAAAAAAAAAAT_5gvUco6shRNhhbGR4vXbgEO3KwVgLSEw=="}}
@@ -58,50 +60,51 @@
 {"method": "GET", "path": "/api/recipes/typeahead?filter=ingredients&search=%3Cscript%3E%27%22%26", "headers": {"Cookie": "userid=AAAAAAAAAAAAAAAAT_5gvUco6shRNhhbGR4vXbgEO3KwVgLSEw=="}}
 {"method": "GET", "path": "/api/recipes/typeahead?search=lemon%20", "headers": {"Cookie": "userid=AAAAAAAAAAAAAAAAT_5gvUco6shRNhhbGR4vXbgEO3KwVgLSEw=="}}
 {"method": "GET", "path": "/api/recipes/typeahead?filter=ingredients&search=lemon%20", "headers": {"Cookie": "userid=AAAAAAAAAAAAAAAAT_5gvUco6shRNhhbGR4vXbgEO3KwVgLSEw=="}}
-{"method": "POST", "path": "/api/recipes/search", "headers": {"Cookie": "userid=AAAAAAAAAAAAAAAAT_5gvUco6shRNhhbGR4vXbgEO3KwVgLSEw==", "Content-Type": "application/x-www-form-urlencoded"}, "body": "view=plan&sel=&list=week&week=&search=&filter=name"}
-{"method": "POST", "path": "/api/recipes/search", "headers": {"Cookie": "userid=AAAAAAAAAAAAAAAAT_5gvUco6shRNhhbGR4vXbgEO3KwVgLSEw==", "Content-Type": "application/x-www-form-urlencoded"}, "body": "view=plan&sel=&list=week&week=&search=zzzz&filter=name"}
-{"method": "POST", "path": "/api/recipes/search", "headers": {"Cookie": "userid=AAAAAAAAAAAAAAAAT_5gvUco6shRNhhbGR4vXbgEO3KwVgLSEw==", "Content-Type": "application/x-www-form-urlencoded"}, "body": "view=plan&sel=&list=week&week=&search=%3Cb%3E%27%22%26%E2%80%9C%E2%80%9D&filter=name"}
-{"method": "POST", "path": "/api/recipes/search", "headers": {"Cookie": "userid=AAAAAAAAAAAAAAAAT_5gvUco6shRNhhbGR4vXbgEO3KwVgLSEw==", "Content-Type": "application/x-www-form-urlencoded"}, "body": "view=plan&sel=&list=week&week=&search=soup&filter=name"}
-{"method": "POST", "path": "/api/recipes/search", "headers": {"Cookie": "userid=AAAAAAAAAAAAAAAAT_5gvUco6shRNhhbGR4vXbgEO3KwVgLSEw==", "Content-Type": "application/x-www-form-urlencoded"}, "body": "view=plan&sel=&list=week&week=&search=soup&filter=name"}
+{"method": "POST", "path": "/api/recipes/search", "headers": {"Cookie": "userid=AAAAAAAAAAAAAAAAT_5gvUco6shRNhhbGR4vXbgEO3KwVgLSEw==", "Content-Type": "application/x-www-form-urlencoded"}, "body": "view=recipes&sel=&list=week&week=&search=&filter=name"}
+{"method": "POST", "path": "/api/recipes/search", "headers": {"Cookie": "userid=AAAAAAAAAAAAAAAAT_5gvUco6shRNhhbGR4vXbgEO3KwVgLSEw==", "Content-Type": "application/x-www-form-urlencoded"}, "body": "view=recipes&sel=&list=week&week=&search=zzzz&filter=name"}
+{"method": "POST", "path": "/api/recipes/search", "headers": {"Cookie": "userid=AAAAAAAAAAAAAAAAT_5gvUco6shRNhhbGR4vXbgEO3KwVgLSEw==", "Content-Type": "application/x-www-form-urlencoded"}, "body": "view=recipes&sel=&list=week&week=&search=%3Cb%3E%27%22%26%E2%80%9C%E2%80%9D&filter=name"}
+{"method": "POST", "path": "/api/recipes/search", "headers": {"Cookie": "userid=AAAAAAAAAAAAAAAAT_5gvUco6shRNhhbGR4vXbgEO3KwVgLSEw==", "Content-Type": "application/x-www-form-urlencoded"}, "body": "view=recipes&sel=&list=week&week=&search=soup&filter=name"}
+{"method": "POST", "path": "/api/recipes/search", "headers": {"Cookie": "userid=AAAAAAAAAAAAAAAAT_5gvUco6shRNhhbGR4vXbgEO3KwVgLSEw==", "Content-Type": "application/x-www-form-urlencoded"}, "body": "view=recipes&sel=&list=week&week=&search=soup&filter=name"}
 {"method": "POST", "path": "/api/recipes/pick/seed-short-ribs", "headers": {"Cookie": "userid=AAAAAAAAAAAAAAAAT_5gvUco6shRNhhbGR4vXbgEO3KwVgLSEw==", "Content-Type": "application/x-www-form-urlencoded"}, "body": "view=recipes&sel=&list=week&week="}
 {"method": "POST", "path": "/api/recipes/pick/seed-short-ribs", "headers": {"Cookie": "userid=AAAAAAAAAAAAAAAAT_5gvUco6shRNhhbGR4vXbgEO3KwVgLSEw==", "Content-Type": "application/x-www-form-urlencoded"}, "body": "view=recipes&sel=&list=week&week="}
-{"method": "POST", "path": "/api/recipes/pick/missing", "headers": {"Cookie": "userid=AAAAAAAAAAAAAAAAT_5gvUco6shRNhhbGR4vXbgEO3KwVgLSEw==", "Content-Type": "application/x-www-form-urlencoded"}, "body": "view=plan&sel=&list=week&week="}
-{"method": "POST", "path": "/api/recipes/pick/seed-lemon-chicken", "headers": {"Cookie": "userid=AAAAAAAAAAAAAAAAT_5gvUco6shRNhhbGR4vXbgEO3KwVgLSEw==", "Content-Type": "application/x-www-form-urlencoded"}, "body": "view=plan&sel=&list=week&week="}
-{"method": "POST", "path": "/api/recipes/week/seed-black-bean-tacos", "headers": {"Cookie": "userid=AAAAAAAAAAAAAAAAT_5gvUco6shRNhhbGR4vXbgEO3KwVgLSEw==", "Content-Type": "application/x-www-form-urlencoded"}, "body": "view=plan&sel=&list=week&week="}
-{"method": "POST", "path": "/api/recipes/random", "headers": {"Cookie": "userid=AAAAAAAAAAAAAAAAT_5gvUco6shRNhhbGR4vXbgEO3KwVgLSEw==", "Content-Type": "application/x-www-form-urlencoded"}, "body": "view=plan&sel=&list=week&week=&amount=abc"}
-{"method": "POST", "path": "/api/recipes/random", "headers": {"Cookie": "userid=AAAAAAAAAAAAAAAAT_5gvUco6shRNhhbGR4vXbgEO3KwVgLSEw==", "Content-Type": "application/x-www-form-urlencoded"}, "body": "view=plan&sel=&list=week&week=&amount=3"}
-{"method": "POST", "path": "/api/recipes/random?amount=2", "headers": {"Cookie": "userid=AAAAAAAAAAAAAAAAT_5gvUco6shRNhhbGR4vXbgEO3KwVgLSEw==", "Content-Type": "application/x-www-form-urlencoded"}, "body": "view=plan&sel=&list=week&week=&amount=-4"}
-{"method": "POST", "path": "/api/recipes/replace/seed-short-ribs", "headers": {"Cookie": "userid=AAAAAAAAAAAAAAAAT_5gvUco6shRNhhbGR4vXbgEO3KwVgLSEw==", "Content-Type": "application/x-www-form-urlencoded"}, "body": "view=plan&sel=&list=week&week="}
-{"method": "POST", "path": "/api/plan/day/seed-tomato-soup", "headers": {"Cookie": "userid=AAAAAAAAAAAAAAAAT_5gvUco6shRNhhbGR4vXbgEO3KwVgLSEw==", "Content-Type": "application/x-www-form-urlencoded"}, "body": "view=plan&sel=&list=week&week=&day=2026-12-07"}
-{"method": "POST", "path": "/api/plan/day/seed-short-ribs", "headers": {"Cookie": "userid=AAAAAAAAAAAAAAAAT_5gvUco6shRNhhbGR4vXbgEO3KwVgLSEw==", "Content-Type": "application/x-www-form-urlencoded"}, "body": "view=plan&sel=&list=week&week=&day=2026-12-09"}
-{"method": "POST", "path": "/api/plan/day/seed-lemon-chicken", "headers": {"Cookie": "userid=AAAAAAAAAAAAAAAAT_5gvUco6shRNhhbGR4vXbgEO3KwVgLSEw==", "Content-Type": "application/x-www-form-urlencoded"}, "body": "view=plan&sel=&list=week&week=&day=2026-12-20"}
-{"method": "POST", "path": "/api/plan/day/seed-lemon-chicken", "headers": {"Cookie": "userid=AAAAAAAAAAAAAAAAT_5gvUco6shRNhhbGR4vXbgEO3KwVgLSEw==", "Content-Type": "application/x-www-form-urlencoded"}, "body": "view=plan&sel=&list=week&week=&day=tomorrow"}
-{"method": "POST", "path": "/api/plan/day/seed-lemon-chicken", "headers": {"Cookie": "userid=AAAAAAAAAAAAAAAAT_5gvUco6shRNhhbGR4vXbgEO3KwVgLSEw==", "Content-Type": "application/x-www-form-urlencoded"}, "body": "view=plan&sel=&list=week&week=&day=2026-02-30"}
-{"method": "POST", "path": "/api/plan/day/missing", "headers": {"Cookie": "userid=AAAAAAAAAAAAAAAAT_5gvUco6shRNhhbGR4vXbgEO3KwVgLSEw==", "Content-Type": "application/x-www-form-urlencoded"}, "body": "view=plan&sel=&list=week&week=&day=2026-12-07"}
-{"method": "POST", "path": "/api/plan/swap/seed-tomato-soup", "headers": {"Cookie": "userid=AAAAAAAAAAAAAAAAT_5gvUco6shRNhhbGR4vXbgEO3KwVgLSEw==", "Content-Type": "application/x-www-form-urlencoded"}, "body": "view=plan&sel=&list=week&week=&with=seed-short-ribs"}
-{"method": "POST", "path": "/api/plan/swap/seed-tomato-soup", "headers": {"Cookie": "userid=AAAAAAAAAAAAAAAAT_5gvUco6shRNhhbGR4vXbgEO3KwVgLSEw==", "Content-Type": "application/x-www-form-urlencoded"}, "body": "view=plan&sel=&list=week&week=&with=seed-tomato-soup"}
-{"method": "POST", "path": "/api/plan/swap/seed-tomato-soup", "headers": {"Cookie": "userid=AAAAAAAAAAAAAAAAT_5gvUco6shRNhhbGR4vXbgEO3KwVgLSEw==", "Content-Type": "application/x-www-form-urlencoded"}, "body": "view=plan&sel=&list=week&week=&with=missing"}
-{"method": "POST", "path": "/api/plan/day/seed-tomato-soup", "headers": {"Cookie": "userid=AAAAAAAAAAAAAAAAT_5gvUco6shRNhhbGR4vXbgEO3KwVgLSEw==", "Content-Type": "application/x-www-form-urlencoded"}, "body": "view=plan&sel=&list=week&week=&day="}
+{"method": "POST", "path": "/api/recipes/pick/missing", "headers": {"Cookie": "userid=AAAAAAAAAAAAAAAAT_5gvUco6shRNhhbGR4vXbgEO3KwVgLSEw==", "Content-Type": "application/x-www-form-urlencoded"}, "body": "view=recipes&sel=&list=week&week="}
+{"method": "POST", "path": "/api/recipes/pick/seed-lemon-chicken", "headers": {"Cookie": "userid=AAAAAAAAAAAAAAAAT_5gvUco6shRNhhbGR4vXbgEO3KwVgLSEw==", "Content-Type": "application/x-www-form-urlencoded"}, "body": "view=recipes&sel=&list=week&week="}
+{"method": "POST", "path": "/api/recipes/week/seed-black-bean-tacos", "headers": {"Cookie": "userid=AAAAAAAAAAAAAAAAT_5gvUco6shRNhhbGR4vXbgEO3KwVgLSEw==", "Content-Type": "application/x-www-form-urlencoded"}, "body": "view=recipes&sel=&list=week&week="}
+{"method": "POST", "path": "/api/recipes/random", "headers": {"Cookie": "userid=AAAAAAAAAAAAAAAAT_5gvUco6shRNhhbGR4vXbgEO3KwVgLSEw==", "Content-Type": "application/x-www-form-urlencoded"}, "body": "view=recipes&sel=&list=week&week=&amount=abc"}
+{"method": "POST", "path": "/api/recipes/random", "headers": {"Cookie": "userid=AAAAAAAAAAAAAAAAT_5gvUco6shRNhhbGR4vXbgEO3KwVgLSEw==", "Content-Type": "application/x-www-form-urlencoded"}, "body": "view=recipes&sel=&list=week&week=&amount=3"}
+{"method": "POST", "path": "/api/recipes/random?amount=2", "headers": {"Cookie": "userid=AAAAAAAAAAAAAAAAT_5gvUco6shRNhhbGR4vXbgEO3KwVgLSEw==", "Content-Type": "application/x-www-form-urlencoded"}, "body": "view=recipes&sel=&list=week&week=&amount=-4"}
+{"method": "POST", "path": "/api/recipes/replace/seed-short-ribs", "headers": {"Cookie": "userid=AAAAAAAAAAAAAAAAT_5gvUco6shRNhhbGR4vXbgEO3KwVgLSEw==", "Content-Type": "application/x-www-form-urlencoded"}, "body": "view=recipes&sel=&list=week&week="}
+{"method": "POST", "path": "/api/plan/day/seed-tomato-soup", "headers": {"Cookie": "userid=AAAAAAAAAAAAAAAAT_5gvUco6shRNhhbGR4vXbgEO3KwVgLSEw==", "Content-Type": "application/x-www-form-urlencoded"}, "body": "view=recipes&sel=&list=week&week=&day=2026-12-07"}
+{"method": "POST", "path": "/api/plan/day/seed-short-ribs", "headers": {"Cookie": "userid=AAAAAAAAAAAAAAAAT_5gvUco6shRNhhbGR4vXbgEO3KwVgLSEw==", "Content-Type": "application/x-www-form-urlencoded"}, "body": "view=recipes&sel=&list=week&week=&day=2026-12-09"}
+{"method": "POST", "path": "/api/plan/day/seed-lemon-chicken", "headers": {"Cookie": "userid=AAAAAAAAAAAAAAAAT_5gvUco6shRNhhbGR4vXbgEO3KwVgLSEw==", "Content-Type": "application/x-www-form-urlencoded"}, "body": "view=recipes&sel=&list=week&week=&day=2026-12-20"}
+{"method": "POST", "path": "/api/plan/day/seed-lemon-chicken", "headers": {"Cookie": "userid=AAAAAAAAAAAAAAAAT_5gvUco6shRNhhbGR4vXbgEO3KwVgLSEw==", "Content-Type": "application/x-www-form-urlencoded"}, "body": "view=recipes&sel=&list=week&week=&day=tomorrow"}
+{"method": "POST", "path": "/api/plan/day/seed-lemon-chicken", "headers": {"Cookie": "userid=AAAAAAAAAAAAAAAAT_5gvUco6shRNhhbGR4vXbgEO3KwVgLSEw==", "Content-Type": "application/x-www-form-urlencoded"}, "body": "view=recipes&sel=&list=week&week=&day=2026-02-30"}
+{"method": "POST", "path": "/api/plan/day/missing", "headers": {"Cookie": "userid=AAAAAAAAAAAAAAAAT_5gvUco6shRNhhbGR4vXbgEO3KwVgLSEw==", "Content-Type": "application/x-www-form-urlencoded"}, "body": "view=recipes&sel=&list=week&week=&day=2026-12-07"}
+{"method": "POST", "path": "/api/plan/swap/seed-tomato-soup", "headers": {"Cookie": "userid=AAAAAAAAAAAAAAAAT_5gvUco6shRNhhbGR4vXbgEO3KwVgLSEw==", "Content-Type": "application/x-www-form-urlencoded"}, "body": "view=recipes&sel=&list=week&week=&with=seed-short-ribs"}
+{"method": "POST", "path": "/api/plan/swap/seed-tomato-soup", "headers": {"Cookie": "userid=AAAAAAAAAAAAAAAAT_5gvUco6shRNhhbGR4vXbgEO3KwVgLSEw==", "Content-Type": "application/x-www-form-urlencoded"}, "body": "view=recipes&sel=&list=week&week=&with=seed-tomato-soup"}
+{"method": "POST", "path": "/api/plan/swap/seed-tomato-soup", "headers": {"Cookie": "userid=AAAAAAAAAAAAAAAAT_5gvUco6shRNhhbGR4vXbgEO3KwVgLSEw==", "Content-Type": "application/x-www-form-urlencoded"}, "body": "view=recipes&sel=&list=week&week=&with=missing"}
+{"method": "POST", "path": "/api/plan/day/seed-tomato-soup", "headers": {"Cookie": "userid=AAAAAAAAAAAAAAAAT_5gvUco6shRNhhbGR4vXbgEO3KwVgLSEw==", "Content-Type": "application/x-www-form-urlencoded"}, "body": "view=recipes&sel=&list=week&week=&day="}
 {"method": "POST", "path": "/api/recipes/favorites/seed-tomato-soup", "headers": {"Cookie": "userid=AAAAAAAAAAAAAAAAT_5gvUco6shRNhhbGR4vXbgEO3KwVgLSEw==", "Content-Type": "application/x-www-form-urlencoded"}, "body": "view=recipes&sel=seed-tomato-soup&list=week&week="}
 {"method": "POST", "path": "/api/recipes/favorites/seed-banana-pancakes", "headers": {"Cookie": "userid=AAAAAAAAAAAAAAAAT_5gvUco6shRNhhbGR4vXbgEO3KwVgLSEw==", "Content-Type": "application/x-www-form-urlencoded"}, "body": "view=recipes&sel=seed-banana-pancakes&list=week&week="}
 {"method": "POST", "path": "/api/recipes/favorites/missing", "headers": {"Cookie": "userid=AAAAAAAAAAAAAAAAT_5gvUco6shRNhhbGR4vXbgEO3KwVgLSEw==", "Content-Type": "application/x-www-form-urlencoded"}, "body": "view=recipes&sel=missing&list=week&week="}
 {"method": "GET", "path": "/api/recipes/favorites", "headers": {"Cookie": "userid=AAAAAAAAAAAAAAAAT_5gvUco6shRNhhbGR4vXbgEO3KwVgLSEw=="}}
 {"method": "GET", "path": "/recipes?list=fav&id=seed-banana-pancakes", "headers": {"Cookie": "userid=AAAAAAAAAAAAAAAAT_5gvUco6shRNhhbGR4vXbgEO3KwVgLSEw=="}}
 {"method": "POST", "path": "/api/recipes/favorites/seed-banana-pancakes", "headers": {"Cookie": "userid=AAAAAAAAAAAAAAAAT_5gvUco6shRNhhbGR4vXbgEO3KwVgLSEw==", "Content-Type": "application/x-www-form-urlencoded"}, "body": "view=recipes&sel=seed-banana-pancakes&list=fav&week="}
-{"method": "POST", "path": "/api/recipes/groceries/seed-short-ribs", "headers": {"Cookie": "userid=AAAAAAAAAAAAAAAAT_5gvUco6shRNhhbGR4vXbgEO3KwVgLSEw==", "Content-Type": "application/x-www-form-urlencoded"}, "body": "view=plan&sel=&list=week&week="}
-{"method": "POST", "path": "/api/recipes/groceries/missing", "headers": {"Cookie": "userid=AAAAAAAAAAAAAAAAT_5gvUco6shRNhhbGR4vXbgEO3KwVgLSEw==", "Content-Type": "application/x-www-form-urlencoded"}, "body": "view=plan&sel=&list=week&week="}
+{"method": "POST", "path": "/api/recipes/groceries/seed-short-ribs", "headers": {"Cookie": "userid=AAAAAAAAAAAAAAAAT_5gvUco6shRNhhbGR4vXbgEO3KwVgLSEw==", "Content-Type": "application/x-www-form-urlencoded"}, "body": "view=recipes&sel=&list=week&week="}
+{"method": "POST", "path": "/api/recipes/groceries/missing", "headers": {"Cookie": "userid=AAAAAAAAAAAAAAAAT_5gvUco6shRNhhbGR4vXbgEO3KwVgLSEw==", "Content-Type": "application/x-www-form-urlencoded"}, "body": "view=recipes&sel=&list=week&week="}
 {"method": "GET", "path": "/", "headers": {"Cookie": "userid=AAAAAAAAAAAAAAAAT_5gvUco6shRNhhbGR4vXbgEO3KwVgLSEw=="}}
 {"method": "GET", "path": "/recipes", "headers": {"Cookie": "userid=AAAAAAAAAAAAAAAAT_5gvUco6shRNhhbGR4vXbgEO3KwVgLSEw=="}}
 {"method": "GET", "path": "/recipes?id=seed-short-ribs", "headers": {"Cookie": "userid=AAAAAAAAAAAAAAAAT_5gvUco6shRNhhbGR4vXbgEO3KwVgLSEw=="}}
 {"method": "GET", "path": "/groceries", "headers": {"Cookie": "userid=AAAAAAAAAAAAAAAAT_5gvUco6shRNhhbGR4vXbgEO3KwVgLSEw=="}}
 {"method": "GET", "path": "/api/groceries", "headers": {"Cookie": "userid=AAAAAAAAAAAAAAAAT_5gvUco6shRNhhbGR4vXbgEO3KwVgLSEw=="}}
 {"method": "GET", "path": "/?week=2026-12-14", "headers": {"Cookie": "userid=AAAAAAAAAAAAAAAAT_5gvUco6shRNhhbGR4vXbgEO3KwVgLSEw=="}}
-{"method": "GET", "path": "/api/view?view=groceries&sel=&list=week&week=", "headers": {"Cookie": "userid=AAAAAAAAAAAAAAAAT_5gvUco6shRNhhbGR4vXbgEO3KwVgLSEw=="}}
+{"method": "GET", "path": "/groceries", "headers": {"HX-Request": "true", "Cookie": "userid=AAAAAAAAAAAAAAAAT_5gvUco6shRNhhbGR4vXbgEO3KwVgLSEw=="}}
+{"method": "GET", "path": "/?id=seed-banana-pancakes&list=fav&week=2026-12-14", "headers": {"HX-Request": "true", "Cookie": "userid=AAAAAAAAAAAAAAAAT_5gvUco6shRNhhbGR4vXbgEO3KwVgLSEw=="}}
 {"method": "POST", "path": "/api/recipes/week/seed-black-bean-tacos", "headers": {"Cookie": "userid=AAAAAAAAAAAAAAAAT_5gvUco6shRNhhbGR4vXbgEO3KwVgLSEw==", "Content-Type": "application/x-www-form-urlencoded"}, "body": "view=recipes&sel=seed-black-bean-tacos&list=week&week="}
-{"method": "POST", "path": "/api/recipes/week/missing", "headers": {"Cookie": "userid=AAAAAAAAAAAAAAAAT_5gvUco6shRNhhbGR4vXbgEO3KwVgLSEw==", "Content-Type": "application/x-www-form-urlencoded"}, "body": "view=plan&sel=&list=week&week="}
+{"method": "POST", "path": "/api/recipes/week/missing", "headers": {"Cookie": "userid=AAAAAAAAAAAAAAAAT_5gvUco6shRNhhbGR4vXbgEO3KwVgLSEw==", "Content-Type": "application/x-www-form-urlencoded"}, "body": "view=recipes&sel=&list=week&week="}
 {"method": "DELETE", "path": "/api/recipes/seed-short-ribs?view=recipes&sel=seed-short-ribs&list=week&week=", "headers": {"Cookie": "userid=AAAAAAAAAAAAAAAAT_5gvUco6shRNhhbGR4vXbgEO3KwVgLSEw=="}}
 {"method": "DELETE", "path": "/api/recipes/missing", "headers": {"Cookie": "userid=AAAAAAAAAAAAAAAAT_5gvUco6shRNhhbGR4vXbgEO3KwVgLSEw=="}}
-{"method": "DELETE", "path": "/api/recipes/all?view=plan&sel=&list=week&week=", "headers": {"Cookie": "userid=AAAAAAAAAAAAAAAAT_5gvUco6shRNhhbGR4vXbgEO3KwVgLSEw=="}}
+{"method": "DELETE", "path": "/api/recipes/all?view=recipes&sel=&list=week&week=", "headers": {"Cookie": "userid=AAAAAAAAAAAAAAAAT_5gvUco6shRNhhbGR4vXbgEO3KwVgLSEw=="}}
 {"method": "GET", "path": "/", "headers": {"Cookie": "userid=AgAAAAAAAAAAAAAAGq6DMv7AJKvkXY_wMXLdYlPTNxUTabzJWGJk"}}
 {"method": "GET", "path": "/recipes", "headers": {"Cookie": "userid=AgAAAAAAAAAAAAAAGq6DMv7AJKvkXY_wMXLdYlPTNxUTabzJWGJk"}}
 {"method": "GET", "path": "/recipes?list=fav", "headers": {"Cookie": "userid=AgAAAAAAAAAAAAAAGq6DMv7AJKvkXY_wMXLdYlPTNxUTabzJWGJk"}}

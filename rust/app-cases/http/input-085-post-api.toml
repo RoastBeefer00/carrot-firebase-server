@@ -1,16 +1,12 @@
 [request]
 method = "POST"
-path = "/api/recipes/favorites/seed-tomato-soup"
-body = "view=recipes&sel=seed-tomato-soup&list=week&week="
+path = "/api/plan/swap/seed-tomato-soup"
+body = "view=recipes&sel=&list=week&week=&with=missing"
 
 [request.headers]
 Content-Type = "application/x-www-form-urlencoded"
 Cookie = "userid=AAAAAAAAAAAAAAAAT_5gvUco6shRNhhbGR4vXbgEO3KwVgLSEw=="
 
 [response]
-status = 200
+status = 404
 optional_headers = []
-
-[response.headers]
-content-type = "text/html"
-hx-replace-url = "/?id=seed-tomato-soup"

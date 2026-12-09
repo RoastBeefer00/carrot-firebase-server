@@ -34,6 +34,10 @@ impl From<String> for Page {
 impl IntoResponse for Page {
     fn into_response(self) -> Response {
         let mut response = with_type(StatusCode::OK, "text/html", self.body);
+        // The same address answers htmx with a part of the page.
+        response
+            .headers_mut()
+            .insert(header::VARY, HeaderValue::from_static("hx-request"));
         if let Some(url) = self.replace_url
             && let Ok(url) = HeaderValue::from_str(&url)
         {
@@ -182,6 +186,8 @@ pub(crate) struct Input {
     pub form: Params,
     /// The uploaded `file` field.
     pub file: Option<Upload>,
+    /// Sent by htmx, which wants the part of the page it swaps in.
+    pub htmx: bool,
 }
 
 impl Input {
@@ -215,6 +221,7 @@ impl Input {
             query: Params::parse(&query),
             form,
             file,
+            htmx: headers.get("hx-request").is_some_and(|v| v == "true"),
         }
     }
 }

@@ -1,0 +1,13 @@
+[request]
+method = "GET"
+path = "/"
+
+[request.headers]
+HX-Request = "true"
+
+[response]
+status = 307
+optional_headers = []
+
+[response.headers]
+location = "/login"

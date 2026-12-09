@@ -1,7 +1,0 @@
-[request]
-method = "GET"
-path = "/dist/"
-
-[response]
-status = 404
-optional_headers = []

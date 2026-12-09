@@ -44,10 +44,10 @@ def req(method, path, who="user", form=None, headers=None, body=None):
     out.append(r)
 
 q = urllib.parse.quote
-ctx = lambda view="plan", sel="", list="week", week="": [("view", view), ("sel", sel), ("list", list), ("week", week)]
+ctx = lambda view="recipes", sel="", list="week", week="": [("view", view), ("sel", sel), ("list", list), ("week", week)]
 
 # Signed out and bad sessions.
-for p in ["/", "/recipes", "/groceries", "/admin", "/api/view", "/api/groceries"]:
+for p in ["/", "/recipes", "/groceries", "/admin", "/?list=fav", "/api/groceries"]:
     req("GET", p, who=None)
 for bad in ["not-base64!", "YWJj", cookies["user"][:-4] + "AAA=", cookies["nobody"]]:
     req("GET", "/", who=bad)
@@ -71,7 +71,10 @@ for p in ["/", "/recipes", "/groceries", "/api/groceries", "/admin", "/?week=202
           "/recipes?list=fav", "/recipes?id=missing&list=zzz&week=2027-01-04"]:
     req("GET", p)
 req("GET", "/", headers={"extra-cookie": "; tz=Pacific/Auckland"})
-req("GET", "/api/view?view=other")
+# htmx asks for the part of a page that it swaps in.
+req("GET", "/?list=other", headers={"HX-Request": "true"})
+req("GET", "/recipes?id=seed-short-ribs&list=week", headers={"HX-Request": "true"})
+req("GET", "/", who=None, headers={"HX-Request": "true"})
 req("GET", "/api/recipes/all")
 
 # Search and typeahead.
@@ -117,7 +120,8 @@ req("POST", "/api/recipes/groceries/seed-short-ribs", form=ctx())
 req("POST", "/api/recipes/groceries/missing", form=ctx())
 for p in ["/", "/recipes", "/recipes?id=seed-short-ribs", "/groceries", "/api/groceries", "/?week=2026-12-14"]:
     req("GET", p)
-req("GET", "/api/view?" + urllib.parse.urlencode(ctx("groceries")))
+req("GET", "/groceries", headers={"HX-Request": "true"})
+req("GET", "/?id=seed-banana-pancakes&list=fav&week=2026-12-14", headers={"HX-Request": "true"})
 
 # Removing.
 req("POST", "/api/recipes/week/seed-black-bean-tacos", form=ctx("recipes", "seed-black-bean-tacos"))

@@ -1,0 +1,10 @@
+[request]
+method = "GET"
+path = "/?list=fav"
+
+[response]
+status = 307
+optional_headers = []
+
+[response.headers]
+location = "/login"

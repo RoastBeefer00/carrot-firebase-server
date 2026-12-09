@@ -1,7 +1,14 @@
 [request]
 method = "GET"
-path = "/api"
+path = "/api/recipes/typeahead?search=zesty"
+
+[request.headers]
+Cookie = "userid=AAAAAAAAAAAAAAAAT_5gvUco6shRNhhbGR4vXbgEO3KwVgLSEw=="
 
 [response]
-status = 404
+status = 200
 optional_headers = []
+
+[response.headers]
+content-type = "text/html"
+vary = "hx-request"

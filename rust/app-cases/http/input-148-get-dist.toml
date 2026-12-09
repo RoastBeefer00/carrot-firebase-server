@@ -1,6 +1,6 @@
 [request]
 method = "GET"
-path = "/dist/%2e%2e/go.mod"
+path = "/dist"
 
 [response]
 status = 404

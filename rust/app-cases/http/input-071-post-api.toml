@@ -1,7 +1,7 @@
 [request]
 method = "POST"
-path = "/api/recipes/random"
-body = "view=plan&sel=&list=week&week=&amount=abc"
+path = "/api/recipes/pick/seed-lemon-chicken"
+body = "view=recipes&sel=&list=week&week="
 
 [request.headers]
 Content-Type = "application/x-www-form-urlencoded"
@@ -13,4 +13,5 @@ optional_headers = []
 
 [response.headers]
 content-type = "text/html"
-hx-replace-url = "/"
+hx-replace-url = "/?id=seed-lemon-chicken"
+vary = "hx-request"

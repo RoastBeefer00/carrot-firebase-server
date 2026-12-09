@@ -1,0 +1,15 @@
+[request]
+method = "GET"
+path = "/?list=other"
+
+[request.headers]
+Cookie = "userid=AAAAAAAAAAAAAAAAT_5gvUco6shRNhhbGR4vXbgEO3KwVgLSEw=="
+HX-Request = "true"
+
+[response]
+status = 200
+optional_headers = []
+
+[response.headers]
+content-type = "text/html"
+vary = "hx-request"

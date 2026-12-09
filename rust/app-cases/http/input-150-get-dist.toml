@@ -1,13 +1,7 @@
 [request]
 method = "GET"
-path = "/dist/favicon.ico?v="
+path = "/dist/..%2Fgo.mod"
 
 [response]
-status = 200
-binary = true
+status = 404
 optional_headers = []
-
-[response.headers]
-cache-control = "no-cache"
-content-type = "image/vnd.microsoft.icon"
-etag = "[..]"

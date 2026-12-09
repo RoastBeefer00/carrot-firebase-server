@@ -1,13 +1,13 @@
 [request]
 method = "GET"
-path = "/api/recipes/typeahead?filter=ingredients&search="
+path = "/api/recipes/all"
 
 [request.headers]
 Cookie = "userid=AAAAAAAAAAAAAAAAT_5gvUco6shRNhhbGR4vXbgEO3KwVgLSEw=="
 
 [response]
-status = 200
+status = 405
 optional_headers = []
 
 [response.headers]
-content-type = "text/html"
+allow = "DELETE"

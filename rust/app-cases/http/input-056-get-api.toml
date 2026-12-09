@@ -1,6 +1,6 @@
 [request]
 method = "GET"
-path = "/api/recipes/typeahead?filter=ingredients&search=%F0%9F%8D%B2"
+path = "/api/recipes/typeahead?filter=ingredients&search=%C3%A9"
 
 [request.headers]
 Cookie = "userid=AAAAAAAAAAAAAAAAT_5gvUco6shRNhhbGR4vXbgEO3KwVgLSEw=="
@@ -11,3 +11,4 @@ optional_headers = []
 
 [response.headers]
 content-type = "text/html"
+vary = "hx-request"

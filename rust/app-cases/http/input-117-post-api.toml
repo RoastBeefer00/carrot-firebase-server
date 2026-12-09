@@ -1,13 +1,15 @@
 [request]
 method = "POST"
-path = "/api/recipes/add?name=Zesty+%3CTest%3E+%26+Cr%C3%A8me&time=5+min&ingredient%5B%5D=++&ingredient%5B%5D=1%2F2+c+sugar&ingredient%5B%5D=2+tablespoons+butter&step%5B%5D=&step%5B%5D=Stir+the+sugar+into+the+butter."
+path = "/api/recipes/file"
+body = ""
 
 [request.headers]
+Content-Type = "application/x-www-form-urlencoded"
 Cookie = "userid=AQAAAAAAAAAAAAAASUQyUS1UgeXZ49sO-XRZJotO8s2uIxT8K7E="
 
 [response]
-status = 200
+status = 500
 optional_headers = []
 
 [response.headers]
-content-type = "text/html"
+content-type = "application/json; charset=UTF-8"

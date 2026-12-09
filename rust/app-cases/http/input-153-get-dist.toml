@@ -1,15 +1,13 @@
 [request]
 method = "GET"
-path = "/dist/app.js"
-
-[request.headers]
-If-Modified-Since = "Fri, 01 Jan 2100 00:00:00 GMT"
+path = "/dist/favicon.ico?v="
 
 [response]
 status = 200
+binary = true
 optional_headers = []
 
 [response.headers]
 cache-control = "no-cache"
-content-type = "text/javascript; charset=utf-8"
+content-type = "image/vnd.microsoft.icon"
 etag = "[..]"

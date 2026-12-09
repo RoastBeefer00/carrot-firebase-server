@@ -135,6 +135,35 @@ with sync_playwright() as p:
     slow(0)
     check("and it is gone after the answer", rows().count() == count - 1 and page.locator(".reader-list .reader-item-name", has_text=vname).count() == 0)
 
+    # --- moving to a list is a plain address, answered with the part htmx swaps in
+    asked = []
+    page.on("request", lambda r: asked.append((r.url, r.headers.get("hx-request", ""))) if "list=fav" in r.url else None)
+    page.locator(".seg-full button").last.click()
+    page.wait_for_function("location.search.includes('list=fav')")
+    page.wait_for_timeout(300)
+    check("the Favorites tab asks for its address with HX-Request", len(asked) == 1 and asked[0][1] == "true", str(asked))
+    check("and that address has nothing added to it", asked and "view=" not in asked[0][0] and "sel=" not in asked[0][0], asked[0][0] if asked else "")
+    check("and the browser's address follows", page.evaluate("window.__marker") == 1 and page.url.endswith("/?list=fav"), page.url)
+    whole = page.request.get(BASE + "/?list=fav").text()
+    part = page.request.get(BASE + "/?list=fav", headers={"HX-Request": "true"}).text()
+    check("the same address gives a browser the whole document", whole.lstrip().lower().startswith("<!doctype html>"))
+    check("and htmx only the part", not part.lstrip().lower().startswith("<!doctype") and 'id="view-ctx"' in part)
+    page.locator(".seg-full button").first.click()
+    page.wait_for_function("!location.search.includes('list=fav')")
+
+    # --- an open cooking view survives an update to the page
+    page.locator(".reader-list .reader-item-main").first.click()
+    page.wait_for_selector(".reader-article")
+    page.locator(".reader-article button", has_text="Make this recipe").click()
+    page.wait_for_function("Alpine.$data(document.querySelector('[x-data^=cookMode]')).cooking === true")
+    page.evaluate("Alpine.$data(document.querySelector('[x-data^=cookMode]')).step = 2")
+    page.locator(".reader-article button", has_text="Favorite").dispatch_event("click")
+    page.wait_for_timeout(1000)
+    state = page.evaluate("(() => { const d = Alpine.$data(document.querySelector('[x-data^=cookMode]')); return [d.cooking, d.step]; })()")
+    check("the cooking view stays open, on its step, after the page updates", state == [True, 2], str(state))
+    page.evaluate("Alpine.$data(document.querySelector('[x-data^=cookMode]')).hide()")
+    page.wait_for_timeout(200)
+
     # --- refresh on return, without a reload
     page.evaluate("window.__marker = 2")
     page.evaluate("""() => { let off = 0; const real = Date.now; Date.now = () => real() + off;
@@ -158,10 +187,10 @@ with sync_playwright() as p:
     check("no console errors", not errors, "; ".join(errors)[:300])
 
     # --- an ended session: the page's request is redirected somewhere a script can't follow
-    page.route("**/api/view**", lambda r: r.abort("failed"))
+    page.route(lambda url: "list=fav" in url, lambda r: r.abort("failed"))
     page.locator(".seg-full button").last.click()
     page.wait_for_timeout(1500)
-    page.unroute("**/api/view**")
+    page.unroute(lambda url: "list=fav" in url)
     check("a request that can't complete reloads the page the usual way", page.evaluate("window.__marker") != 2 or "login" in page.url, page.url)
     b.close()
 

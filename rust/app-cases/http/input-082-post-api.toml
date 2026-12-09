@@ -1,7 +1,7 @@
 [request]
 method = "POST"
-path = "/api/plan/swap/seed-tomato-soup"
-body = "view=plan&sel=&list=week&week=&with=seed-tomato-soup"
+path = "/api/plan/day/missing"
+body = "view=recipes&sel=&list=week&week=&day=2026-12-07"
 
 [request.headers]
 Content-Type = "application/x-www-form-urlencoded"

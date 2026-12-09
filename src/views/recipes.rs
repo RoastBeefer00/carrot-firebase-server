@@ -29,7 +29,7 @@ pub fn recipes_page<'a>(s: &'a Shell, d: &'a RecipesData) -> impl Renderable + '
         rsx! {
             (view_ctx(View::Recipes, d.selected_id(), Some(d.list), d.week.param()))
             <div class=(classes("reader", &[("show-detail", d.detail)]))>
-                <aside class="reader-list">
+                <aside class="reader-list" x-data="{ adding: 0 }">
                     <div class="flex flex-col gap-2 p-3">
                         <div class="seg seg-full" role="group" aria-label="Show">(list_tab(List::Week, "Meals", d.list == List::Week, d.week)) (list_tab(List::Favorites, &favorites, fav, d.week))</div>
                         @if d.list == List::Week {
@@ -41,7 +41,7 @@ pub fn recipes_page<'a>(s: &'a Shell, d: &'a RecipesData) -> impl Renderable + '
                                     <p class="text-text font-semibold leading-tight">(d.week.label())</p>
                                     <p class="text-xs text-subtext0 tabular-nums">(d.week.range())</p>
                                 </div>
-                                (week_nav(View::Recipes, Some(List::Week), "", d.week))
+                                (week_nav(Some(List::Week), "", d.week))
                             </div>
                         }
                     </div>
@@ -79,7 +79,7 @@ pub fn recipes_page<'a>(s: &'a Shell, d: &'a RecipesData) -> impl Renderable + '
 fn list_tab(list: List, label: &str, active: bool, w: Week) -> impl Renderable + '_ {
     let param = w.param();
     rsx! {
-        <button type="button" hx-get="/api/view" hx-vals=(vals(&[("view", "recipes"), ("list", list.as_str()), ("sel", ""), ("week", &param)])) hx-push-url=(recipes_url(list, "", &param)) class=(classes("", &[("is-on", active)]))>(label)</button>
+        <button type="button" hx-get=(recipes_url(list, "", &param)) hx-push-url="true" hx-params="none" class=(classes("", &[("is-on", active)]))>(label)</button>
     }
 }
 
@@ -91,7 +91,10 @@ fn meal_list(d: &RecipesData) -> impl Renderable + '_ {
     days.rotate_right(1);
     rsx! {
         @if d.meals.is_empty() {
-            <div class="empty m-2">"No meals planned yet."</div>
+            <div class="empty m-2">
+                <span x-show="!adding">"No meals planned yet."</span>
+                <template x-for="i in adding"><div class="reader-item is-pending mt-2" aria-hidden="true"></div></template>
+            </div>
         } @else {
             @for day in &days {
                 <div class="reader-day" data-drop=(day.to_stored())>
@@ -106,8 +109,12 @@ fn meal_list(d: &RecipesData) -> impl Renderable + '_ {
                         @for r in recipes_on(&d.meals, day) {
                             <li>(list_item(r, d, true))</li>
                         }
+                        @if day.is_unplanned() {
+                            // Random and a picked recipe fill these in until the answer comes.
+                            <template x-for="i in adding"><li aria-hidden="true"><div class="reader-item is-pending"></div></li></template>
+                        }
                     </ul>
-                    <p class=(classes("reader-empty", &[("hidden", recipes_on(&d.meals, day).next().is_some())])) data-empty>
+                    <p class=(classes("reader-empty", &[("hidden", recipes_on(&d.meals, day).next().is_some())])) data-empty x-show=[day.is_unplanned().then_some("!adding")]>
                         @if day.is_unplanned() {
                             "Every meal has a day"
                         } @else {
@@ -149,12 +156,6 @@ fn favorite_list(d: &RecipesData) -> impl Renderable + '_ {
 fn list_item<'a>(r: &'a Recipe, d: &'a RecipesData, draggable: bool) -> impl Renderable + 'a {
     let param = d.week.param();
     let url = recipes_url(d.list, &r.id, &param);
-    let values = vals(&[
-        ("view", "recipes"),
-        ("list", d.list.as_str()),
-        ("sel", &r.id),
-        ("week", &param),
-    ]);
     let class = classes(
         "reader-item",
         &[
@@ -164,12 +165,12 @@ fn list_item<'a>(r: &'a Recipe, d: &'a RecipesData, draggable: bool) -> impl Ren
     );
     let show_day = !r.day.is_unplanned() && (!draggable || !d.week.contains(&r.day));
     rsx! {
-        <div data-drag=[draggable.then(|| &r.id)] data-key=(&r.id) style=(transition_name(&r.id)) class=(class)>
+        <div data-drag=[draggable.then(|| &r.id)] data-key=(&r.id) style=(transition_name(&r.id)) class=(class) x-data="{ pending: false }" x-bind:class="{ 'is-leaving': pending === 'remove', 'is-busy': pending === 'swap' }" x-on:htmx:after-request="pending = false">
             @if draggable {
                 <span class="grip" data-grip title="Drag to another day">(icon("grip", 18))</span>
                 " "
             }
-            <a href=(&url) hx-get="/api/view" hx-vals=(&values) hx-push-url=(&url) data-scroll-top class="reader-item-main">
+            <a href=(&url) hx-get=(&url) hx-push-url="true" hx-params="none" data-scroll-top class="reader-item-main">
                 <span class="reader-item-name">(&r.name)</span>
                 " "
                 <span class="flex items-center gap-2 text-xs text-subtext0">
@@ -195,8 +196,8 @@ fn list_item<'a>(r: &'a Recipe, d: &'a RecipesData, draggable: bool) -> impl Ren
             @if draggable {
                 // Planning is done from here, without opening the recipe.
                 <div class="reader-item-actions">
-                    <button type="button" hx-post=(format!("/api/recipes/replace/{}", r.id)) data-optimistic="busy" data-id=(&r.id) title="Swap for another recipe" aria-label="Swap for another recipe" class="icon-btn">(icon("swap", 18))</button>
-                    <button type="button" hx-delete=(format!("/api/recipes/{}", r.id)) data-optimistic="remove" data-id=(&r.id) title="Remove" aria-label="Remove" class="icon-btn text-red hover:bg-red/15">(icon("trash", 18))</button>
+                    <button type="button" hx-post=(format!("/api/recipes/replace/{}", r.id)) hx-swap="alpine-morph" data-id=(&r.id) x-on:click="pending = 'swap'; $dispatch('recipe-pending', { id: $el.dataset.id })" title="Swap for another recipe" aria-label="Swap for another recipe" class="icon-btn">(icon("swap", 18))</button>
+                    <button type="button" hx-delete=(format!("/api/recipes/{}", r.id)) hx-swap="alpine-morph" data-id=(&r.id) x-on:click="pending = 'remove'; $dispatch('recipe-pending', { id: $el.dataset.id })" title="Remove" aria-label="Remove" class="icon-btn text-red hover:bg-red/15">(icon("trash", 18))</button>
                 </div>
             } @else {
                 <span class="text-overlay0 md:hidden">(icon("right", 20))</span>
@@ -213,8 +214,8 @@ fn reader(r: &Recipe, list: List, w: Week) -> impl Renderable + '_ {
         plural(r.steps.len(), "step", "steps")
     );
     rsx! {
-        <article class="reader-article" data-key=(&r.id)>
-            <button type="button" hx-get="/api/view" hx-vals=(vals(&[("view", "recipes"), ("list", list.as_str()), ("sel", ""), ("week", &param)])) hx-push-url=(recipes_url(list, "", &param)) class="md:hidden self-start -ml-2 inline-flex items-center gap-2 h-9 px-2 rounded-lg text-subtext0 hover:bg-surface0 font-semibold text-sm">
+        <article class="reader-article" data-key=(&r.id) x-data="{ pending: false }" x-bind:class="{ 'is-busy': pending }" x-on:recipe-pending.window="if ($event.detail.id === $el.dataset.key) pending = true" x-on:htmx:after-request.window="pending = false">
+            <button type="button" hx-get=(recipes_url(list, "", &param)) hx-push-url="true" hx-params="none" class="md:hidden self-start -ml-2 inline-flex items-center gap-2 h-9 px-2 rounded-lg text-subtext0 hover:bg-surface0 font-semibold text-sm">
                 (icon("back", 18))
                 @if list == List::Favorites {
                     "Favorites"
@@ -236,23 +237,23 @@ fn reader(r: &Recipe, list: List, w: Week) -> impl Renderable + '_ {
             @if r.in_week {
                 <div class="md:max-w-xs">(make_recipe(r))</div>
                 <div class="flex flex-wrap items-center gap-2">
-                    <button type="button" hx-post=(format!("/api/recipes/groceries/{}", r.id)) data-optimistic="toggle" aria-pressed=(flag(!r.skip_groceries)) class="pill">
+                    <button type="button" hx-post=(format!("/api/recipes/groceries/{}", r.id)) hx-swap="alpine-morph" data-on=(flag(!r.skip_groceries)) aria-pressed=(flag(!r.skip_groceries)) x-data="{ taps: 0 }" x-on:click="taps++" x-on:htmx:after-request="taps = Math.max(0, taps - 1)" x-bind:aria-pressed="($el.dataset.on === 'true') !== (taps % 2 === 1)" class="pill">
                         <span class="when-on">(icon("cart", 18)) " On grocery list"</span>
                         <span class="when-off">(icon("cartOff", 18)) " Not on grocery list"</span>
                     </button>
                     (favorite_labeled(r))
-                    <button type="button" hx-post=(format!("/api/recipes/replace/{}", r.id)) data-optimistic="busy" data-id=(&r.id) class="ghost-btn">(icon("swap", 18)) " Swap"</button>
+                    <button type="button" hx-post=(format!("/api/recipes/replace/{}", r.id)) hx-swap="alpine-morph" x-on:click="pending = true" class="ghost-btn">(icon("swap", 18)) " Swap"</button>
                     " "
-                    <button type="button" hx-delete=(format!("/api/recipes/{}", r.id)) data-optimistic="remove" data-id=(&r.id) class="ghost-btn text-red!">(icon("trash", 18)) " Remove"</button>
+                    <button type="button" hx-delete=(format!("/api/recipes/{}", r.id)) hx-swap="alpine-morph" x-on:click="pending = true" class="ghost-btn text-red!">(icon("trash", 18)) " Remove"</button>
                 </div>
                 <div class="flex flex-col gap-2">
                     <div class="flex items-center gap-2">
                         <span class="label">"Cook on · " (w.label())</span>
-                        (week_nav(View::Recipes, Some(list), &r.id, w))
+                        (week_nav(Some(list), &r.id, w))
                     </div>
-                    <div class="flex flex-wrap gap-1.5">
+                    <div class="flex flex-wrap gap-1.5" data-day=(r.day.to_stored()) x-data="{ pick: null, n: 0 }">
                         @for day in w.choices() {
-                            <button type="button" hx-post=(format!("/api/plan/day/{}", r.id)) hx-vals=(vals(&[("day", &day.to_stored())])) data-optimistic="choice" data-id=(&r.id) data-day=(day.to_stored()) aria-pressed=(flag(r.day == day)) class="day-chip">
+                            <button type="button" hx-post=(format!("/api/plan/day/{}", r.id)) hx-vals=(vals(&[("day", &day.to_stored())])) hx-swap="alpine-morph" data-id=(&r.id) data-day=(day.to_stored()) aria-pressed=(flag(r.day == day)) x-on:click="pick = $el.dataset.day; n++; $dispatch('move-recipe', { id: $el.dataset.id, day: $el.dataset.day })" x-on:htmx:after-request="n = Math.max(0, n - 1); if (n === 0) pick = null" x-bind:aria-pressed="(pick ?? $el.parentElement.dataset.day) === $el.dataset.day" class="day-chip">
                                 @if day.is_unplanned() {
                                     "Not planned"
                                 } @else {
@@ -300,7 +301,7 @@ fn reader(r: &Recipe, list: List, w: Week) -> impl Renderable + '_ {
 
 fn favorite_labeled(r: &Recipe) -> impl Renderable + '_ {
     rsx! {
-        <button type="button" hx-post=(format!("/api/recipes/favorites/{}", r.id)) data-optimistic="toggle" aria-pressed=(flag(r.favorite)) class="ghost-btn text-green!">
+        <button type="button" hx-post=(format!("/api/recipes/favorites/{}", r.id)) hx-swap="alpine-morph" data-on=(flag(r.favorite)) aria-pressed=(flag(r.favorite)) x-data="{ taps: 0 }" x-on:click="taps++" x-on:htmx:after-request="taps = Math.max(0, taps - 1)" x-bind:aria-pressed="($el.dataset.on === 'true') !== (taps % 2 === 1)" class="ghost-btn text-green!">
             <span class="when-on">(icon("heartF", 18)) " Favorited"</span>
             <span class="when-off">(icon("heart", 18)) " Favorite"</span>
         </button>

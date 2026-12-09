@@ -1,10 +1,7 @@
 [request]
 method = "GET"
-path = "/api/recipes/file"
+path = "/api"
 
 [response]
-status = 405
+status = 404
 optional_headers = []
-
-[response.headers]
-allow = "POST"

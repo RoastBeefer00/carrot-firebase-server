@@ -1,0 +1,17 @@
+[request]
+method = "POST"
+path = "/api/recipes/search"
+body = "search=%zz&view=recipes"
+
+[request.headers]
+Content-Type = "application/x-www-form-urlencoded"
+Cookie = "userid=AAAAAAAAAAAAAAAAT_5gvUco6shRNhhbGR4vXbgEO3KwVgLSEw=="
+
+[response]
+status = 200
+optional_headers = []
+
+[response.headers]
+content-type = "text/html"
+hx-replace-url = "/"
+vary = "hx-request"

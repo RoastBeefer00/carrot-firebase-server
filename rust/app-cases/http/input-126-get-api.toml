@@ -1,0 +1,7 @@
+[request]
+method = "GET"
+path = "/api/recipes"
+
+[response]
+status = 404
+optional_headers = []

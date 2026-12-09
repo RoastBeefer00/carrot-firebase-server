@@ -1,22 +1,10 @@
 [request]
 method = "POST"
-path = "/api/recipes/file"
-body = """
---XX\r
-Content-Disposition: form-data; name="file"; filename="noext"\r
-Content-Type: \r
-\r
-fake bytes\r
---XX--\r
-"""
+path = "/api/plan/day/seed-tomato-soup?day=2026-12-08"
 
 [request.headers]
-Content-Type = "multipart/form-data; boundary=XX"
-Cookie = "userid=AQAAAAAAAAAAAAAASUQyUS1UgeXZ49sO-XRZJotO8s2uIxT8K7E="
+Cookie = "userid=AAAAAAAAAAAAAAAAT_5gvUco6shRNhhbGR4vXbgEO3KwVgLSEw=="
 
 [response]
-status = 200
+status = 404
 optional_headers = []
-
-[response.headers]
-content-type = "text/html"

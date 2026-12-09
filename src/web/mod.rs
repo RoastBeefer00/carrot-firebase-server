@@ -128,7 +128,6 @@ fn routes(app: Arc<App>) -> Router {
         .route("/groceries", get(pages::groceries_page))
         .route("/admin", get(admin::page))
         .route("/dist/{*path}", get(assets::serve))
-        .route("/api/view", get(pages::view))
         .route("/api/groceries", get(pages::grocery_drawer))
         .route("/api/plan/day/{id}", post(pages::set_day))
         .route("/api/plan/swap/{id}", post(pages::swap_days))

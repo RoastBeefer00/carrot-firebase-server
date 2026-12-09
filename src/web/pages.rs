@@ -103,8 +103,15 @@ pub(crate) fn document(page: String) -> Page {
     Page::new(views::index(page))
 }
 
-fn full_page(user: &CurrentUser, ctx: ViewCtx) -> Page {
-    document(content(user, &user.state, &ctx, ""))
+/// The page for an address. A request from htmx, which swaps it into `#page`,
+/// gets the contents alone; a browser gets the whole document.
+fn page_for(user: &CurrentUser, ctx: ViewCtx, input: &Input) -> Page {
+    let content = content(user, &user.state, &ctx, "");
+    if input.htmx {
+        content.into()
+    } else {
+        document(content)
+    }
 }
 
 /// Answers an action with the current page re-rendered and a toast. On the
@@ -137,20 +144,15 @@ pub(crate) async fn recipes_page(user: CurrentUser, input: Input) -> Page {
         list: List::from_param(query.get("list")),
         week: query.get("week").into(),
     };
-    full_page(&user, ctx)
+    page_for(&user, ctx, &input)
 }
 
-pub(crate) async fn groceries_page(user: CurrentUser) -> Page {
+pub(crate) async fn groceries_page(user: CurrentUser, input: Input) -> Page {
     let ctx = ViewCtx {
         view: View::Groceries,
         ..ViewCtx::default()
     };
-    full_page(&user, ctx)
-}
-
-/// Renders a page into `#page`, for moving around without a full load.
-pub(crate) async fn view(user: CurrentUser, input: Input) -> Page {
-    content(&user, &user.state, &ViewCtx::from_input(&input), "").into()
+    page_for(&user, ctx, &input)
 }
 
 pub(crate) async fn grocery_drawer(user: CurrentUser) -> Page {

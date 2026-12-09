@@ -1,6 +1,6 @@
 [request]
 method = "GET"
-path = "/api/recipes"
+path = "/api/nope"
 
 [response]
 status = 404

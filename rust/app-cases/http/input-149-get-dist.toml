@@ -1,6 +1,6 @@
 [request]
 method = "GET"
-path = "/dist/nope/"
+path = "/dist/"
 
 [response]
 status = 404

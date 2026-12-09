@@ -1,0 +1,15 @@
+[request]
+method = "DELETE"
+path = "/api/recipes/seed-short-ribs?view=recipes&sel=seed-short-ribs&list=week&week="
+
+[request.headers]
+Cookie = "userid=AAAAAAAAAAAAAAAAT_5gvUco6shRNhhbGR4vXbgEO3KwVgLSEw=="
+
+[response]
+status = 200
+optional_headers = []
+
+[response.headers]
+content-type = "text/html"
+hx-replace-url = "/"
+vary = "hx-request"

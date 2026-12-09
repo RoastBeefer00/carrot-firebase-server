@@ -1,0 +1,7 @@
+[request]
+method = "GET"
+path = "/dist/nope/"
+
+[response]
+status = 404
+optional_headers = []

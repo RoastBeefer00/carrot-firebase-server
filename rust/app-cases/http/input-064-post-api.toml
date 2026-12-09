@@ -1,7 +1,7 @@
 [request]
 method = "POST"
 path = "/api/recipes/search"
-body = "view=plan&sel=&list=week&week=&search=soup&filter=name"
+body = "view=recipes&sel=&list=week&week=&search=zzzz&filter=name"
 
 [request.headers]
 Content-Type = "application/x-www-form-urlencoded"
@@ -14,3 +14,4 @@ optional_headers = []
 [response.headers]
 content-type = "text/html"
 hx-replace-url = "/"
+vary = "hx-request"

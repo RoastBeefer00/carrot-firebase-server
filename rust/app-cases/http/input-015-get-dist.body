@@ -1,6 +1,6 @@
 // Page behavior that htmx and Alpine don't cover: how a new page is put in
-// place, answering a click before the server has, dragging meals between days,
-// and telling the server the browser's time zone.
+// place, dragging meals between days, and telling the server the browser's time
+// zone. Answering a tap before the server has is done by Alpine, in the markup.
 // Everything listens on document, so it keeps working after #page is replaced.
 (() => {
   // ---------- time zone ----------
@@ -39,40 +39,10 @@
   const page = () => document.getElementById('page');
 
   // Moving to another page cross-fades briefly. Changes within a page don't:
-  // only the recipes that moved, appeared or went away are animated. Where the
-  // screen already shows the result (a drop, a tap on a toggle), the answer is
-  // put in without a transition, which would only redraw every card.
+  // only the recipes that moved, appeared or went away are animated. Controls
+  // whose result is already on screen opt out with their own hx-swap.
   document.addEventListener('htmx:beforeTransition', (e) => {
-    const config = e.detail.requestConfig;
-    const kind = config?.headers?.['X-Optimistic'];
-    if (kind && kind !== 'add') {
-      e.preventDefault();
-      return;
-    }
-    document.documentElement.dataset.vt = config?.verb === 'get' ? 'page' : 'item';
-  });
-
-  // The server never sees the actions it hasn't answered yet, so an answer
-  // that is followed by another would undo what the next click already shows.
-  // Only the last answer is put on screen.
-  let unanswered = 0;
-  let resetTimer = null;
-  function actedOptimistically() {
-    unanswered++;
-    clearTimeout(resetTimer);
-    // A click that sent nothing must not hold back every later answer.
-    resetTimer = setTimeout(() => {
-      if (!document.querySelector('.htmx-request')) unanswered = 0;
-    }, 10000);
-  }
-  const optimistic = (config) => !!config?.headers?.['X-Optimistic'];
-
-  document.addEventListener('htmx:configRequest', (e) => {
-    const kind = e.detail.elt?.dataset?.optimistic;
-    if (kind) e.detail.headers['X-Optimistic'] = kind;
-  });
-  document.addEventListener('htmx:afterRequest', (e) => {
-    if (optimistic(e.detail.requestConfig)) unanswered = Math.max(0, unanswered - 1);
+    document.documentElement.dataset.vt = e.detail.requestConfig?.verb === 'get' ? 'page' : 'item';
   });
 
   document.addEventListener('htmx:beforeSwap', (e) => {
@@ -84,7 +54,8 @@
       return;
     }
     if (e.detail.target?.id !== 'page') return;
-    if (drag || (optimistic(e.detail.requestConfig) && unanswered > 1)) {
+    // A page that arrives while a meal is being dragged would pull it away.
+    if (drag) {
       e.detail.shouldSwap = false;
       return;
     }
@@ -93,7 +64,6 @@
 
   // An action that failed: put the page back as the server has it.
   function failed(e) {
-    unanswered = 0;
     if (e.type === 'htmx:sendError') {
       // An ended session answers with a redirect to Google, which a script
       // can't follow. Loading the page the usual way ends at the sign-in.
@@ -117,9 +87,9 @@
     el.addEventListener('animationend', () => el.remove());
   }
 
-  // Fetches the page being shown again, without a reload.
+  // Fetches the page being shown again, without a reload. The address says which.
   function refresh() {
-    htmx.ajax('GET', '/api/view', { source: page(), target: '#page' });
+    htmx.ajax('GET', location.pathname + location.search, { source: page(), target: '#page', swap: 'alpine-morph' });
   }
 
   // ---------- returning to the tab ----------
@@ -137,7 +107,7 @@
     }
     const wasAway = hiddenAt !== null && Date.now() - hiddenAt >= REFRESH_AFTER_HIDDEN_MS;
     hiddenAt = null;
-    if (wasAway && !drag && !unanswered) refresh();
+    if (wasAway && !drag && !document.querySelector('.htmx-request')) refresh();
   });
 
   // ---------- re-render helpers ----------
@@ -157,64 +127,13 @@
     scrollTopAfterSwap = false;
   });
 
-  // ---------- answering a click before the server has ----------
-  // Buttons marked data-optimistic change on screen at once. The save and the
-  // answer follow, and the answer is what stays.
-
-  document.addEventListener('click', (e) => {
-    const el = e.target.closest('[data-optimistic]');
-    if (!el || el.disabled || el.tagName === 'FORM') return;
-    const kind = el.dataset.optimistic;
-    actedOptimistically();
-    // The recipe this tap is about, if it has a row in the list.
-    const row = el.dataset.id ? document.querySelector(`.reader-list [data-drag="${CSS.escape(el.dataset.id)}"]`) : null;
-    const article = document.querySelector('.reader-article');
-    const open = article && article.dataset.key === el.dataset.id ? article : null;
-    if (kind === 'toggle') {
-      el.setAttribute('aria-pressed', el.getAttribute('aria-pressed') === 'true' ? 'false' : 'true');
-    } else if (kind === 'choice') {
-      el.parentElement.querySelectorAll('[aria-pressed]').forEach((chip) => {
-        chip.setAttribute('aria-pressed', String(chip === el));
-      });
-      // The recipe moves to its day in the list at once.
-      const zone = document.querySelector(`.reader-list [data-drop="${CSS.escape(el.dataset.day)}"]`);
-      if (row && zone) moveInPlace(row, zone);
-    } else if (kind === 'remove') {
-      row?.classList.add('is-leaving');
-      open?.classList.add('is-busy');
-    } else if (kind === 'busy') {
-      (row ?? open)?.classList.add('is-busy');
-    }
-  }, true);
-
-  document.addEventListener('submit', (e) => {
-    if (e.target.hasAttribute('data-optimistic')) actedOptimistically();
-  }, true);
-
-  // Random and picking from a search add recipes the server chooses or finds,
-  // so empty rows hold their places at the end of Not planned, where the new ones
-  // go, until the answer arrives.
-  document.addEventListener('htmx:configRequest', (e) => {
-    const el = e.detail.elt;
-    if (el?.dataset?.optimistic !== 'add') return;
-    let items = document.querySelector('.reader-list [data-drop=""] [data-items]');
-    if (!items) {
-      // An empty week has no list yet, only a note saying so.
-      const note = document.querySelector('.reader-scroll > .empty');
-      if (!note) return;
-      items = document.createElement('ul');
-      items.setAttribute('data-items', '');
-      note.replaceWith(items);
-    }
-    const count = Number(e.detail.parameters?.amount ?? 1) || 1;
-    for (let i = 0; i < Math.min(count, 5); i++) {
-      const li = document.createElement('li');
-      li.setAttribute('aria-hidden', 'true');
-      li.innerHTML = '<div class="reader-item is-pending"></div>';
-      items.append(li);
-    }
-    document.querySelector('.reader-list [data-drop=""] [data-empty]')?.classList.add('hidden');
-    document.getElementById('typeahead-list')?.replaceChildren();
+  // ---------- a recipe's row moves when its day is chosen ----------
+  // The day buttons say so with an event, and the row moves at once. The
+  // answer, a moment later, puts everything where the server has it.
+  window.addEventListener('move-recipe', (e) => {
+    const row = document.querySelector(`.reader-list [data-drag="${CSS.escape(e.detail.id)}"]`);
+    const zone = document.querySelector(`.reader-list [data-drop="${CSS.escape(e.detail.day)}"]`);
+    if (row && zone) moveInPlace(row, zone);
   });
 
   // ---------- drag and drop ----------
@@ -326,9 +245,9 @@
     mark.replaceWith(nb);
   }
 
+  // The meal is already where it was dropped, so the answer needs no transition.
   function send(path, values) {
-    actedOptimistically();
-    htmx.ajax('POST', path, { source: page(), target: '#page', values, headers: { 'X-Optimistic': 'drag' } });
+    htmx.ajax('POST', path, { source: page(), target: '#page', swap: 'alpine-morph', values });
   }
 
   function endDrag(commit) {

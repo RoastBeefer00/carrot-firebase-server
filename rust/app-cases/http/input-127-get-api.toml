@@ -1,0 +1,10 @@
+[request]
+method = "GET"
+path = "/api/recipes/file"
+
+[response]
+status = 405
+optional_headers = []
+
+[response.headers]
+allow = "POST"

@@ -1,13 +1,10 @@
 [request]
 method = "GET"
-path = "/api/recipes/file"
+path = "/api"
 
 [request.headers]
 Cookie = "userid=AAAAAAAAAAAAAAAAT_5gvUco6shRNhhbGR4vXbgEO3KwVgLSEw=="
 
 [response]
-status = 405
+status = 404
 optional_headers = []
-
-[response.headers]
-allow = "POST"

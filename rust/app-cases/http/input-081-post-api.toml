@@ -1,16 +1,12 @@
 [request]
 method = "POST"
-path = "/api/plan/swap/seed-tomato-soup"
-body = "view=plan&sel=&list=week&week=&with=seed-short-ribs"
+path = "/api/plan/day/seed-lemon-chicken"
+body = "view=recipes&sel=&list=week&week=&day=2026-02-30"
 
 [request.headers]
 Content-Type = "application/x-www-form-urlencoded"
 Cookie = "userid=AAAAAAAAAAAAAAAAT_5gvUco6shRNhhbGR4vXbgEO3KwVgLSEw=="
 
 [response]
-status = 200
+status = 400
 optional_headers = []
-
-[response.headers]
-content-type = "text/html"
-hx-replace-url = "/"

@@ -1,0 +1,251 @@
+<!DOCTYPE html><html lang="en" class="mocha"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="htmx-config" content="{&quot;historyCacheSize&quot;:0,&quot;refreshOnHistoryMiss&quot;:true}"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"><link rel="stylesheet" href="/dist/tailwind.css?v=23f280bf8b38"><link rel="icon" href="/dist/favicon.ico?v=8edd9f292159"><script defer src="/dist/app.js?v=25ff4ad684b2"></script><script defer src="https://cdn.jsdelivr.net/npm/@alpinejs/morph@3.15.12/dist/cdn.min.js"></script><script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.15.12/dist/cdn.min.js"></script><script src="https://cdn.jsdelivr.net/npm/htmx.org@2.0.10/dist/htmx.min.js"></script><script>
+				// The recipe whose cooking view is open, if any.
+				let cookingId = null;
+
+				// htmx restores a cached page on popstate when the entry underneath came
+				// from an hx-push-url navigation, which would replace the recipe card when
+				// the back button closes the view. This has to be added while the page is
+				// parsing, because listeners on window run in the order they were added
+				// and a card's own listener may be added long after htmx's.
+				window.addEventListener('popstate', (e) => {
+					const wanted = e.state?.cook ?? null;
+					if (wanted === cookingId) return;
+					e.stopImmediatePropagation();
+					window.dispatchEvent(new CustomEvent('cook-history', { detail: wanted }));
+				});
+
+				document.addEventListener('alpine:init', () => {
+					const COOK_PROGRESS_KEY = 'cookProgress';
+					const COOK_PROGRESS_TTL = 3 * 24 * 60 * 60 * 1000;
+
+					// Storage can be unavailable (e.g. private browsing); cooking still
+					// works in that case, it just won't survive a refresh.
+					function readCookProgress() {
+						try {
+							const all = JSON.parse(localStorage.getItem(COOK_PROGRESS_KEY)) || {};
+							return Object.fromEntries(
+								Object.entries(all).filter(([, p]) => Date.now() - p.at < COOK_PROGRESS_TTL)
+							);
+						} catch {
+							return {};
+						}
+					}
+
+					function writeCookProgress(all) {
+						try {
+							localStorage.setItem(COOK_PROGRESS_KEY, JSON.stringify(all));
+						} catch {}
+					}
+
+					const GROCERY_CHECKED_KEY = 'groceryChecked';
+
+					Alpine.data('groceryList', () => ({
+						doubled: false,
+						checked: (() => {
+							try {
+								return JSON.parse(localStorage.getItem(GROCERY_CHECKED_KEY)) || [];
+							} catch {
+								return [];
+							}
+						})(),
+						isChecked(key) {
+							return this.checked.includes(key);
+						},
+						toggle(key) {
+							this.checked = this.isChecked(key)
+								? this.checked.filter((k) => k !== key)
+								: [...this.checked, key];
+							this.save();
+						},
+						clear() {
+							this.checked = [];
+							this.save();
+						},
+						save() {
+							try {
+								localStorage.setItem(GROCERY_CHECKED_KEY, JSON.stringify(this.checked));
+							} catch {}
+						},
+					}));
+
+					Alpine.data('cookMode', (id, total) => {
+						let wakeLock = null;
+						// The word the ingredient tip points at. It stays out of Alpine's
+						// reactive state, which can't wrap a DOM element.
+						let tipFor = null;
+						return {
+							cooking: false,
+							// The ingredient line shown for a word tapped in a step, or null.
+							tip: null,
+							// 0 is the ingredient list; 1..total are the recipe's steps.
+							step: 0,
+							checked: [],
+							peek: false,
+							get progress() {
+								return total ? (this.step / total) * 100 : 0;
+							},
+							get nextLabel() {
+								if (this.peek) return `Back to step ${this.step}`;
+								if (this.step === total) return 'Done';
+								return this.step === 0 ? 'Start cooking' : 'Next';
+							},
+							init() {
+								const saved = readCookProgress()[id];
+								if (saved) {
+									this.step = Math.min(saved.step, total);
+									this.checked = saved.checked;
+								}
+								this.$watch('step', () => this.save());
+								this.$watch('checked', () => this.save());
+								this.$watch('step', () => this.hideTip());
+								this.$watch('peek', () => this.hideTip());
+								// The browser keeps history state across a refresh, so this
+								// reopens the view if it was open when the page reloaded.
+								if (history.state?.cook === id) this.show();
+							},
+							save() {
+								const all = readCookProgress();
+								if (this.step === 0 && this.checked.length === 0) {
+									delete all[id];
+								} else {
+									all[id] = { step: this.step, checked: this.checked, at: Date.now() };
+								}
+								writeCookProgress(all);
+							},
+							// Opening adds a history entry so the phone's back button closes
+							// the view instead of leaving the page.
+							start() {
+								history.pushState({ cook: id }, '');
+								this.show();
+							},
+							show() {
+								// The view sits inside the recipe card's collapsible section,
+								// which starts collapsed after a refresh.
+								this.open = true;
+								this.cooking = true;
+								cookingId = id;
+								document.body.classList.add('overflow-hidden');
+								this.keepAwake();
+								this.$nextTick(() => this.$refs.next.focus());
+							},
+							hide() {
+								this.hideTip();
+								this.cooking = false;
+								cookingId = null;
+								this.peek = false;
+								document.body.classList.remove('overflow-hidden');
+								wakeLock?.release();
+								wakeLock = null;
+								this.$refs.opener.focus();
+							},
+							// Closing goes back through history, and syncHistory does the hiding.
+							close() {
+								if (history.length > 1) {
+									history.back();
+								} else {
+									history.replaceState(null, '');
+									this.hide();
+								}
+							},
+							syncHistory(wanted) {
+								if (wanted === id) {
+									this.show();
+								} else if (this.cooking) {
+									this.hide();
+								}
+							},
+							finish() {
+								this.step = 0;
+								this.checked = [];
+								this.close();
+							},
+							goTo(step) {
+								this.step = step;
+								this.$refs.body.scrollTop = 0;
+							},
+							next() {
+								if (this.peek) {
+									this.peek = false;
+								} else if (this.step === total) {
+									this.finish();
+								} else {
+									this.goTo(this.step + 1);
+								}
+							},
+							back() {
+								this.goTo(this.step - 1);
+							},
+							// A mouse shows an ingredient's amount on hover; a tap or a key
+							// press shows it until the next tap.
+							hoverTip(e) {
+								if (e.pointerType === 'mouse') this.showTip(e.currentTarget);
+							},
+							leaveTip(e) {
+								if (e.pointerType === 'mouse') this.hideTip();
+							},
+							toggleTip(e) {
+								const el = e.currentTarget;
+								if (tipFor === el && e.pointerType !== 'mouse') {
+									this.hideTip();
+								} else {
+									this.showTip(el);
+								}
+							},
+							// The tip is filled and placed here rather than through Alpine,
+							// which updates the page a frame later, so a tip moving to
+							// another word would show there with the new text for a frame.
+							showTip(el) {
+								tipFor = el;
+								const tip = this.$refs.tip;
+								tip.textContent = el.dataset.amount;
+								tip.hidden = false;
+								this.placeTip(tip, el);
+								this.tip = el.dataset.amount;
+							},
+							hideTip() {
+								tipFor = null;
+								this.$refs.tip.hidden = true;
+								this.tip = null;
+							},
+							// Sits above the word, or below it near the top, and stays on screen.
+							placeTip(tip, el) {
+								const word = el.getBoundingClientRect();
+								const gap = 16;
+								const left = word.left + word.width / 2 - tip.offsetWidth / 2;
+								tip.style.left = `${Math.max(gap, Math.min(left, innerWidth - tip.offsetWidth - gap))}px`;
+								const above = word.top - tip.offsetHeight - 8;
+								tip.style.top = `${above < gap ? word.bottom + 8 : above}px`;
+							},
+							handleKey(e) {
+								if (!this.cooking) return;
+								if (e.key === 'Escape' && this.tip) {
+									this.hideTip();
+								} else if (e.key === 'Escape') {
+									this.peek ? (this.peek = false) : this.close();
+								} else if (this.peek) {
+									return;
+								} else if (e.key === 'ArrowRight' && this.step < total) {
+									this.next();
+								} else if (e.key === 'ArrowLeft' && this.step > 0) {
+									this.back();
+								}
+							},
+							// The browser drops the lock whenever the page is hidden, so this
+							// also runs when the page becomes visible again.
+							async keepAwake() {
+								if (!this.cooking || document.visibilityState !== 'visible' || !navigator.wakeLock) return;
+								try {
+									const lock = await navigator.wakeLock.request('screen');
+									if (this.cooking) {
+										wakeLock = lock;
+									} else {
+										lock.release();
+									}
+								} catch {
+									// Not fatal: the screen just follows its normal timeout.
+								}
+							},
+						};
+					});
+				});
+			</script><title>Magenta Carrot</title></head><body class="bg-base text-text pb-16 md:pb-0" hx-ext="alpine-morph" hx-target="#page" hx-swap="alpine-morph transition:true" hx-include="#view-ctx" hx-sync="#page:queue all"><div id="page"><header class="sticky top-0 z-30 bg-mantle border-b border-surface0"><div class="mx-auto max-w-[1400px] flex items-center gap-3 h-14 px-4"><a href="/" class="text-lavender text-xl font-semibold tracking-tight whitespace-nowrap">R&amp;J Meals</a><div class="ml-auto flex items-center gap-3 min-w-0"><button type="button" hx-get="/api/groceries" hx-target="#drawer" hx-swap="innerHTML" class="hidden md:inline-flex items-center gap-2 h-9 px-3 rounded-lg bg-surface1 hover:bg-surface2 text-text text-sm font-semibold transition-colors"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" class="shrink-0"><path fill="currentColor" d="M7 22q-.825 0-1.412-.587T5 20q0-.825.588-1.412T7 18q.825 0 1.413.588T9 20q0 .825-.587 1.413T7 22m10 0q-.825 0-1.412-.587T15 20q0-.825.588-1.412T17 18q.825 0 1.413.588T20 20q0 .825-.587 1.413T17 22M6.15 6l2.4 5h7l2.75-5zM5.2 4h14.75q.575 0 .875.513t.025 1.037l-3.55 6.4q-.275.5-.737.775T15.55 13H8.1L7 15h11q.425 0 .713.288T19 16q0 .425-.288.713T18 17H7q-1.125 0-1.7-.988t-.05-1.962L6.6 11.6L3 4H2q-.425 0-.712-.288T1 3q0-.425.288-.712T2 2h1.625q.275 0 .525.15t.375.425z"></path> </svg> Groceries <span class="badge">24</span></button> <span class="text-subtext0 text-sm font-medium truncate max-w-[9rem]">Dev User</span></div></div></header><div id="view-ctx" hidden><input type="hidden" name="view" value="groceries"> <input type="hidden" name="sel" value=""> <input type="hidden" name="list" value=""> <input type="hidden" name="week" value=""></div><main class="mx-auto w-full max-w-xl px-4 pt-5 pb-10"><div class="flex flex-col gap-3" x-data="groceryList"><div class="flex items-start justify-between gap-3"><div><h2 class="text-xl font-semibold text-text">Grocery list</h2><p class="text-sm text-subtext0">24 items from 4 meals</p></div><div class="seg" role="group" aria-label="Batch size"><button type="button" x-on:click="doubled = false" x-bind:class="{ 'is-on': !doubled }" class="is-on">2×</button> <button type="button" x-on:click="doubled = true" x-bind:class="{ 'is-on': doubled }">4×</button></div></div><ul><li><label class="flex items-start gap-3 py-2.5 border-b border-surface0 cursor-pointer text-text has-checked:text-overlay0 has-checked:line-through"><input type="checkbox" data-key="1 avocado" x-bind:checked="isChecked($el.dataset.key)" x-on:change="toggle($el.dataset.key)" class="mt-1 size-[18px] accent-lavender shrink-0"> <span x-show="!doubled">1 avocado</span> <span x-show="doubled" x-cloak>2 avocados</span></label></li><li><label class="flex items-start gap-3 py-2.5 border-b border-surface0 cursor-pointer text-text has-checked:text-overlay0 has-checked:line-through"><input type="checkbox" data-key="2 tsp baking powder" x-bind:checked="isChecked($el.dataset.key)" x-on:change="toggle($el.dataset.key)" class="mt-1 size-[18px] accent-lavender shrink-0"> <span x-show="!doubled">2 tsp baking powder</span> <span x-show="doubled" x-cloak>4 tsp baking powder</span></label></li><li><label class="flex items-start gap-3 py-2.5 border-b border-surface0 cursor-pointer text-text has-checked:text-overlay0 has-checked:line-through"><input type="checkbox" data-key="2 bananas" x-bind:checked="isChecked($el.dataset.key)" x-on:change="toggle($el.dataset.key)" class="mt-1 size-[18px] accent-lavender shrink-0"> <span x-show="!doubled">2 bananas</span> <span x-show="doubled" x-cloak>4 bananas</span></label></li><li><label class="flex items-start gap-3 py-2.5 border-b border-surface0 cursor-pointer text-text has-checked:text-overlay0 has-checked:line-through"><input type="checkbox" data-key="1 cup basil leaves" x-bind:checked="isChecked($el.dataset.key)" x-on:change="toggle($el.dataset.key)" class="mt-1 size-[18px] accent-lavender shrink-0"> <span x-show="!doubled">1 cup basil leaves</span> <span x-show="doubled" x-cloak>2 cups basil leaves</span></label></li><li><label class="flex items-start gap-3 py-2.5 border-b border-surface0 cursor-pointer text-text has-checked:text-overlay0 has-checked:line-through"><input type="checkbox" data-key="2 cans black beans" x-bind:checked="isChecked($el.dataset.key)" x-on:change="toggle($el.dataset.key)" class="mt-1 size-[18px] accent-lavender shrink-0"> <span x-show="!doubled">2 cans black beans</span> <span x-show="doubled" x-cloak>4 cans black beans</span></label></li><li><label class="flex items-start gap-3 py-2.5 border-b border-surface0 cursor-pointer text-text has-checked:text-overlay0 has-checked:line-through"><input type="checkbox" data-key="3 tbsp butter" x-bind:checked="isChecked($el.dataset.key)" x-on:change="toggle($el.dataset.key)" class="mt-1 size-[18px] accent-lavender shrink-0"> <span x-show="!doubled">3 tbsp butter</span> <span x-show="doubled" x-cloak>6 tbsp butter</span></label></li><li><label class="flex items-start gap-3 py-2.5 border-b border-surface0 cursor-pointer text-text has-checked:text-overlay0 has-checked:line-through"><input type="checkbox" data-key="½ cup chicken stock" x-bind:checked="isChecked($el.dataset.key)" x-on:change="toggle($el.dataset.key)" class="mt-1 size-[18px] accent-lavender shrink-0"> <span x-show="!doubled">½ cup chicken stock</span> <span x-show="doubled" x-cloak>1 cup chicken stock</span></label></li><li><label class="flex items-start gap-3 py-2.5 border-b border-surface0 cursor-pointer text-text has-checked:text-overlay0 has-checked:line-through"><input type="checkbox" data-key="6 chicken thighs" x-bind:checked="isChecked($el.dataset.key)" x-on:change="toggle($el.dataset.key)" class="mt-1 size-[18px] accent-lavender shrink-0"> <span x-show="!doubled">6 chicken thighs</span> <span x-show="doubled" x-cloak>12 chicken thighs</span></label></li><li><label class="flex items-start gap-3 py-2.5 border-b border-surface0 cursor-pointer text-text has-checked:text-overlay0 has-checked:line-through"><input type="checkbox" data-key="8 corn tortillas" x-bind:checked="isChecked($el.dataset.key)" x-on:change="toggle($el.dataset.key)" class="mt-1 size-[18px] accent-lavender shrink-0"> <span x-show="!doubled">8 corn tortillas</span> <span x-show="doubled" x-cloak>16 corn tortillas</span></label></li><li><label class="flex items-start gap-3 py-2.5 border-b border-surface0 cursor-pointer text-text has-checked:text-overlay0 has-checked:line-through"><input type="checkbox" data-key="½ cup cotija" x-bind:checked="isChecked($el.dataset.key)" x-on:change="toggle($el.dataset.key)" class="mt-1 size-[18px] accent-lavender shrink-0"> <span x-show="!doubled">½ cup cotija</span> <span x-show="doubled" x-cloak>1 cup cotija</span></label></li><li><label class="flex items-start gap-3 py-2.5 border-b border-surface0 cursor-pointer text-text has-checked:text-overlay0 has-checked:line-through"><input type="checkbox" data-key="1 tsp cumin" x-bind:checked="isChecked($el.dataset.key)" x-on:change="toggle($el.dataset.key)" class="mt-1 size-[18px] accent-lavender shrink-0"> <span x-show="!doubled">1 tsp cumin</span> <span x-show="doubled" x-cloak>2 tsp cumin</span></label></li><li><label class="flex items-start gap-3 py-2.5 border-b border-surface0 cursor-pointer text-text has-checked:text-overlay0 has-checked:line-through"><input type="checkbox" data-key="1 tsp dried thyme" x-bind:checked="isChecked($el.dataset.key)" x-on:change="toggle($el.dataset.key)" class="mt-1 size-[18px] accent-lavender shrink-0"> <span x-show="!doubled">1 tsp dried thyme</span> <span x-show="doubled" x-cloak>2 tsp dried thyme</span></label></li><li><label class="flex items-start gap-3 py-2.5 border-b border-surface0 cursor-pointer text-text has-checked:text-overlay0 has-checked:line-through"><input type="checkbox" data-key="2 eggs" x-bind:checked="isChecked($el.dataset.key)" x-on:change="toggle($el.dataset.key)" class="mt-1 size-[18px] accent-lavender shrink-0"> <span x-show="!doubled">2 eggs</span> <span x-show="doubled" x-cloak>4 eggs</span></label></li><li><label class="flex items-start gap-3 py-2.5 border-b border-surface0 cursor-pointer text-text has-checked:text-overlay0 has-checked:line-through"><input type="checkbox" data-key="1½ cups flour" x-bind:checked="isChecked($el.dataset.key)" x-on:change="toggle($el.dataset.key)" class="mt-1 size-[18px] accent-lavender shrink-0"> <span x-show="!doubled">1½ cups flour</span> <span x-show="doubled" x-cloak>3 cups flour</span></label></li><li><label class="flex items-start gap-3 py-2.5 border-b border-surface0 cursor-pointer text-text has-checked:text-overlay0 has-checked:line-through"><input type="checkbox" data-key="10 cloves garlic" x-bind:checked="isChecked($el.dataset.key)" x-on:change="toggle($el.dataset.key)" class="mt-1 size-[18px] accent-lavender shrink-0"> <span x-show="!doubled">10 cloves garlic</span> <span x-show="doubled" x-cloak>20 cloves garlic</span></label></li><li><label class="flex items-start gap-3 py-2.5 border-b border-surface0 cursor-pointer text-text has-checked:text-overlay0 has-checked:line-through"><input type="checkbox" data-key="½ cup heavy cream" x-bind:checked="isChecked($el.dataset.key)" x-on:change="toggle($el.dataset.key)" class="mt-1 size-[18px] accent-lavender shrink-0"> <span x-show="!doubled">½ cup heavy cream</span> <span x-show="doubled" x-cloak>1 cup heavy cream</span></label></li><li><label class="flex items-start gap-3 py-2.5 border-b border-surface0 cursor-pointer text-text has-checked:text-overlay0 has-checked:line-through"><input type="checkbox" data-key="1 lemon" x-bind:checked="isChecked($el.dataset.key)" x-on:change="toggle($el.dataset.key)" class="mt-1 size-[18px] accent-lavender shrink-0"> <span x-show="!doubled">1 lemon</span> <span x-show="doubled" x-cloak>2 lemons</span></label></li><li><label class="flex items-start gap-3 py-2.5 border-b border-surface0 cursor-pointer text-text has-checked:text-overlay0 has-checked:line-through"><input type="checkbox" data-key="1 lime" x-bind:checked="isChecked($el.dataset.key)" x-on:change="toggle($el.dataset.key)" class="mt-1 size-[18px] accent-lavender shrink-0"> <span x-show="!doubled">1 lime</span> <span x-show="doubled" x-cloak>2 limes</span></label></li><li><label class="flex items-start gap-3 py-2.5 border-b border-surface0 cursor-pointer text-text has-checked:text-overlay0 has-checked:line-through"><input type="checkbox" data-key="1 cup milk" x-bind:checked="isChecked($el.dataset.key)" x-on:change="toggle($el.dataset.key)" class="mt-1 size-[18px] accent-lavender shrink-0"> <span x-show="!doubled">1 cup milk</span> <span x-show="doubled" x-cloak>2 cups milk</span></label></li><li><label class="flex items-start gap-3 py-2.5 border-b border-surface0 cursor-pointer text-text has-checked:text-overlay0 has-checked:line-through"><input type="checkbox" data-key="¼ cup olive oil" x-bind:checked="isChecked($el.dataset.key)" x-on:change="toggle($el.dataset.key)" class="mt-1 size-[18px] accent-lavender shrink-0"> <span x-show="!doubled">¼ cup olive oil</span> <span x-show="doubled" x-cloak>½ cup olive oil</span></label></li><li><label class="flex items-start gap-3 py-2.5 border-b border-surface0 cursor-pointer text-text has-checked:text-overlay0 has-checked:line-through"><input type="checkbox" data-key="1 onion" x-bind:checked="isChecked($el.dataset.key)" x-on:change="toggle($el.dataset.key)" class="mt-1 size-[18px] accent-lavender shrink-0"> <span x-show="!doubled">1 onion</span> <span x-show="doubled" x-cloak>2 onions</span></label></li><li><label class="flex items-start gap-3 py-2.5 border-b border-surface0 cursor-pointer text-text has-checked:text-overlay0 has-checked:line-through"><input type="checkbox" data-key="3 lb roma tomatoes" x-bind:checked="isChecked($el.dataset.key)" x-on:change="toggle($el.dataset.key)" class="mt-1 size-[18px] accent-lavender shrink-0"> <span x-show="!doubled">3 lb roma tomatoes</span> <span x-show="doubled" x-cloak>6 lb roma tomatoes</span></label></li><li><label class="flex items-start gap-3 py-2.5 border-b border-surface0 cursor-pointer text-text has-checked:text-overlay0 has-checked:line-through"><input type="checkbox" data-key="Salt" x-bind:checked="isChecked($el.dataset.key)" x-on:change="toggle($el.dataset.key)" class="mt-1 size-[18px] accent-lavender shrink-0"> <span x-show="!doubled">Salt</span> <span x-show="doubled" x-cloak>Salt</span></label></li><li><label class="flex items-start gap-3 py-2.5 border-b border-surface0 cursor-pointer text-text has-checked:text-overlay0 has-checked:line-through"><input type="checkbox" data-key="3 cups vegetable stock" x-bind:checked="isChecked($el.dataset.key)" x-on:change="toggle($el.dataset.key)" class="mt-1 size-[18px] accent-lavender shrink-0"> <span x-show="!doubled">3 cups vegetable stock</span> <span x-show="doubled" x-cloak>6 cups vegetable stock</span></label></li></ul><button type="button" x-show="checked.length" x-cloak x-on:click="clear()" class="self-start text-sm text-subtext0 underline underline-offset-4 hover:text-text">Uncheck everything</button></div></main><nav class="bottom-nav md:hidden" aria-label="Pages"><a href="/" hx-get="/" hx-push-url="true" hx-params="none" class="bottom-tab"><span class="bottom-tab-icon"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" class="shrink-0"><path fill="currentColor" d="M7 11h2v2H7zm4 0h2v2h-2zm4 0h2v2h-2zM5 22q-.825 0-1.412-.587T3 20V6q0-.825.588-1.412T5 4h1V2h2v2h8V2h2v2h1q.825 0 1.413.588T21 6v14q0 .825-.587 1.413T19 22zm0-2h14V10H5z"></path> </svg></span> Meals</a><a href="/groceries" hx-get="/groceries" hx-push-url="true" hx-params="none" class="bottom-tab is-active" aria-current="page"><span class="bottom-tab-icon"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" class="shrink-0"><path fill="currentColor" d="M7 22q-.825 0-1.412-.587T5 20q0-.825.588-1.412T7 18q.825 0 1.413.588T9 20q0 .825-.587 1.413T7 22m10 0q-.825 0-1.412-.587T15 20q0-.825.588-1.412T17 18q.825 0 1.413.588T20 20q0 .825-.587 1.413T17 22M6.15 6l2.4 5h7l2.75-5zM5.2 4h14.75q.575 0 .875.513t.025 1.037l-3.55 6.4q-.275.5-.737.775T15.55 13H8.1L7 15h11q.425 0 .713.288T19 16q0 .425-.288.713T18 17H7q-1.125 0-1.7-.988t-.05-1.962L6.6 11.6L3 4H2q-.425 0-.712-.288T1 3q0-.425.288-.712T2 2h1.625q.275 0 .525.15t.375.425z"></path> </svg><span class="badge">24</span></span> Groceries</a></nav></div><div id="drawer"></div></body></html>

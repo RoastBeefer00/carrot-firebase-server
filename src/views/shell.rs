@@ -3,7 +3,7 @@
 use crate::model::state::Recipe;
 use hypertext::prelude::*;
 
-use crate::views::data::{List, Shell, View, Week, recipes_url, vals};
+use crate::views::data::{List, Shell, View, Week, recipes_url};
 use crate::views::{classes, hypertext_elements};
 
 fn icon_path(name: &str) -> &'static str {
@@ -92,8 +92,8 @@ pub(crate) fn shell<'a>(s: &'a Shell, children: impl Renderable + 'a) -> impl Re
         </header>
         (children)
         <nav class="bottom-nav md:hidden" aria-label="Pages">
-            (bottom_tab(View::Recipes, "/", "Meals", "cal", s.active == Some(View::Recipes), 0))
-            (bottom_tab(View::Groceries, "/groceries", "Groceries", "cart", s.active == Some(View::Groceries), s.grocery_count))
+            (bottom_tab("/", "Meals", "cal", s.active == Some(View::Recipes), 0))
+            (bottom_tab("/groceries", "Groceries", "cart", s.active == Some(View::Groceries), s.grocery_count))
         </nav>
         @if !s.toast.is_empty() {
             <div class="toast" role="status">(&s.toast)</div>
@@ -101,19 +101,7 @@ pub(crate) fn shell<'a>(s: &'a Shell, children: impl Renderable + 'a) -> impl Re
     }
 }
 
-/// Moves to a page without loading the document again. The link still works
-/// where scripts don't, and for opening in a new tab.
-fn nav(view: View) -> String {
-    vals(&[
-        ("view", view.as_str()),
-        ("list", ""),
-        ("sel", ""),
-        ("week", ""),
-    ])
-}
-
 fn bottom_tab(
-    view: View,
     href: &'static str,
     label: &'static str,
     name: &'static str,
@@ -122,7 +110,7 @@ fn bottom_tab(
 ) -> impl Renderable {
     let class = classes("bottom-tab", &[("is-active", active)]);
     rsx! {
-        <a href=(href) hx-get="/api/view" hx-vals=(nav(view)) hx-push-url=(href) class=(class) aria-current=[active.then_some("page")]>
+        <a href=(href) hx-get=(href) hx-push-url="true" hx-params="none" class=(class) aria-current=[active.then_some("page")]>
             <span class="bottom-tab-icon">
                 (icon(name, 22))
                 @if count > 0 {
@@ -156,25 +144,19 @@ pub(crate) fn view_ctx(
 }
 
 /// Steps the page a week back or forward, with a way back to the current one.
-pub(crate) fn week_nav(
-    view: View,
-    list: Option<List>,
-    sel: &str,
-    week: Week,
-) -> impl Renderable + '_ {
+pub(crate) fn week_nav(list: Option<List>, sel: &str, week: Week) -> impl Renderable + '_ {
     rsx! {
         <div class="flex items-center gap-1">
-            (week_step(view, list, sel, week.shifted(-1), "left", "Previous week"))
-            (week_step(view, list, sel, week.shifted(1), "right", "Next week"))
+            (week_step(list, sel, week.shifted(-1), "left", "Previous week"))
+            (week_step(list, sel, week.shifted(1), "right", "Next week"))
             @if !week.param().is_empty() {
-                <button type="button" hx-get="/api/view" hx-vals=(week_vals(view, list, sel, "")) hx-push-url=(week_url(list, sel, "")) class="ml-1 h-8 px-3 rounded-lg text-sm font-semibold text-lavender hover:bg-lavender/12">"Today"</button>
+                <button type="button" hx-get=(week_url(list, sel, "")) hx-push-url="true" hx-params="none" class="ml-1 h-8 px-3 rounded-lg text-sm font-semibold text-lavender hover:bg-lavender/12">"Today"</button>
             }
         </div>
     }
 }
 
 fn week_step<'a>(
-    view: View,
     list: Option<List>,
     sel: &'a str,
     week: Week,
@@ -183,19 +165,10 @@ fn week_step<'a>(
 ) -> impl Renderable + 'a {
     let param = week.param();
     rsx! {
-        <button type="button" hx-get="/api/view" hx-vals=(week_vals(view, list, sel, &param)) hx-push-url=(week_url(list, sel, &param)) aria-label=(label) title=(label) class="icon-btn w-9! h-9!">
+        <button type="button" hx-get=(week_url(list, sel, &param)) hx-push-url="true" hx-params="none" aria-label=(label) title=(label) class="icon-btn w-9! h-9!">
             (icon(name, 22))
         </button>
     }
-}
-
-fn week_vals(view: View, list: Option<List>, sel: &str, week: &str) -> String {
-    vals(&[
-        ("view", view.as_str()),
-        ("list", list.map_or("", List::as_str)),
-        ("sel", sel),
-        ("week", week),
-    ])
 }
 
 fn week_url(list: Option<List>, sel: &str, week: &str) -> String {
@@ -229,7 +202,7 @@ pub(crate) fn typeahead_list(recipes: &[Recipe]) -> impl Renderable + '_ {
                 <ul class="absolute left-0 right-0 top-12 z-40 bg-surface0 border border-surface1 rounded-xl shadow-2xl overflow-hidden p-1">
                     @for r in recipes {
                         <li>
-                            <button type="button" hx-post=(format!("/api/recipes/pick/{}", r.id)) data-optimistic="add" class="w-full flex items-center justify-between gap-3 px-3 py-2.5 text-left rounded-lg hover:bg-surface1 active:bg-surface2 transition-colors">
+                            <button type="button" hx-post=(format!("/api/recipes/pick/{}", r.id)) x-data="{ n: 0 }" x-on:click="adding++; n = 1; $el.closest('#typeahead-list').hidden = true" x-on:htmx:after-request="adding = Math.max(0, adding - n); n = 0" class="w-full flex items-center justify-between gap-3 px-3 py-2.5 text-left rounded-lg hover:bg-surface1 active:bg-surface2 transition-colors">
                                 <span class="text-text text-sm truncate">(&r.name)</span>
                                 " "
                                 <span class="text-subtext0 text-xs shrink-0">(&r.time)</span>
@@ -244,7 +217,7 @@ pub(crate) fn typeahead_list(recipes: &[Recipe]) -> impl Renderable + '_ {
 
 pub(crate) fn random_button() -> impl Renderable {
     rsx! {
-        <form hx-post="/api/recipes/random" data-optimistic="add" class="flex shrink-0">
+        <form hx-post="/api/recipes/random" x-data="{ n: 0 }" x-on:submit="n = Number($el.elements.amount.value); adding += n" x-on:htmx:after-request="adding = Math.max(0, adding - n); n = 0" class="flex shrink-0">
             <button type="submit" class="inline-flex items-center gap-2 h-11 pl-4 pr-3 rounded-l-xl bg-surface1 hover:bg-surface2 text-text font-semibold transition-colors">(icon("shuffle", 20)) " Random"</button>
             " "
             <select name="amount" aria-label="How many random recipes" class="h-11 rounded-r-xl bg-surface1 hover:bg-surface2 border-l border-surface2 pl-2 pr-1 text-text font-semibold outline-none cursor-pointer">
