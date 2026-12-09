@@ -19,9 +19,5 @@
 *.dll
 *.so
 *.dylib
-# Test binary, build with `go test -c`
-*.test
-# Output of the go coverage tool, specifically when used with LiteIDE
-*.out
 # Real recipes, for checking the grocery list against locally
-services/testdata/recipes.json
+testdata/recipes.json

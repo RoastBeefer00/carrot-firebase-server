@@ -5,28 +5,19 @@
   ...
 }:
 let
-  # Runs the templ version pinned in go.mod, so generated code always matches the
-  # runtime it compiles against. Upgrade it with `go get github.com/a-h/templ@latest`.
-  templ = pkgs.writeShellScriptBin "templ" ''exec go tool templ "$@"'';
-
   firestorePort = "8200";
   firestoreProject = "demo-carrot";
   firestoreJar = "${pkgs.google-cloud-sdk.components.cloud-firestore-emulator}/google-cloud-sdk/platform/cloud-firestore-emulator/cloud-firestore-emulator.jar";
 in
 {
   languages.rust.enable = true;
-  # Go is kept to compare the Rust app with the original until the original goes.
-  languages.go.enable = true;
   packages = with pkgs; [
     bacon
-    go
-    go-tools
     just
     tailwindcss_4
-    templ
   ];
 
-  # These take priority over .env, since godotenv doesn't override variables that
+  # These take priority over .env, since dotenvy doesn't override variables that
   # are already set. The credentials are placeholders: login is local, and the
   # encryption key only protects the local session cookie.
   env = {

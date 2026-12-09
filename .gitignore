@@ -1,6 +1,5 @@
 vendor
 tmp
-*_templ.go
 node_modules
 .env
 
@@ -16,7 +15,7 @@ devenv.local.yaml
 .pre-commit-config.yaml
 
 # Real recipes, for checking the grocery list against locally
-services/testdata/recipes.json
+testdata/recipes.json
 
 # Rust
 /target

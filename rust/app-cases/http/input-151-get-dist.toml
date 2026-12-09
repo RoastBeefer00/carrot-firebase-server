@@ -1,6 +1,6 @@
 [request]
 method = "GET"
-path = "/dist/%2e%2e/go.mod"
+path = "/dist/%2e%2e/Cargo.toml"
 
 [response]
 status = 404

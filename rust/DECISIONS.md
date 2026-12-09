@@ -208,3 +208,9 @@ Decision:
 - A page is its address. `/`, `/recipes` and `/groceries` answer a request with `HX-Request: true` with the contents of `#page` alone, and a browser with the document; both say `Vary: hx-request`. Links and buttons are `hx-get=(address) hx-push-url="true" hx-params="none"` (no `hx-vals`, and nothing from `hx-include` added to the address). `/api/view` is gone. Returning to the tab fetches `location`.
 - What stays in `app.js` is what attributes can't say: the morph itself, moving a row when a day is chosen (a `move-recipe` event), dragging, the toast, failures, and the sign-in redirect.
 Consequences: `app.js` is about 80 lines shorter. A request to `/api/view` is a 404. `make-fixtures.py` records `HX-Request` cases in its place.
+
+## ADR-028: The Go app is removed
+Status: accepted (2026-12-09)
+Context: The Rust app has been live since 2026-12-09, and the app is for one person who prefers Rust.
+Decision: Delete the Go code (`main.go`, `handlers/`, `services/`, `db/`, `middlewares/`, `cmd/`, the templ views, `go.mod`), its tooling (`.air.toml`, `app.yaml`, the Tailwind 3 `package.json` and config) and `rust/port/original.sh`. Go and templ leave `devenv.nix`. The scripts that loaded sample data with the Go seed tool use `cargo run --bin seed`. The path-traversal requests in the recorded cases ask for `Cargo.toml` instead of `go.mod`.
+Consequences: The Go app can be read in git history before this commit, and the last Go revision stays on Cloud Run as `magenta-carrot-00027-9zb`. Comments such as "Port of `main.go`" in `src/` now point at files in history. The ignored recipe export moved from `services/testdata/` to `testdata/`.

@@ -147,8 +147,8 @@
 {"method": "HEAD", "path": "/", "headers": {"Cookie": "userid=AAAAAAAAAAAAAAAAT_5gvUco6shRNhhbGR4vXbgEO3KwVgLSEw=="}}
 {"method": "GET", "path": "/dist", "headers": {}}
 {"method": "GET", "path": "/dist/", "headers": {}}
-{"method": "GET", "path": "/dist/..%2Fgo.mod", "headers": {}}
-{"method": "GET", "path": "/dist/%2e%2e/go.mod", "headers": {}}
+{"method": "GET", "path": "/dist/..%2FCargo.toml", "headers": {}}
+{"method": "GET", "path": "/dist/%2e%2e/Cargo.toml", "headers": {}}
 {"method": "GET", "path": "/dist/nope/", "headers": {}}
 {"method": "GET", "path": "/dist/favicon.ico?v=", "headers": {}}
 {"method": "GET", "path": "/distx", "headers": {}}

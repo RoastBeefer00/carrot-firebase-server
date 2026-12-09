@@ -29,6 +29,6 @@ One Rust crate:
 - `src/views`: hypertext templates
 - `src/model`: the saved plan, recipes and dates
 - `src/text`: ingredient quantities, the grocery list, mentions in steps, and search
-- `tests`: behavior recorded from the Go app, plus tests against the emulator
+- `tests`: expected pages and text, plus tests against the emulator
 
-The Go app it was ported from is still here until the Rust app replaces it. See `rust/HANDOFF.md`.
+The app began as a Go app, which was ported and then removed; it is in git history before the commit "Remove the Go app". See `rust/HANDOFF.md`.

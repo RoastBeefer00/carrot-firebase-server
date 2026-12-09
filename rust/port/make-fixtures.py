@@ -155,7 +155,7 @@ for who in [None, "user"]:
                          ("GET", "/api/recipes/file"), ("PUT", "/api/view"), ("POST", "/login"), ("GET", "/oauth2/nope"),
                          ("GET", "/api/recipes/pick/x"), ("GET", "/login/"), ("GET", "//recipes"), ("HEAD", "/")]:
         req(method, path, who=who)
-for path in ["/dist", "/dist/", "/dist/..%2Fgo.mod", "/dist/%2e%2e/go.mod", "/dist/nope/", "/dist/favicon.ico?v=", "/distx"]:
+for path in ["/dist", "/dist/", "/dist/..%2FCargo.toml", "/dist/%2e%2e/Cargo.toml", "/dist/nope/", "/dist/favicon.ico?v=", "/distx"]:
     req("GET", path, who=None)
 req("POST", "/dist/app.js", who=None)
 req("GET", "/dist/app.js", who=None, headers={"If-Modified-Since": "Fri, 01 Jan 2100 00:00:00 GMT"})
