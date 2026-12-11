@@ -29,9 +29,15 @@ pub fn recipes_page<'a>(s: &'a Shell, d: &'a RecipesData) -> impl Renderable + '
         rsx! {
             (view_ctx(View::Recipes, d.selected_id(), Some(d.list), d.week.param()))
             <div class=(classes("reader", &[("show-detail", d.detail)]))>
-                <aside class="reader-list" x-data="{ adding: 0 }">
+                <aside class="reader-list" x-data="{ adding: 0, q: '' }">
                     <div class="flex flex-col gap-2 p-3">
                         <div class="seg seg-full" role="group" aria-label="Show">(list_tab(List::Week, "Meals", d.list == List::Week, d.week)) (list_tab(List::Favorites, &favorites, fav, d.week))</div>
+                        @if fav && !d.favorites.is_empty() {
+                            <label class="flex items-center gap-2 h-11 pl-3 pr-3 rounded-xl bg-surface0 border border-surface1 text-overlay1 focus-within:border-lavender focus-within:ring-2 focus-within:ring-lavender/40 transition-colors">
+                                (icon("search", 18))
+                                <input type="search" x-model="q" autocomplete="off" aria-label="Search favorites" placeholder="Search favorites" class="flex-1 min-w-0 h-full bg-transparent outline-none text-text placeholder-overlay1 text-base">
+                            </label>
+                        }
                         @if d.list == List::Week {
                             " "
                             <div>(search_box())</div>
@@ -145,7 +151,7 @@ fn favorite_list(d: &RecipesData) -> impl Renderable + '_ {
         } @else {
             <ul class="px-0">
                 @for r in &d.favorites {
-                    <li>(list_item(r, d, false))</li>
+                    <li data-name=(r.name.to_lowercase()) x-show="!q.trim() || $el.dataset.name.includes(q.trim().toLowerCase())">(list_item(r, d, false))</li>
                 }
             </ul>
         }
